@@ -25,40 +25,87 @@
 
 ### `src/parser/lex.l`
 
-```diff
-@@ -109,6 +109,7 @@
- "INDEX" { return INDEX; /* 指定操作对象是索引。 */ }
- "AND" { return AND; /* 连接多个比较条件。 */ }
- "JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}
-+"CROSS" { return CROSS; }
- "EXIT" { return EXIT; /* 退出命令。 */ }
- "HELP" { return HELP; /* 帮助命令。 */ }
- "ORDER" { return ORDER; /* 开始 ORDER BY 子句。 */ }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -109,6 +109,7 @@</div>
+<div class="sbs-row sbs-ctx">"INDEX" { return INDEX; /* 指定操作对象是索引。 */ }</div>
+<div class="sbs-row sbs-ctx">"AND" { return AND; /* 连接多个比较条件。 */ }</div>
+<div class="sbs-row sbs-ctx">"JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">"EXIT" { return EXIT; /* 退出命令。 */ }</div>
+<div class="sbs-row sbs-ctx">"HELP" { return HELP; /* 帮助命令。 */ }</div>
+<div class="sbs-row sbs-ctx">"ORDER" { return ORDER; /* 开始 ORDER BY 子句。 */ }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -109,6 +109,7 @@</div>
+<div class="sbs-row sbs-ctx">"INDEX" { return INDEX; /* 指定操作对象是索引。 */ }</div>
+<div class="sbs-row sbs-ctx">"AND" { return AND; /* 连接多个比较条件。 */ }</div>
+<div class="sbs-row sbs-ctx">"JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}</div>
+<div class="sbs-row sbs-add">"CROSS" { return CROSS; }</div>
+<div class="sbs-row sbs-ctx">"EXIT" { return EXIT; /* 退出命令。 */ }</div>
+<div class="sbs-row sbs-ctx">"HELP" { return HELP; /* 帮助命令。 */ }</div>
+<div class="sbs-row sbs-ctx">"ORDER" { return ORDER; /* 开始 ORDER BY 子句。 */ }</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/yacc.y`
 
-```diff
-@@ -32,6 +32,7 @@
- // 声明关键字记号。Flex 的规则返回这里定义的编号。
- %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
- WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
-+%token CROSS
- // 声明双字符比较符、输入状态以及其余关键字。
- %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
- 
-@@ -462,6 +463,10 @@
-     {
-         $$.push_back($3);
-     }
-+    |   tableList CROSS JOIN tbName
-+    {
-+        $$.push_back($4);
-+    }
-     ;
- 
- /* 没有 ORDER BY 时返回空列表，有该子句时传递排序键列表。 */
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
+<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -462,6 +463,10 @@</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        $$.push_back($3);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    ;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">/* 没有 ORDER BY 时返回空列表，有该子句时传递排序键列表。 */</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
+<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-add">%token CROSS</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -462,6 +463,10 @@</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        $$.push_back($3);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-add">    |   tableList CROSS JOIN tbName</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        $$.push_back($4);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-ctx">    ;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">/* 没有 ORDER BY 时返回空列表，有该子句时传递排序键列表。 */</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 

@@ -34,450 +34,785 @@
 
 ### `src/parser/lex.l`
 
-```diff
-@@ -109,6 +109,10 @@
- "INDEX" { return INDEX; /* 指定操作对象是索引。 */ }
- "AND" { return AND; /* 连接多个比较条件。 */ }
- "JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}
-+"LEFT" { return LEFT; }
-+"RIGHT" { return RIGHT; }
-+"OUTER" { return OUTER; }
-+"ON" { return ON; }
- "EXIT" { return EXIT; /* 退出命令。 */ }
- "HELP" { return HELP; /* 帮助命令。 */ }
- "ORDER" { return ORDER; /* 开始 ORDER BY 子句。 */ }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -109,6 +109,10 @@</div>
+<div class="sbs-row sbs-ctx">"INDEX" { return INDEX; /* 指定操作对象是索引。 */ }</div>
+<div class="sbs-row sbs-ctx">"AND" { return AND; /* 连接多个比较条件。 */ }</div>
+<div class="sbs-row sbs-ctx">"JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">"EXIT" { return EXIT; /* 退出命令。 */ }</div>
+<div class="sbs-row sbs-ctx">"HELP" { return HELP; /* 帮助命令。 */ }</div>
+<div class="sbs-row sbs-ctx">"ORDER" { return ORDER; /* 开始 ORDER BY 子句。 */ }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -109,6 +109,10 @@</div>
+<div class="sbs-row sbs-ctx">"INDEX" { return INDEX; /* 指定操作对象是索引。 */ }</div>
+<div class="sbs-row sbs-ctx">"AND" { return AND; /* 连接多个比较条件。 */ }</div>
+<div class="sbs-row sbs-ctx">"JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}</div>
+<div class="sbs-row sbs-add">"LEFT" { return LEFT; }</div>
+<div class="sbs-row sbs-add">"RIGHT" { return RIGHT; }</div>
+<div class="sbs-row sbs-add">"OUTER" { return OUTER; }</div>
+<div class="sbs-row sbs-add">"ON" { return ON; }</div>
+<div class="sbs-row sbs-ctx">"EXIT" { return EXIT; /* 退出命令。 */ }</div>
+<div class="sbs-row sbs-ctx">"HELP" { return HELP; /* 帮助命令。 */ }</div>
+<div class="sbs-row sbs-ctx">"ORDER" { return ORDER; /* 开始 ORDER BY 子句。 */ }</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/yacc.y`
 
-```diff
-@@ -33,7 +33,7 @@
- %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
- WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
- // 声明双字符比较符、输入状态以及其余关键字。
--%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
-+%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT LEFT RIGHT OUTER ON
- 
- // 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。
- %token <sv_str> IDENTIFIER VALUE_STRING
-@@ -67,6 +67,7 @@
- %type <sv_aggregates> aggregates
- %type <sv_col> aggregateArg
- %type <sv_str> optAlias
-+%type <sv_join> outerJoinClause
- 
- %%
- /* 语法入口。每次 yyparse 处理一条语句，结果放到 ast::parse_tree 中。 */
-@@ -193,6 +194,12 @@
-     {
-         // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。
-         $$ = std::make_shared<SelectStmt>($2, $4, $5, $6, $7);
-+    }
-+    |   SELECT selector FROM outerJoinClause optWhereClause opt_order_clause opt_limit
-+    {
-+        auto stmt = std::make_shared<SelectStmt>($2, std::vector<std::string>{$4->left, $4->right}, $5, $6, $7);
-+        stmt->jointree.push_back($4);
-+        $$ = std::move(stmt);
-     }
-     |   SELECT aggregates FROM tableList optWhereClause opt_order_clause opt_limit
-     {
-@@ -500,6 +507,18 @@
-         $$ = std::make_shared<OrderBy>($1, $2);
-     }
-     ;   
-+optOuter: %empty | OUTER ;
-+
-+outerJoinClause:
-+        tbName LEFT optOuter JOIN tbName ON whereClause
-+    {
-+        $$ = std::make_shared<JoinExpr>($1, $5, $7, LEFT_JOIN);
-+    }
-+    |   tbName RIGHT optOuter JOIN tbName ON whereClause
-+    {
-+        $$ = std::make_shared<JoinExpr>($1, $5, $7, RIGHT_JOIN);
-+    }
-+    ;
- 
- /* 识别升序、降序或省略方向，计划器把省略方向当作升序。 */
- opt_asc_desc:
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -33,7 +33,7 @@</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-del">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。</div>
+<div class="sbs-row sbs-ctx">%token &lt;sv_str&gt; IDENTIFIER VALUE_STRING</div>
+<div class="sbs-hunk">@@ -67,6 +67,7 @@</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_aggregates&gt; aggregates</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_col&gt; aggregateArg</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_str&gt; optAlias</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">%%</div>
+<div class="sbs-row sbs-ctx">/* 语法入口。每次 yyparse 处理一条语句，结果放到 ast::parse_tree 中。 */</div>
+<div class="sbs-hunk">@@ -193,6 +194,12 @@</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;SelectStmt&gt;($2, $4, $5, $6, $7);</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    |   SELECT aggregates FROM tableList optWhereClause opt_order_clause opt_limit</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-hunk">@@ -500,6 +507,18 @@</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;OrderBy&gt;($1, $2);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    ;   </div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">/* 识别升序、降序或省略方向，计划器把省略方向当作升序。 */</div>
+<div class="sbs-row sbs-ctx">opt_asc_desc:</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -33,7 +33,7 @@</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-add">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT LEFT RIGHT OUTER ON</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。</div>
+<div class="sbs-row sbs-ctx">%token &lt;sv_str&gt; IDENTIFIER VALUE_STRING</div>
+<div class="sbs-hunk">@@ -67,6 +67,7 @@</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_aggregates&gt; aggregates</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_col&gt; aggregateArg</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_str&gt; optAlias</div>
+<div class="sbs-row sbs-add">%type &lt;sv_join&gt; outerJoinClause</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">%%</div>
+<div class="sbs-row sbs-ctx">/* 语法入口。每次 yyparse 处理一条语句，结果放到 ast::parse_tree 中。 */</div>
+<div class="sbs-hunk">@@ -193,6 +194,12 @@</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;SelectStmt&gt;($2, $4, $5, $6, $7);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    |   SELECT selector FROM outerJoinClause optWhereClause opt_order_clause opt_limit</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        auto stmt = std::make_shared&lt;SelectStmt&gt;($2, std::vector&lt;std::string&gt;{$4-&gt;left, $4-&gt;right}, $5, $6, $7);</div>
+<div class="sbs-row sbs-add">        stmt-&gt;jointree.push_back($4);</div>
+<div class="sbs-row sbs-add">        $$ = std::move(stmt);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    |   SELECT aggregates FROM tableList optWhereClause opt_order_clause opt_limit</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-hunk">@@ -500,6 +507,18 @@</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;OrderBy&gt;($1, $2);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    ;   </div>
+<div class="sbs-row sbs-add">optOuter: %empty | OUTER ;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">outerJoinClause:</div>
+<div class="sbs-row sbs-add">        tbName LEFT optOuter JOIN tbName ON whereClause</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        $$ = std::make_shared&lt;JoinExpr&gt;($1, $5, $7, LEFT_JOIN);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    |   tbName RIGHT optOuter JOIN tbName ON whereClause</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        $$ = std::make_shared&lt;JoinExpr&gt;($1, $5, $7, RIGHT_JOIN);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    ;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">/* 识别升序、降序或省略方向，计划器把省略方向当作升序。 */</div>
+<div class="sbs-row sbs-ctx">opt_asc_desc:</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/ast.h`
 
-```diff
-@@ -359,6 +359,8 @@
-     AggregateKind sv_aggregate_kind;  // 聚合函数种类。
-     AggregateExpr sv_aggregate;  // 一个完整的聚合表达式，包含函数、参数和别名。
-     std::vector<AggregateExpr> sv_aggregates;  // SELECT 的聚合表达式列表。
-+    bool sv_bool;
-+    std::shared_ptr<JoinExpr> sv_join;
- };
- 
- // yyparse 成功时写入的语句根节点。EXIT 或输入结束时为空。
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -359,6 +359,8 @@</div>
+<div class="sbs-row sbs-ctx">    AggregateKind sv_aggregate_kind;  // 聚合函数种类。</div>
+<div class="sbs-row sbs-ctx">    AggregateExpr sv_aggregate;  // 一个完整的聚合表达式，包含函数、参数和别名。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateExpr&gt; sv_aggregates;  // SELECT 的聚合表达式列表。</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// yyparse 成功时写入的语句根节点。EXIT 或输入结束时为空。</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -359,6 +359,8 @@</div>
+<div class="sbs-row sbs-ctx">    AggregateKind sv_aggregate_kind;  // 聚合函数种类。</div>
+<div class="sbs-row sbs-ctx">    AggregateExpr sv_aggregate;  // 一个完整的聚合表达式，包含函数、参数和别名。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateExpr&gt; sv_aggregates;  // SELECT 的聚合表达式列表。</div>
+<div class="sbs-row sbs-add">    bool sv_bool;</div>
+<div class="sbs-row sbs-add">    std::shared_ptr&lt;JoinExpr&gt; sv_join;</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// yyparse 成功时写入的语句根节点。EXIT 或输入结束时为空。</div>
+</div></div>
+</div>
+</div>
 
 ### `src/analyze/analyze.h`
 
-```diff
-@@ -33,6 +33,8 @@
-     // TODO jointree
-     // where条件
-     std::vector<Condition> conds;
-+    std::optional<JoinType> outer_join_type;
-+    std::vector<Condition> join_on_conds;
-     // 投影列
-     std::vector<TabCol> cols;
-     std::vector<AggregateSpec> aggregates;
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/analyze/analyze.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -33,6 +33,8 @@</div>
+<div class="sbs-row sbs-ctx">    // TODO jointree</div>
+<div class="sbs-row sbs-ctx">    // where条件</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;Condition&gt; conds;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 投影列</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;TabCol&gt; cols;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateSpec&gt; aggregates;</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/analyze/analyze.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -33,6 +33,8 @@</div>
+<div class="sbs-row sbs-ctx">    // TODO jointree</div>
+<div class="sbs-row sbs-ctx">    // where条件</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;Condition&gt; conds;</div>
+<div class="sbs-row sbs-add">    std::optional&lt;JoinType&gt; outer_join_type;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;Condition&gt; join_on_conds;</div>
+<div class="sbs-row sbs-ctx">    // 投影列</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;TabCol&gt; cols;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateSpec&gt; aggregates;</div>
+</div></div>
+</div>
+</div>
 
 ### `src/analyze/analyze.cpp`
 
-```diff
-@@ -67,6 +67,11 @@
-                 sel_col = check_column(all_cols, sel_col);  // 列元数据校验
-             }
-         }
-+        if (!x->jointree.empty()) {
-+            query->outer_join_type = x->jointree.front()->type;
-+            get_clause(x->jointree.front()->conds, query->join_on_conds);
-+            check_clause(query->tables, query->join_on_conds);
-+        }
-         //处理where条件
-         get_clause(x->conds, query->conds);
-         check_clause(query->tables, query->conds);
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/analyze/analyze.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -67,6 +67,11 @@</div>
+<div class="sbs-row sbs-ctx">                sel_col = check_column(all_cols, sel_col);  // 列元数据校验</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        //处理where条件</div>
+<div class="sbs-row sbs-ctx">        get_clause(x-&gt;conds, query-&gt;conds);</div>
+<div class="sbs-row sbs-ctx">        check_clause(query-&gt;tables, query-&gt;conds);</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/analyze/analyze.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -67,6 +67,11 @@</div>
+<div class="sbs-row sbs-ctx">                sel_col = check_column(all_cols, sel_col);  // 列元数据校验</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-add">        if (!x-&gt;jointree.empty()) {</div>
+<div class="sbs-row sbs-add">            query-&gt;outer_join_type = x-&gt;jointree.front()-&gt;type;</div>
+<div class="sbs-row sbs-add">            get_clause(x-&gt;jointree.front()-&gt;conds, query-&gt;join_on_conds);</div>
+<div class="sbs-row sbs-add">            check_clause(query-&gt;tables, query-&gt;join_on_conds);</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-ctx">        //处理where条件</div>
+<div class="sbs-row sbs-ctx">        get_clause(x-&gt;conds, query-&gt;conds);</div>
+<div class="sbs-row sbs-ctx">        check_clause(query-&gt;tables, query-&gt;conds);</div>
+</div></div>
+</div>
+</div>
 
 ### `src/optimizer/plan.h`
 
-```diff
-@@ -43,7 +43,8 @@
-     T_IndexScan,
-     T_NestLoop,
-     T_Sort,
--    T_Projection
-+    T_Projection,
-+    T_Filter
- } PlanTag;
- 
- // 查询执行计划
-@@ -111,6 +112,16 @@
- };
- 
- // 保存子计划和最终列顺序，执行时根据子记录布局取字段。
-+class FilterPlan : public Plan {
-+public:
-+    std::shared_ptr<Plan> subplan_;
-+    std::vector<Condition> conds_;
-+    FilterPlan(std::shared_ptr<Plan> subplan, std::vector<Condition> conds)
-+        : subplan_(std::move(subplan)), conds_(std::move(conds)) {
-+        tag = T_Filter;
-+    }
-+};
-+
- class ProjectionPlan : public Plan
- {
-     public:
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/optimizer/plan.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -43,7 +43,8 @@</div>
+<div class="sbs-row sbs-ctx">    T_IndexScan,</div>
+<div class="sbs-row sbs-ctx">    T_NestLoop,</div>
+<div class="sbs-row sbs-ctx">    T_Sort,</div>
+<div class="sbs-row sbs-del">    T_Projection</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">} PlanTag;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 查询执行计划</div>
+<div class="sbs-hunk">@@ -111,6 +112,16 @@</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 保存子计划和最终列顺序，执行时根据子记录布局取字段。</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">class ProjectionPlan : public Plan</div>
+<div class="sbs-row sbs-ctx">{</div>
+<div class="sbs-row sbs-ctx">    public:</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/optimizer/plan.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -43,7 +43,8 @@</div>
+<div class="sbs-row sbs-ctx">    T_IndexScan,</div>
+<div class="sbs-row sbs-ctx">    T_NestLoop,</div>
+<div class="sbs-row sbs-ctx">    T_Sort,</div>
+<div class="sbs-row sbs-add">    T_Projection,</div>
+<div class="sbs-row sbs-add">    T_Filter</div>
+<div class="sbs-row sbs-ctx">} PlanTag;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 查询执行计划</div>
+<div class="sbs-hunk">@@ -111,6 +112,16 @@</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 保存子计划和最终列顺序，执行时根据子记录布局取字段。</div>
+<div class="sbs-row sbs-add">class FilterPlan : public Plan {</div>
+<div class="sbs-row sbs-add">public:</div>
+<div class="sbs-row sbs-add">    std::shared_ptr&lt;Plan&gt; subplan_;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;Condition&gt; conds_;</div>
+<div class="sbs-row sbs-add">    FilterPlan(std::shared_ptr&lt;Plan&gt; subplan, std::vector&lt;Condition&gt; conds)</div>
+<div class="sbs-row sbs-add">        : subplan_(std::move(subplan)), conds_(std::move(conds)) {</div>
+<div class="sbs-row sbs-add">        tag = T_Filter;</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">};</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-ctx">class ProjectionPlan : public Plan</div>
+<div class="sbs-row sbs-ctx">{</div>
+<div class="sbs-row sbs-ctx">    public:</div>
+</div></div>
+</div>
+</div>
 
 ### `src/optimizer/planner.cpp`
 
-```diff
-@@ -175,6 +175,17 @@
- {
-     auto x = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse);
-     std::vector<std::string> tables = query->tables;
-+    if (query->outer_join_type && tables.size() == 2) {
-+        auto left = std::make_shared<ScanPlan>(T_SeqScan, sm_manager_, tables[0], std::vector<Condition>{}, std::vector<std::string>{});
-+        auto right = std::make_shared<ScanPlan>(T_SeqScan, sm_manager_, tables[1], std::vector<Condition>{}, std::vector<std::string>{});
-+        auto join = std::make_shared<JoinPlan>(T_NestLoop, std::move(left), std::move(right), query->join_on_conds);
-+        join->type = *query->outer_join_type;
-+        std::shared_ptr<Plan> root = join;
-+        if (!query->conds.empty()) {
-+            root = std::make_shared<FilterPlan>(std::move(root), query->conds);
-+        }
-+        return root;
-+    }
-     // // Scan table , 生成表算子列表tab_nodes
-     std::vector<std::shared_ptr<Plan>> table_scan_executors(tables.size());
-     for (size_t i = 0; i < tables.size(); i++) {
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/optimizer/planner.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -175,6 +175,17 @@</div>
+<div class="sbs-row sbs-ctx">{</div>
+<div class="sbs-row sbs-ctx">    auto x = std::dynamic_pointer_cast&lt;ast::SelectStmt&gt;(query-&gt;parse);</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; tables = query-&gt;tables;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // // Scan table , 生成表算子列表tab_nodes</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;Plan&gt;&gt; table_scan_executors(tables.size());</div>
+<div class="sbs-row sbs-ctx">    for (size_t i = 0; i &lt; tables.size(); i++) {</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/optimizer/planner.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -175,6 +175,17 @@</div>
+<div class="sbs-row sbs-ctx">{</div>
+<div class="sbs-row sbs-ctx">    auto x = std::dynamic_pointer_cast&lt;ast::SelectStmt&gt;(query-&gt;parse);</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; tables = query-&gt;tables;</div>
+<div class="sbs-row sbs-add">    if (query-&gt;outer_join_type &amp;&amp; tables.size() == 2) {</div>
+<div class="sbs-row sbs-add">        auto left = std::make_shared&lt;ScanPlan&gt;(T_SeqScan, sm_manager_, tables[0], std::vector&lt;Condition&gt;{}, std::vector&lt;std::string&gt;{});</div>
+<div class="sbs-row sbs-add">        auto right = std::make_shared&lt;ScanPlan&gt;(T_SeqScan, sm_manager_, tables[1], std::vector&lt;Condition&gt;{}, std::vector&lt;std::string&gt;{});</div>
+<div class="sbs-row sbs-add">        auto join = std::make_shared&lt;JoinPlan&gt;(T_NestLoop, std::move(left), std::move(right), query-&gt;join_on_conds);</div>
+<div class="sbs-row sbs-add">        join-&gt;type = *query-&gt;outer_join_type;</div>
+<div class="sbs-row sbs-add">        std::shared_ptr&lt;Plan&gt; root = join;</div>
+<div class="sbs-row sbs-add">        if (!query-&gt;conds.empty()) {</div>
+<div class="sbs-row sbs-add">            root = std::make_shared&lt;FilterPlan&gt;(std::move(root), query-&gt;conds);</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-add">        return root;</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-ctx">    // // Scan table , 生成表算子列表tab_nodes</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;Plan&gt;&gt; table_scan_executors(tables.size());</div>
+<div class="sbs-row sbs-ctx">    for (size_t i = 0; i &lt; tables.size(); i++) {</div>
+</div></div>
+</div>
+</div>
 
 ### `src/portal.h`
 
-```diff
-@@ -17,6 +17,7 @@
- #include "execution/executor_abstract.h"
- #include "execution/executor_aggregate.h"
- #include "execution/executor_nestedloop_join.h"
-+#include "execution/executor_outer_join.h"
- #include "execution/executor_projection.h"
- #include "execution/executor_seq_scan.h"
- #include "execution/executor_index_scan.h"
-@@ -191,10 +192,15 @@
-                     sm_manager_, x->tab_name_, x->conds_, x->index_col_names_, context);
-             }
- 
--        } else if (auto x = std::dynamic_pointer_cast<JoinPlan>(plan)) {
-+        } else if (auto x = std::dynamic_pointer_cast<FilterPlan>(plan)) {
-+            return std::make_unique<FilterExecutor>(convert_plan_executor(x->subplan_, context), x->conds_);
-+        } else if(auto x = std::dynamic_pointer_cast<JoinPlan>(plan)) {
-             // 4. 连接计划 -> 嵌套循环连接算子：分别递归造出左右两个子算子，再组装成 Join 算子
-             std::unique_ptr<AbstractExecutor> left = convert_plan_executor(x->left_, context);
-             std::unique_ptr<AbstractExecutor> right = convert_plan_executor(x->right_, context);
-+            if (x->type == LEFT_JOIN || x->type == RIGHT_JOIN) {
-+                return std::make_unique<OuterJoinExecutor>(std::move(left), std::move(right), x->conds_, x->type);
-+            }
-             std::unique_ptr<AbstractExecutor> join = std::make_unique<NestedLoopJoinExecutor>(
-                 std::move(left),
-                 std::move(right),
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/portal.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -17,6 +17,7 @@</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_abstract.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_aggregate.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_nestedloop_join.h"</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_projection.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_seq_scan.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_index_scan.h"</div>
+<div class="sbs-hunk">@@ -191,10 +192,15 @@</div>
+<div class="sbs-row sbs-ctx">                    sm_manager_, x-&gt;tab_name_, x-&gt;conds_, x-&gt;index_col_names_, context);</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-del">        } else if (auto x = std::dynamic_pointer_cast&lt;JoinPlan&gt;(plan)) {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">            // 4. 连接计划 -&gt; 嵌套循环连接算子：分别递归造出左右两个子算子，再组装成 Join 算子</div>
+<div class="sbs-row sbs-ctx">            std::unique_ptr&lt;AbstractExecutor&gt; left = convert_plan_executor(x-&gt;left_, context);</div>
+<div class="sbs-row sbs-ctx">            std::unique_ptr&lt;AbstractExecutor&gt; right = convert_plan_executor(x-&gt;right_, context);</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">            std::unique_ptr&lt;AbstractExecutor&gt; join = std::make_unique&lt;NestedLoopJoinExecutor&gt;(</div>
+<div class="sbs-row sbs-ctx">                std::move(left),</div>
+<div class="sbs-row sbs-ctx">                std::move(right),</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/portal.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -17,6 +17,7 @@</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_abstract.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_aggregate.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_nestedloop_join.h"</div>
+<div class="sbs-row sbs-add">#include "execution/executor_outer_join.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_projection.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_seq_scan.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_index_scan.h"</div>
+<div class="sbs-hunk">@@ -191,10 +192,15 @@</div>
+<div class="sbs-row sbs-ctx">                    sm_manager_, x-&gt;tab_name_, x-&gt;conds_, x-&gt;index_col_names_, context);</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-add">        } else if (auto x = std::dynamic_pointer_cast&lt;FilterPlan&gt;(plan)) {</div>
+<div class="sbs-row sbs-add">            return std::make_unique&lt;FilterExecutor&gt;(convert_plan_executor(x-&gt;subplan_, context), x-&gt;conds_);</div>
+<div class="sbs-row sbs-add">        } else if(auto x = std::dynamic_pointer_cast&lt;JoinPlan&gt;(plan)) {</div>
+<div class="sbs-row sbs-ctx">            // 4. 连接计划 -&gt; 嵌套循环连接算子：分别递归造出左右两个子算子，再组装成 Join 算子</div>
+<div class="sbs-row sbs-ctx">            std::unique_ptr&lt;AbstractExecutor&gt; left = convert_plan_executor(x-&gt;left_, context);</div>
+<div class="sbs-row sbs-ctx">            std::unique_ptr&lt;AbstractExecutor&gt; right = convert_plan_executor(x-&gt;right_, context);</div>
+<div class="sbs-row sbs-add">            if (x-&gt;type == LEFT_JOIN || x-&gt;type == RIGHT_JOIN) {</div>
+<div class="sbs-row sbs-add">                return std::make_unique&lt;OuterJoinExecutor&gt;(std::move(left), std::move(right), x-&gt;conds_, x-&gt;type);</div>
+<div class="sbs-row sbs-add">            }</div>
+<div class="sbs-row sbs-ctx">            std::unique_ptr&lt;AbstractExecutor&gt; join = std::make_unique&lt;NestedLoopJoinExecutor&gt;(</div>
+<div class="sbs-row sbs-ctx">                std::move(left),</div>
+<div class="sbs-row sbs-ctx">                std::move(right),</div>
+</div></div>
+</div>
+</div>
 
 ### `src/execution/executor_projection.h`
 
-```diff
-@@ -70,6 +70,7 @@
- 
-     // 根据子算子的游标状态判断投影结果是否结束。
-     bool is_end() const override { return prev_->is_end(); }
-+    bool is_null(size_t column) const override { return prev_->is_null(sel_idxs_[column]); }
- 
-     // 返回所选字段组成的输出记录长度。
-     size_t tupleLen() const override { return len_; }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/execution/executor_projection.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -70,6 +70,7 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 根据子算子的游标状态判断投影结果是否结束。</div>
+<div class="sbs-row sbs-ctx">    bool is_end() const override { return prev_-&gt;is_end(); }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 返回所选字段组成的输出记录长度。</div>
+<div class="sbs-row sbs-ctx">    size_t tupleLen() const override { return len_; }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/execution/executor_projection.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -70,6 +70,7 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 根据子算子的游标状态判断投影结果是否结束。</div>
+<div class="sbs-row sbs-ctx">    bool is_end() const override { return prev_-&gt;is_end(); }</div>
+<div class="sbs-row sbs-add">    bool is_null(size_t column) const override { return prev_-&gt;is_null(sel_idxs_[column]); }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 返回所选字段组成的输出记录长度。</div>
+<div class="sbs-row sbs-ctx">    size_t tupleLen() const override { return len_; }</div>
+</div></div>
+</div>
+</div>
 
 ### `src/execution/execution_sort.h`
 
-```diff
-@@ -36,6 +36,7 @@
-     std::optional<size_t> limit_;
-     size_t emitted_ = 0;
-     std::vector<std::unique_ptr<RmRecord>> memory_;
-+    std::vector<std::vector<bool>> memory_nulls_;
-     std::vector<File> runs_;
-     std::priority_queue<RunRow, std::vector<RunRow>, MergeOrder> merge_{MergeOrder{this}};
- 
-@@ -96,9 +97,21 @@
-     }
- 
-     void sort_memory() {
--        std::stable_sort(memory_.begin(), memory_.end(), [this](const auto& a, const auto& b) {
--            return compare(*a, *b) < 0;
-+        std::vector<size_t> order(memory_.size());
-+        for (size_t i = 0; i < order.size(); ++i) order[i] = i;
-+        std::stable_sort(order.begin(), order.end(), [this](size_t a, size_t b) {
-+            return compare(*memory_[a], *memory_[b]) < 0;
-         });
-+        std::vector<std::unique_ptr<RmRecord>> sorted_m;
-+        std::vector<std::vector<bool>> sorted_n;
-+        sorted_m.reserve(order.size());
-+        sorted_n.reserve(order.size());
-+        for (size_t idx : order) {
-+            sorted_m.push_back(std::move(memory_[idx]));
-+            sorted_n.push_back(std::move(memory_nulls_[idx]));
-+        }
-+        memory_.swap(sorted_m);
-+        memory_nulls_.swap(sorted_n);
-     }
- 
-     void spill() {
-@@ -108,6 +121,7 @@
-             write_row(run.get(), *row);
-         }
-         memory_.clear();
-+        memory_nulls_.clear();
-         runs_.push_back(std::move(run));
-         if (runs_.size() == 64) {
-             merge_runs();
-@@ -125,6 +139,7 @@
-     void beginTuple() override {
-         emitted_ = 0;
-         memory_.clear();
-+        memory_nulls_.clear();
-         while (!merge_.empty()) {
-             merge_.pop();
-         }
-@@ -140,6 +155,9 @@
-         const size_t max_rows = std::max<size_t>(1, 8 * 1024 * 1024 / (tupleLen() + sizeof(RmRecord) + sizeof(void*)));
-         for (; !child_->is_end(); child_->nextTuple()) {
-             memory_.push_back(child_->Next());
-+            std::vector<bool> nf(child_->cols().size(), false);
-+            for (size_t i = 0; i < nf.size(); ++i) nf[i] = child_->is_null(i);
-+            memory_nulls_.push_back(std::move(nf));
-             if (memory_.size() == max_rows) {
-                 spill();
-             }
-@@ -190,7 +208,14 @@
-         return std::make_unique<RmRecord>(runs_.empty() ? *memory_[emitted_] : *merge_.top().row);
-     }
- 
--    bool is_null(size_t column) const override { return keys_.empty() && child_->is_null(column); }
-+    bool is_null(size_t column) const override {
-+        if (is_end()) return false;
-+        if (keys_.empty()) return child_->is_null(column);
-+        if (runs_.empty() && emitted_ < memory_nulls_.size() && column < memory_nulls_[emitted_].size()) {
-+            return memory_nulls_[emitted_][column];
-+        }
-+        return false;
-+    }
-     size_t tupleLen() const override { return child_->tupleLen(); }
-     const std::vector<ColMeta>& cols() const override { return child_->cols(); }
-     Rid &rid() override { return _abstract_rid; }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/execution/execution_sort.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -36,6 +36,7 @@</div>
+<div class="sbs-row sbs-ctx">    std::optional&lt;size_t&gt; limit_;</div>
+<div class="sbs-row sbs-ctx">    size_t emitted_ = 0;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::unique_ptr&lt;RmRecord&gt;&gt; memory_;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;File&gt; runs_;</div>
+<div class="sbs-row sbs-ctx">    std::priority_queue&lt;RunRow, std::vector&lt;RunRow&gt;, MergeOrder&gt; merge_{MergeOrder{this}};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -96,9 +97,21 @@</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    void sort_memory() {</div>
+<div class="sbs-row sbs-del">        std::stable_sort(memory_.begin(), memory_.end(), [this](const auto&amp; a, const auto&amp; b) {</div>
+<div class="sbs-row sbs-del">            return compare(*a, *b) &lt; 0;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        });</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    void spill() {</div>
+<div class="sbs-hunk">@@ -108,6 +121,7 @@</div>
+<div class="sbs-row sbs-ctx">            write_row(run.get(), *row);</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">        memory_.clear();</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        runs_.push_back(std::move(run));</div>
+<div class="sbs-row sbs-ctx">        if (runs_.size() == 64) {</div>
+<div class="sbs-row sbs-ctx">            merge_runs();</div>
+<div class="sbs-hunk">@@ -125,6 +139,7 @@</div>
+<div class="sbs-row sbs-ctx">    void beginTuple() override {</div>
+<div class="sbs-row sbs-ctx">        emitted_ = 0;</div>
+<div class="sbs-row sbs-ctx">        memory_.clear();</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        while (!merge_.empty()) {</div>
+<div class="sbs-row sbs-ctx">            merge_.pop();</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-hunk">@@ -140,6 +155,9 @@</div>
+<div class="sbs-row sbs-ctx">        const size_t max_rows = std::max&lt;size_t&gt;(1, 8 * 1024 * 1024 / (tupleLen() + sizeof(RmRecord) + sizeof(void*)));</div>
+<div class="sbs-row sbs-ctx">        for (; !child_-&gt;is_end(); child_-&gt;nextTuple()) {</div>
+<div class="sbs-row sbs-ctx">            memory_.push_back(child_-&gt;Next());</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">            if (memory_.size() == max_rows) {</div>
+<div class="sbs-row sbs-ctx">                spill();</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-hunk">@@ -190,7 +208,14 @@</div>
+<div class="sbs-row sbs-ctx">        return std::make_unique&lt;RmRecord&gt;(runs_.empty() ? *memory_[emitted_] : *merge_.top().row);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-del">    bool is_null(size_t column) const override { return keys_.empty() &amp;&amp; child_-&gt;is_null(column); }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    size_t tupleLen() const override { return child_-&gt;tupleLen(); }</div>
+<div class="sbs-row sbs-ctx">    const std::vector&lt;ColMeta&gt;&amp; cols() const override { return child_-&gt;cols(); }</div>
+<div class="sbs-row sbs-ctx">    Rid &amp;rid() override { return _abstract_rid; }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/execution/execution_sort.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -36,6 +36,7 @@</div>
+<div class="sbs-row sbs-ctx">    std::optional&lt;size_t&gt; limit_;</div>
+<div class="sbs-row sbs-ctx">    size_t emitted_ = 0;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::unique_ptr&lt;RmRecord&gt;&gt; memory_;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;std::vector&lt;bool&gt;&gt; memory_nulls_;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;File&gt; runs_;</div>
+<div class="sbs-row sbs-ctx">    std::priority_queue&lt;RunRow, std::vector&lt;RunRow&gt;, MergeOrder&gt; merge_{MergeOrder{this}};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -96,9 +97,21 @@</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    void sort_memory() {</div>
+<div class="sbs-row sbs-add">        std::vector&lt;size_t&gt; order(memory_.size());</div>
+<div class="sbs-row sbs-add">        for (size_t i = 0; i &lt; order.size(); ++i) order[i] = i;</div>
+<div class="sbs-row sbs-add">        std::stable_sort(order.begin(), order.end(), [this](size_t a, size_t b) {</div>
+<div class="sbs-row sbs-add">            return compare(*memory_[a], *memory_[b]) &lt; 0;</div>
+<div class="sbs-row sbs-ctx">        });</div>
+<div class="sbs-row sbs-add">        std::vector&lt;std::unique_ptr&lt;RmRecord&gt;&gt; sorted_m;</div>
+<div class="sbs-row sbs-add">        std::vector&lt;std::vector&lt;bool&gt;&gt; sorted_n;</div>
+<div class="sbs-row sbs-add">        sorted_m.reserve(order.size());</div>
+<div class="sbs-row sbs-add">        sorted_n.reserve(order.size());</div>
+<div class="sbs-row sbs-add">        for (size_t idx : order) {</div>
+<div class="sbs-row sbs-add">            sorted_m.push_back(std::move(memory_[idx]));</div>
+<div class="sbs-row sbs-add">            sorted_n.push_back(std::move(memory_nulls_[idx]));</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-add">        memory_.swap(sorted_m);</div>
+<div class="sbs-row sbs-add">        memory_nulls_.swap(sorted_n);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    void spill() {</div>
+<div class="sbs-hunk">@@ -108,6 +121,7 @@</div>
+<div class="sbs-row sbs-ctx">            write_row(run.get(), *row);</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">        memory_.clear();</div>
+<div class="sbs-row sbs-add">        memory_nulls_.clear();</div>
+<div class="sbs-row sbs-ctx">        runs_.push_back(std::move(run));</div>
+<div class="sbs-row sbs-ctx">        if (runs_.size() == 64) {</div>
+<div class="sbs-row sbs-ctx">            merge_runs();</div>
+<div class="sbs-hunk">@@ -125,6 +139,7 @@</div>
+<div class="sbs-row sbs-ctx">    void beginTuple() override {</div>
+<div class="sbs-row sbs-ctx">        emitted_ = 0;</div>
+<div class="sbs-row sbs-ctx">        memory_.clear();</div>
+<div class="sbs-row sbs-add">        memory_nulls_.clear();</div>
+<div class="sbs-row sbs-ctx">        while (!merge_.empty()) {</div>
+<div class="sbs-row sbs-ctx">            merge_.pop();</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-hunk">@@ -140,6 +155,9 @@</div>
+<div class="sbs-row sbs-ctx">        const size_t max_rows = std::max&lt;size_t&gt;(1, 8 * 1024 * 1024 / (tupleLen() + sizeof(RmRecord) + sizeof(void*)));</div>
+<div class="sbs-row sbs-ctx">        for (; !child_-&gt;is_end(); child_-&gt;nextTuple()) {</div>
+<div class="sbs-row sbs-ctx">            memory_.push_back(child_-&gt;Next());</div>
+<div class="sbs-row sbs-add">            std::vector&lt;bool&gt; nf(child_-&gt;cols().size(), false);</div>
+<div class="sbs-row sbs-add">            for (size_t i = 0; i &lt; nf.size(); ++i) nf[i] = child_-&gt;is_null(i);</div>
+<div class="sbs-row sbs-add">            memory_nulls_.push_back(std::move(nf));</div>
+<div class="sbs-row sbs-ctx">            if (memory_.size() == max_rows) {</div>
+<div class="sbs-row sbs-ctx">                spill();</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-hunk">@@ -190,7 +208,14 @@</div>
+<div class="sbs-row sbs-ctx">        return std::make_unique&lt;RmRecord&gt;(runs_.empty() ? *memory_[emitted_] : *merge_.top().row);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-add">    bool is_null(size_t column) const override {</div>
+<div class="sbs-row sbs-add">        if (is_end()) return false;</div>
+<div class="sbs-row sbs-add">        if (keys_.empty()) return child_-&gt;is_null(column);</div>
+<div class="sbs-row sbs-add">        if (runs_.empty() &amp;&amp; emitted_ &lt; memory_nulls_.size() &amp;&amp; column &lt; memory_nulls_[emitted_].size()) {</div>
+<div class="sbs-row sbs-add">            return memory_nulls_[emitted_][column];</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-add">        return false;</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-ctx">    size_t tupleLen() const override { return child_-&gt;tupleLen(); }</div>
+<div class="sbs-row sbs-ctx">    const std::vector&lt;ColMeta&gt;&amp; cols() const override { return child_-&gt;cols(); }</div>
+<div class="sbs-row sbs-ctx">    Rid &amp;rid() override { return _abstract_rid; }</div>
+</div></div>
+</div>
+</div>
 
 ### `src/execution/executor_outer_join.h` （新增文件）
 
-```diff
-@@ -0,0 +1,149 @@
-+#pragma once
-+
-+#include <cstring>
-+#include <memory>
-+#include <vector>
-+
-+#include "executor_abstract.h"
-+
-+class OuterJoinExecutor : public AbstractExecutor {
-+    std::unique_ptr<AbstractExecutor> left_;
-+    std::unique_ptr<AbstractExecutor> right_;
-+    std::vector<Condition> on_conds_;
-+    JoinType type_;
-+    std::vector<ColMeta> cols_;
-+    std::vector<std::unique_ptr<RmRecord>> out_rows_;
-+    std::vector<std::vector<bool>> out_nulls_;
-+    size_t pos_ = 0;
-+
-+public:
-+    OuterJoinExecutor(std::unique_ptr<AbstractExecutor> left,
-+                      std::unique_ptr<AbstractExecutor> right,
-+                      std::vector<Condition> on_conds, JoinType type)
-+        : left_(std::move(left)), right_(std::move(right)),
-+          on_conds_(std::move(on_conds)), type_(type) {
-+        cols_ = left_->cols();
-+        for (auto c : right_->cols()) {
-+            c.offset += static_cast<int>(left_->tupleLen());
-+            cols_.push_back(std::move(c));
-+        }
-+    }
-+
-+    void beginTuple() override {
-+        out_rows_.clear();
-+        out_nulls_.clear();
-+        pos_ = 0;
-+        const size_t llen = left_->tupleLen();
-+        const size_t rlen = right_->tupleLen();
-+        const size_t lc = left_->cols().size();
-+        const size_t rc = right_->cols().size();
-+
-+        std::vector<std::unique_ptr<RmRecord>> lrows, rrows;
-+        for (left_->beginTuple(); !left_->is_end(); left_->nextTuple()) lrows.push_back(left_->Next());
-+        for (right_->beginTuple(); !right_->is_end(); right_->nextTuple()) rrows.push_back(right_->Next());
-+
-+        auto make_pair_row = [&](const RmRecord* l, const RmRecord* r) {
-+            auto rec = std::make_unique<RmRecord>(llen + rlen);
-+            std::memset(rec->data, 0, llen + rlen);
-+            if (l) std::memcpy(rec->data, l->data, llen);
-+            if (r) std::memcpy(rec->data + llen, r->data, rlen);
-+            std::vector<bool> nf(lc + rc, false);
-+            if (!l) for (size_t i = 0; i < lc; ++i) nf[i] = true;
-+            if (!r) for (size_t i = 0; i < rc; ++i) nf[lc + i] = true;
-+            out_rows_.push_back(std::move(rec));
-+            out_nulls_.push_back(std::move(nf));
-+        };
-+
-+        if (type_ == LEFT_JOIN) {
-+            for (const auto& l : lrows) {
-+                bool matched = false;
-+                for (const auto& r : rrows) {
-+                    RmRecord cand(llen + rlen);
-+                    std::memcpy(cand.data, l->data, llen);
-+                    std::memcpy(cand.data + llen, r->data, rlen);
-+                    if (matches_conditions(cand, cols_, on_conds_)) {
-+                        make_pair_row(l.get(), r.get());
-+                        matched = true;
-+                    }
-+                }
-+                if (!matched) make_pair_row(l.get(), nullptr);
-+            }
-+        } else {
-+            for (const auto& r : rrows) {
-+                bool matched = false;
-+                for (const auto& l : lrows) {
-+                    RmRecord cand(llen + rlen);
-+                    std::memcpy(cand.data, l->data, llen);
-+                    std::memcpy(cand.data + llen, r->data, rlen);
-+                    if (matches_conditions(cand, cols_, on_conds_)) {
-+                        make_pair_row(l.get(), r.get());
-+                        matched = true;
-+                    }
-+                }
-+                if (!matched) make_pair_row(nullptr, r.get());
-+            }
-+        }
-+    }
-+
-+    void nextTuple() override {
-+        if (pos_ < out_rows_.size()) ++pos_;
-+    }
-+
-+    bool is_end() const override { return pos_ >= out_rows_.size(); }
-+    bool is_null(size_t column) const override {
-+        return !is_end() && column < out_nulls_[pos_].size() && out_nulls_[pos_][column];
-+    }
-+    size_t tupleLen() const override { return left_->tupleLen() + right_->tupleLen(); }
-+    const std::vector<ColMeta>& cols() const override { return cols_; }
-+    std::unique_ptr<RmRecord> Next() override {
-+        return is_end() ? nullptr : std::make_unique<RmRecord>(*out_rows_[pos_]);
-+    }
-+    Rid& rid() override { return _abstract_rid; }
-+};
-+
-+class FilterExecutor : public AbstractExecutor {
-+    std::unique_ptr<AbstractExecutor> child_;
-+    std::vector<Condition> conds_;
-+    std::unique_ptr<RmRecord> cur_;
-+
-+    void find_next() {
-+        cur_.reset();
-+        while (!child_->is_end()) {
-+            auto r = child_->Next();
-+            bool ok = true;
-+            for (const auto& c : conds_) {
-+                auto lit = get_col(child_->cols(), c.lhs_col);
-+                if (child_->is_null(static_cast<size_t>(lit - child_->cols().begin()))) {
-+                    ok = false;
-+                    break;
-+                }
-+                if (!c.is_rhs_val) {
-+                    auto rit = get_col(child_->cols(), c.rhs_col);
-+                    if (child_->is_null(static_cast<size_t>(rit - child_->cols().begin()))) {
-+                        ok = false;
-+                        break;
-+                    }
-+                }
-+            }
-+            if (ok && matches_conditions(*r, child_->cols(), conds_)) {
-+                cur_ = std::move(r);
-+                return;
-+            }
-+            child_->nextTuple();
-+        }
-+    }
-+
-+public:
-+    FilterExecutor(std::unique_ptr<AbstractExecutor> child, std::vector<Condition> conds)
-+        : child_(std::move(child)), conds_(std::move(conds)) {}
-+    void beginTuple() override { child_->beginTuple(); find_next(); }
-+    void nextTuple() override { if (!is_end()) { child_->nextTuple(); find_next(); } }
-+    bool is_end() const override { return cur_ == nullptr; }
-+    bool is_null(size_t column) const override { return child_->is_null(column); }
-+    size_t tupleLen() const override { return child_->tupleLen(); }
-+    const std::vector<ColMeta>& cols() const override { return child_->cols(); }
-+    std::unique_ptr<RmRecord> Next() override {
-+        return is_end() ? nullptr : std::make_unique<RmRecord>(*cur_);
-+    }
-+    Rid& rid() override { return child_->rid(); }
-+};
-```
+<div class="sbs-diff sbs-single">
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">新增文件 <code>src/execution/executor_outer_join.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -0,0 +1,149 @@</div>
+<div class="sbs-row sbs-add">#pragma once</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">#include &lt;cstring&gt;</div>
+<div class="sbs-row sbs-add">#include &lt;memory&gt;</div>
+<div class="sbs-row sbs-add">#include &lt;vector&gt;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">#include "executor_abstract.h"</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">class OuterJoinExecutor : public AbstractExecutor {</div>
+<div class="sbs-row sbs-add">    std::unique_ptr&lt;AbstractExecutor&gt; left_;</div>
+<div class="sbs-row sbs-add">    std::unique_ptr&lt;AbstractExecutor&gt; right_;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;Condition&gt; on_conds_;</div>
+<div class="sbs-row sbs-add">    JoinType type_;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;ColMeta&gt; cols_;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;std::unique_ptr&lt;RmRecord&gt;&gt; out_rows_;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;std::vector&lt;bool&gt;&gt; out_nulls_;</div>
+<div class="sbs-row sbs-add">    size_t pos_ = 0;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">public:</div>
+<div class="sbs-row sbs-add">    OuterJoinExecutor(std::unique_ptr&lt;AbstractExecutor&gt; left,</div>
+<div class="sbs-row sbs-add">                      std::unique_ptr&lt;AbstractExecutor&gt; right,</div>
+<div class="sbs-row sbs-add">                      std::vector&lt;Condition&gt; on_conds, JoinType type)</div>
+<div class="sbs-row sbs-add">        : left_(std::move(left)), right_(std::move(right)),</div>
+<div class="sbs-row sbs-add">          on_conds_(std::move(on_conds)), type_(type) {</div>
+<div class="sbs-row sbs-add">        cols_ = left_-&gt;cols();</div>
+<div class="sbs-row sbs-add">        for (auto c : right_-&gt;cols()) {</div>
+<div class="sbs-row sbs-add">            c.offset += static_cast&lt;int&gt;(left_-&gt;tupleLen());</div>
+<div class="sbs-row sbs-add">            cols_.push_back(std::move(c));</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">    void beginTuple() override {</div>
+<div class="sbs-row sbs-add">        out_rows_.clear();</div>
+<div class="sbs-row sbs-add">        out_nulls_.clear();</div>
+<div class="sbs-row sbs-add">        pos_ = 0;</div>
+<div class="sbs-row sbs-add">        const size_t llen = left_-&gt;tupleLen();</div>
+<div class="sbs-row sbs-add">        const size_t rlen = right_-&gt;tupleLen();</div>
+<div class="sbs-row sbs-add">        const size_t lc = left_-&gt;cols().size();</div>
+<div class="sbs-row sbs-add">        const size_t rc = right_-&gt;cols().size();</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">        std::vector&lt;std::unique_ptr&lt;RmRecord&gt;&gt; lrows, rrows;</div>
+<div class="sbs-row sbs-add">        for (left_-&gt;beginTuple(); !left_-&gt;is_end(); left_-&gt;nextTuple()) lrows.push_back(left_-&gt;Next());</div>
+<div class="sbs-row sbs-add">        for (right_-&gt;beginTuple(); !right_-&gt;is_end(); right_-&gt;nextTuple()) rrows.push_back(right_-&gt;Next());</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">        auto make_pair_row = [&amp;](const RmRecord* l, const RmRecord* r) {</div>
+<div class="sbs-row sbs-add">            auto rec = std::make_unique&lt;RmRecord&gt;(llen + rlen);</div>
+<div class="sbs-row sbs-add">            std::memset(rec-&gt;data, 0, llen + rlen);</div>
+<div class="sbs-row sbs-add">            if (l) std::memcpy(rec-&gt;data, l-&gt;data, llen);</div>
+<div class="sbs-row sbs-add">            if (r) std::memcpy(rec-&gt;data + llen, r-&gt;data, rlen);</div>
+<div class="sbs-row sbs-add">            std::vector&lt;bool&gt; nf(lc + rc, false);</div>
+<div class="sbs-row sbs-add">            if (!l) for (size_t i = 0; i &lt; lc; ++i) nf[i] = true;</div>
+<div class="sbs-row sbs-add">            if (!r) for (size_t i = 0; i &lt; rc; ++i) nf[lc + i] = true;</div>
+<div class="sbs-row sbs-add">            out_rows_.push_back(std::move(rec));</div>
+<div class="sbs-row sbs-add">            out_nulls_.push_back(std::move(nf));</div>
+<div class="sbs-row sbs-add">        };</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">        if (type_ == LEFT_JOIN) {</div>
+<div class="sbs-row sbs-add">            for (const auto&amp; l : lrows) {</div>
+<div class="sbs-row sbs-add">                bool matched = false;</div>
+<div class="sbs-row sbs-add">                for (const auto&amp; r : rrows) {</div>
+<div class="sbs-row sbs-add">                    RmRecord cand(llen + rlen);</div>
+<div class="sbs-row sbs-add">                    std::memcpy(cand.data, l-&gt;data, llen);</div>
+<div class="sbs-row sbs-add">                    std::memcpy(cand.data + llen, r-&gt;data, rlen);</div>
+<div class="sbs-row sbs-add">                    if (matches_conditions(cand, cols_, on_conds_)) {</div>
+<div class="sbs-row sbs-add">                        make_pair_row(l.get(), r.get());</div>
+<div class="sbs-row sbs-add">                        matched = true;</div>
+<div class="sbs-row sbs-add">                    }</div>
+<div class="sbs-row sbs-add">                }</div>
+<div class="sbs-row sbs-add">                if (!matched) make_pair_row(l.get(), nullptr);</div>
+<div class="sbs-row sbs-add">            }</div>
+<div class="sbs-row sbs-add">        } else {</div>
+<div class="sbs-row sbs-add">            for (const auto&amp; r : rrows) {</div>
+<div class="sbs-row sbs-add">                bool matched = false;</div>
+<div class="sbs-row sbs-add">                for (const auto&amp; l : lrows) {</div>
+<div class="sbs-row sbs-add">                    RmRecord cand(llen + rlen);</div>
+<div class="sbs-row sbs-add">                    std::memcpy(cand.data, l-&gt;data, llen);</div>
+<div class="sbs-row sbs-add">                    std::memcpy(cand.data + llen, r-&gt;data, rlen);</div>
+<div class="sbs-row sbs-add">                    if (matches_conditions(cand, cols_, on_conds_)) {</div>
+<div class="sbs-row sbs-add">                        make_pair_row(l.get(), r.get());</div>
+<div class="sbs-row sbs-add">                        matched = true;</div>
+<div class="sbs-row sbs-add">                    }</div>
+<div class="sbs-row sbs-add">                }</div>
+<div class="sbs-row sbs-add">                if (!matched) make_pair_row(nullptr, r.get());</div>
+<div class="sbs-row sbs-add">            }</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">    void nextTuple() override {</div>
+<div class="sbs-row sbs-add">        if (pos_ &lt; out_rows_.size()) ++pos_;</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">    bool is_end() const override { return pos_ &gt;= out_rows_.size(); }</div>
+<div class="sbs-row sbs-add">    bool is_null(size_t column) const override {</div>
+<div class="sbs-row sbs-add">        return !is_end() &amp;&amp; column &lt; out_nulls_[pos_].size() &amp;&amp; out_nulls_[pos_][column];</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    size_t tupleLen() const override { return left_-&gt;tupleLen() + right_-&gt;tupleLen(); }</div>
+<div class="sbs-row sbs-add">    const std::vector&lt;ColMeta&gt;&amp; cols() const override { return cols_; }</div>
+<div class="sbs-row sbs-add">    std::unique_ptr&lt;RmRecord&gt; Next() override {</div>
+<div class="sbs-row sbs-add">        return is_end() ? nullptr : std::make_unique&lt;RmRecord&gt;(*out_rows_[pos_]);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    Rid&amp; rid() override { return _abstract_rid; }</div>
+<div class="sbs-row sbs-add">};</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">class FilterExecutor : public AbstractExecutor {</div>
+<div class="sbs-row sbs-add">    std::unique_ptr&lt;AbstractExecutor&gt; child_;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;Condition&gt; conds_;</div>
+<div class="sbs-row sbs-add">    std::unique_ptr&lt;RmRecord&gt; cur_;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">    void find_next() {</div>
+<div class="sbs-row sbs-add">        cur_.reset();</div>
+<div class="sbs-row sbs-add">        while (!child_-&gt;is_end()) {</div>
+<div class="sbs-row sbs-add">            auto r = child_-&gt;Next();</div>
+<div class="sbs-row sbs-add">            bool ok = true;</div>
+<div class="sbs-row sbs-add">            for (const auto&amp; c : conds_) {</div>
+<div class="sbs-row sbs-add">                auto lit = get_col(child_-&gt;cols(), c.lhs_col);</div>
+<div class="sbs-row sbs-add">                if (child_-&gt;is_null(static_cast&lt;size_t&gt;(lit - child_-&gt;cols().begin()))) {</div>
+<div class="sbs-row sbs-add">                    ok = false;</div>
+<div class="sbs-row sbs-add">                    break;</div>
+<div class="sbs-row sbs-add">                }</div>
+<div class="sbs-row sbs-add">                if (!c.is_rhs_val) {</div>
+<div class="sbs-row sbs-add">                    auto rit = get_col(child_-&gt;cols(), c.rhs_col);</div>
+<div class="sbs-row sbs-add">                    if (child_-&gt;is_null(static_cast&lt;size_t&gt;(rit - child_-&gt;cols().begin()))) {</div>
+<div class="sbs-row sbs-add">                        ok = false;</div>
+<div class="sbs-row sbs-add">                        break;</div>
+<div class="sbs-row sbs-add">                    }</div>
+<div class="sbs-row sbs-add">                }</div>
+<div class="sbs-row sbs-add">            }</div>
+<div class="sbs-row sbs-add">            if (ok &amp;&amp; matches_conditions(*r, child_-&gt;cols(), conds_)) {</div>
+<div class="sbs-row sbs-add">                cur_ = std::move(r);</div>
+<div class="sbs-row sbs-add">                return;</div>
+<div class="sbs-row sbs-add">            }</div>
+<div class="sbs-row sbs-add">            child_-&gt;nextTuple();</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">public:</div>
+<div class="sbs-row sbs-add">    FilterExecutor(std::unique_ptr&lt;AbstractExecutor&gt; child, std::vector&lt;Condition&gt; conds)</div>
+<div class="sbs-row sbs-add">        : child_(std::move(child)), conds_(std::move(conds)) {}</div>
+<div class="sbs-row sbs-add">    void beginTuple() override { child_-&gt;beginTuple(); find_next(); }</div>
+<div class="sbs-row sbs-add">    void nextTuple() override { if (!is_end()) { child_-&gt;nextTuple(); find_next(); } }</div>
+<div class="sbs-row sbs-add">    bool is_end() const override { return cur_ == nullptr; }</div>
+<div class="sbs-row sbs-add">    bool is_null(size_t column) const override { return child_-&gt;is_null(column); }</div>
+<div class="sbs-row sbs-add">    size_t tupleLen() const override { return child_-&gt;tupleLen(); }</div>
+<div class="sbs-row sbs-add">    const std::vector&lt;ColMeta&gt;&amp; cols() const override { return child_-&gt;cols(); }</div>
+<div class="sbs-row sbs-add">    std::unique_ptr&lt;RmRecord&gt; Next() override {</div>
+<div class="sbs-row sbs-add">        return is_end() ? nullptr : std::make_unique&lt;RmRecord&gt;(*cur_);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    Rid&amp; rid() override { return child_-&gt;rid(); }</div>
+<div class="sbs-row sbs-add">};</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 

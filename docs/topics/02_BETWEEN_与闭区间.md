@@ -24,68 +24,135 @@
 
 ### `src/parser/lex.l`
 
-```diff
-@@ -96,6 +96,7 @@
- "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
- "SELECT" { return SELECT; /* 查询数据。 */ }
- "COUNT" { return COUNT; /* 计数聚合函数。 */ }
-+"BETWEEN" { return BETWEEN; }
- "MIN" { return MIN; /* 最小值聚合函数。 */ }
- "MAX" { return MAX; /* 最大值聚合函数。 */ }
- "SUM" { return SUM; /* 求和聚合函数。 */ }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -96,6 +96,7 @@</div>
+<div class="sbs-row sbs-ctx">"SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }</div>
+<div class="sbs-row sbs-ctx">"SELECT" { return SELECT; /* 查询数据。 */ }</div>
+<div class="sbs-row sbs-ctx">"COUNT" { return COUNT; /* 计数聚合函数。 */ }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">"MIN" { return MIN; /* 最小值聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"MAX" { return MAX; /* 最大值聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"SUM" { return SUM; /* 求和聚合函数。 */ }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -96,6 +96,7 @@</div>
+<div class="sbs-row sbs-ctx">"SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }</div>
+<div class="sbs-row sbs-ctx">"SELECT" { return SELECT; /* 查询数据。 */ }</div>
+<div class="sbs-row sbs-ctx">"COUNT" { return COUNT; /* 计数聚合函数。 */ }</div>
+<div class="sbs-row sbs-add">"BETWEEN" { return BETWEEN; }</div>
+<div class="sbs-row sbs-ctx">"MIN" { return MIN; /* 最小值聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"MAX" { return MAX; /* 最大值聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"SUM" { return SUM; /* 求和聚合函数。 */ }</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/yacc.y`
 
-```diff
-@@ -32,6 +32,7 @@
- // 声明关键字记号。Flex 的规则返回这里定义的编号。
- %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
- WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
-+%token BETWEEN
- // 声明双字符比较符、输入状态以及其余关键字。
- %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
- 
-@@ -56,8 +57,8 @@
- %type <sv_cols> colList selector
- %type <sv_set_clause> setClause
- %type <sv_set_clauses> setClauses
--%type <sv_cond> condition
--%type <sv_conds> whereClause optWhereClause
-+%type <sv_conds> condition
-+ whereClause optWhereClause
- %type <sv_orderby> order_clause
- %type <sv_orderby_list> order_list opt_order_clause
- %type <sv_limit> opt_limit
-@@ -329,7 +330,12 @@
- condition:
-         col op expr
-     {
--        $$ = std::make_shared<BinaryExpr>($1, $2, $3);
-+        $$ = { std::make_shared<BinaryExpr>($1, $2, $3)};
-+    }
-+    |   col BETWEEN value AND value
-+    {
-+        $$ = {std::make_shared<BinaryExpr>($1, SV_OP_GE, $3),
-+              std::make_shared<BinaryExpr>($1, SV_OP_LE, $5)};
-     }
-     ;
- 
-@@ -346,11 +352,12 @@
- whereClause:
-         condition 
-     {
--        $$ = std::vector<std::shared_ptr<BinaryExpr>>{$1};
-+        $$ = std::move($1);
-     }
-     |   whereClause AND condition
-     {
--        $$.push_back($3);
-+        $$= std::move($1);
-+        $$.insert($$.end(), $3.begin(), $3.end());
-     }
-     ;
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
+<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -56,8 +57,8 @@</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_cols&gt; colList selector</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_set_clause&gt; setClause</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_set_clauses&gt; setClauses</div>
+<div class="sbs-row sbs-del">%type &lt;sv_cond&gt; condition</div>
+<div class="sbs-row sbs-del">%type &lt;sv_conds&gt; whereClause optWhereClause</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_orderby&gt; order_clause</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_list&gt; order_list opt_order_clause</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_limit&gt; opt_limit</div>
+<div class="sbs-hunk">@@ -329,7 +330,12 @@</div>
+<div class="sbs-row sbs-ctx">condition:</div>
+<div class="sbs-row sbs-ctx">        col op expr</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-del">        $$ = std::make_shared&lt;BinaryExpr&gt;($1, $2, $3);</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    ;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -346,11 +352,12 @@</div>
+<div class="sbs-row sbs-ctx">whereClause:</div>
+<div class="sbs-row sbs-ctx">        condition </div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-del">        $$ = std::vector&lt;std::shared_ptr&lt;BinaryExpr&gt;&gt;{$1};</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    |   whereClause AND condition</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-del">        $$.push_back($3);</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    ;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
+<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-add">%token BETWEEN</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -56,8 +57,8 @@</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_cols&gt; colList selector</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_set_clause&gt; setClause</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_set_clauses&gt; setClauses</div>
+<div class="sbs-row sbs-add">%type &lt;sv_conds&gt; condition</div>
+<div class="sbs-row sbs-add"> whereClause optWhereClause</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_orderby&gt; order_clause</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_list&gt; order_list opt_order_clause</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_limit&gt; opt_limit</div>
+<div class="sbs-hunk">@@ -329,7 +330,12 @@</div>
+<div class="sbs-row sbs-ctx">condition:</div>
+<div class="sbs-row sbs-ctx">        col op expr</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-add">        $$ = { std::make_shared&lt;BinaryExpr&gt;($1, $2, $3)};</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    |   col BETWEEN value AND value</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        $$ = {std::make_shared&lt;BinaryExpr&gt;($1, SV_OP_GE, $3),</div>
+<div class="sbs-row sbs-add">              std::make_shared&lt;BinaryExpr&gt;($1, SV_OP_LE, $5)};</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    ;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -346,11 +352,12 @@</div>
+<div class="sbs-row sbs-ctx">whereClause:</div>
+<div class="sbs-row sbs-ctx">        condition </div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-add">        $$ = std::move($1);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    |   whereClause AND condition</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-add">        $$= std::move($1);</div>
+<div class="sbs-row sbs-add">        $$.insert($$.end(), $3.begin(), $3.end());</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    ;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 

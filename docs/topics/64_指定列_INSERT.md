@@ -23,62 +23,130 @@
 
 ### `src/parser/yacc.y`
 
-```diff
-@@ -179,6 +179,10 @@
-         // 保留待插入的表名及一行的值列表。
-         $$ = std::make_shared<InsertStmt>($3, $6);
-     }
-+    |   INSERT INTO tbName '(' colNameList ')' VALUES '(' valueList ')'
-+    {
-+        auto s = std::make_shared<InsertStmt>($3, $9); s->columns = std::move($5); $$ = std::move(s);
-+    }
-     |   DELETE FROM tbName optWhereClause
-     {
-         // 保留目标表名和可选的筛选条件。
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -179,6 +179,10 @@</div>
+<div class="sbs-row sbs-ctx">        // 保留待插入的表名及一行的值列表。</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;InsertStmt&gt;($3, $6);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    |   DELETE FROM tbName optWhereClause</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        // 保留目标表名和可选的筛选条件。</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -179,6 +179,10 @@</div>
+<div class="sbs-row sbs-ctx">        // 保留待插入的表名及一行的值列表。</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;InsertStmt&gt;($3, $6);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-add">    |   INSERT INTO tbName '(' colNameList ')' VALUES '(' valueList ')'</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        auto s = std::make_shared&lt;InsertStmt&gt;($3, $9); s-&gt;columns = std::move($5); $$ = std::move(s);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-ctx">    |   DELETE FROM tbName optWhereClause</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        // 保留目标表名和可选的筛选条件。</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/ast.h`
 
-```diff
-@@ -241,6 +241,7 @@
- // INSERT 语句节点。
- struct InsertStmt : public TreeNode {
-     std::string tab_name;  // 接收新行的表名。
-+    std::vector<std::string> columns;
-     std::vector<std::shared_ptr<Value>> vals;  // VALUES 括号内按输入顺序排列的字面量。
- 
-     // 保存 INSERT 的目标表名及按顺序排列的待插入值。
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -241,6 +241,7 @@</div>
+<div class="sbs-row sbs-ctx">// INSERT 语句节点。</div>
+<div class="sbs-row sbs-ctx">struct InsertStmt : public TreeNode {</div>
+<div class="sbs-row sbs-ctx">    std::string tab_name;  // 接收新行的表名。</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;Value&gt;&gt; vals;  // VALUES 括号内按输入顺序排列的字面量。</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 保存 INSERT 的目标表名及按顺序排列的待插入值。</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -241,6 +241,7 @@</div>
+<div class="sbs-row sbs-ctx">// INSERT 语句节点。</div>
+<div class="sbs-row sbs-ctx">struct InsertStmt : public TreeNode {</div>
+<div class="sbs-row sbs-ctx">    std::string tab_name;  // 接收新行的表名。</div>
+<div class="sbs-row sbs-add">    std::vector&lt;std::string&gt; columns;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;Value&gt;&gt; vals;  // VALUES 括号内按输入顺序排列的字面量。</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 保存 INSERT 的目标表名及按顺序排列的待插入值。</div>
+</div></div>
+</div>
+</div>
 
 ### `src/analyze/analyze.cpp`
 
-```diff
-@@ -95,10 +95,21 @@
-         get_clause(x->conds, query->conds);
-         check_clause({x->tab_name}, query->conds);        
-     } else if (auto x = std::dynamic_pointer_cast<ast::InsertStmt>(parse)) {
-+        auto& tab = sm_manager_->db_.get_table(x->tab_name);
-+        std::vector<size_t> order;
-+        if (x->columns.empty()) {
-         // 处理insert 的values值
--        for (auto &sv_val : x->vals) {
--            query->values.push_back(convert_sv_value(sv_val));
--        }
-+        for (size_t i = 0; i < tab.cols.size(); ++i) order.push_back(i);
-+        } else {
-+            for (const auto &c : x->columns) {
-+                size_t idx = tab.get_col(c) - tab.cols.begin();
-+                if (std::find(order.begin(), order.end(), idx) != order.end()) throw RMDBError("Duplicate target column: " + c);
-+                order.push_back(idx);
-+            }
-+        }
-+        if (order.size() != tab.cols.size() || x->vals.size() != order.size()) throw InvalidValueCountError();
-+            query->values.resize(tab.cols.size());
-+        for (size_t i = 0; i < order.size(); ++i) query->values[order[i]] = convert_sv_value(x->vals[i]);
-     } else {
-         // do nothing
-     }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/analyze/analyze.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -95,10 +95,21 @@</div>
+<div class="sbs-row sbs-ctx">        get_clause(x-&gt;conds, query-&gt;conds);</div>
+<div class="sbs-row sbs-ctx">        check_clause({x-&gt;tab_name}, query-&gt;conds);        </div>
+<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::InsertStmt&gt;(parse)) {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        // 处理insert 的values值</div>
+<div class="sbs-row sbs-del">        for (auto &amp;sv_val : x-&gt;vals) {</div>
+<div class="sbs-row sbs-del">            query-&gt;values.push_back(convert_sv_value(sv_val));</div>
+<div class="sbs-row sbs-del">        }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    } else {</div>
+<div class="sbs-row sbs-ctx">        // do nothing</div>
+<div class="sbs-row sbs-ctx">    }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/analyze/analyze.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -95,10 +95,21 @@</div>
+<div class="sbs-row sbs-ctx">        get_clause(x-&gt;conds, query-&gt;conds);</div>
+<div class="sbs-row sbs-ctx">        check_clause({x-&gt;tab_name}, query-&gt;conds);        </div>
+<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::InsertStmt&gt;(parse)) {</div>
+<div class="sbs-row sbs-add">        auto&amp; tab = sm_manager_-&gt;db_.get_table(x-&gt;tab_name);</div>
+<div class="sbs-row sbs-add">        std::vector&lt;size_t&gt; order;</div>
+<div class="sbs-row sbs-add">        if (x-&gt;columns.empty()) {</div>
+<div class="sbs-row sbs-ctx">        // 处理insert 的values值</div>
+<div class="sbs-row sbs-add">        for (size_t i = 0; i &lt; tab.cols.size(); ++i) order.push_back(i);</div>
+<div class="sbs-row sbs-add">        } else {</div>
+<div class="sbs-row sbs-add">            for (const auto &amp;c : x-&gt;columns) {</div>
+<div class="sbs-row sbs-add">                size_t idx = tab.get_col(c) - tab.cols.begin();</div>
+<div class="sbs-row sbs-add">                if (std::find(order.begin(), order.end(), idx) != order.end()) throw RMDBError("Duplicate target column: " + c);</div>
+<div class="sbs-row sbs-add">                order.push_back(idx);</div>
+<div class="sbs-row sbs-add">            }</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-add">        if (order.size() != tab.cols.size() || x-&gt;vals.size() != order.size()) throw InvalidValueCountError();</div>
+<div class="sbs-row sbs-add">            query-&gt;values.resize(tab.cols.size());</div>
+<div class="sbs-row sbs-add">        for (size_t i = 0; i &lt; order.size(); ++i) query-&gt;values[order[i]] = convert_sv_value(x-&gt;vals[i]);</div>
+<div class="sbs-row sbs-ctx">    } else {</div>
+<div class="sbs-row sbs-ctx">        // do nothing</div>
+<div class="sbs-row sbs-ctx">    }</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 

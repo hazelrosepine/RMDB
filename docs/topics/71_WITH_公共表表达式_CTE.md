@@ -33,375 +33,707 @@
 
 ### `src/parser/lex.l`
 
-```diff
-@@ -95,6 +95,7 @@
- "UPDATE" { return UPDATE; /* 更新记录。 */ }
- "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
- "SELECT" { return SELECT; /* 查询数据。 */ }
-+"WITH" { return WITH; }
- "COUNT" { return COUNT; /* 计数聚合函数。 */ }
- "MIN" { return MIN; /* 最小值聚合函数。 */ }
- "MAX" { return MAX; /* 最大值聚合函数。 */ }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -95,6 +95,7 @@</div>
+<div class="sbs-row sbs-ctx">"UPDATE" { return UPDATE; /* 更新记录。 */ }</div>
+<div class="sbs-row sbs-ctx">"SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }</div>
+<div class="sbs-row sbs-ctx">"SELECT" { return SELECT; /* 查询数据。 */ }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">"COUNT" { return COUNT; /* 计数聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"MIN" { return MIN; /* 最小值聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"MAX" { return MAX; /* 最大值聚合函数。 */ }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -95,6 +95,7 @@</div>
+<div class="sbs-row sbs-ctx">"UPDATE" { return UPDATE; /* 更新记录。 */ }</div>
+<div class="sbs-row sbs-ctx">"SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }</div>
+<div class="sbs-row sbs-ctx">"SELECT" { return SELECT; /* 查询数据。 */ }</div>
+<div class="sbs-row sbs-add">"WITH" { return WITH; }</div>
+<div class="sbs-row sbs-ctx">"COUNT" { return COUNT; /* 计数聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"MIN" { return MIN; /* 最小值聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"MAX" { return MAX; /* 最大值聚合函数。 */ }</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/yacc.y`
 
-```diff
-@@ -33,7 +33,7 @@
- %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
- WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
- // 声明双字符比较符、输入状态以及其余关键字。
--%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
-+%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT WITH
- 
- // 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。
- %token <sv_str> IDENTIFIER VALUE_STRING
-@@ -42,7 +42,9 @@
- %token <sv_float> VALUE_FLOAT
- 
- // 给各条语法规则的结果指定 ast::SemValue 字段，例如 value 的 $$ 对应 sv_val。
--%type <sv_node> stmt dbStmt ddl dml txnStmt
-+%type <sv_node> stmt dbStmt ddl dml txnStmt selectStmt
-+%type <sv_cte> cteDef
-+%type <sv_ctes> cteList
- %type <sv_field> field
- %type <sv_fields> fieldList
- %type <sv_type_len> type
-@@ -189,7 +191,31 @@
-         // 保留目标表、SET 赋值列表及可选的筛选条件。
-         $$ = std::make_shared<UpdateStmt>($2, $4, $5);
-     }
--    |   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit
-+    |   selectStmt
-+    {
-+        $$ = $1;
-+    }
-+    |   WITH cteList selectStmt
-+    {
-+        auto stmt = std::dynamic_pointer_cast<SelectStmt>($3);
-+        stmt->ctes = std::move($2);
-+        $$ = std::move(stmt);
-+    }
-+    ;
-+
-+cteList:
-+        cteDef { $$ = {$1}; }
-+    |   cteList ',' cteDef { $$.push_back($3); }
-+    ;
-+
-+cteDef:
-+        tbName AS '(' selectStmt ')'
-+    {
-+        $$ = {$1, std::dynamic_pointer_cast<SelectStmt>($4)};
-+    }
-+    ;
-+
-+selectStmt:   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit
-     {
-         // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。
-         $$ = std::make_shared<SelectStmt>($2, $4, $5, $6, $7);
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -33,7 +33,7 @@</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-del">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。</div>
+<div class="sbs-row sbs-ctx">%token &lt;sv_str&gt; IDENTIFIER VALUE_STRING</div>
+<div class="sbs-hunk">@@ -42,7 +42,9 @@</div>
+<div class="sbs-row sbs-ctx">%token &lt;sv_float&gt; VALUE_FLOAT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 给各条语法规则的结果指定 ast::SemValue 字段，例如 value 的 $$ 对应 sv_val。</div>
+<div class="sbs-row sbs-del">%type &lt;sv_node&gt; stmt dbStmt ddl dml txnStmt</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_field&gt; field</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_fields&gt; fieldList</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_type_len&gt; type</div>
+<div class="sbs-hunk">@@ -189,7 +191,31 @@</div>
+<div class="sbs-row sbs-ctx">        // 保留目标表、SET 赋值列表及可选的筛选条件。</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;UpdateStmt&gt;($2, $4, $5);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-del">    |   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;SelectStmt&gt;($2, $4, $5, $6, $7);</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -33,7 +33,7 @@</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-add">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT WITH</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。</div>
+<div class="sbs-row sbs-ctx">%token &lt;sv_str&gt; IDENTIFIER VALUE_STRING</div>
+<div class="sbs-hunk">@@ -42,7 +42,9 @@</div>
+<div class="sbs-row sbs-ctx">%token &lt;sv_float&gt; VALUE_FLOAT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 给各条语法规则的结果指定 ast::SemValue 字段，例如 value 的 $$ 对应 sv_val。</div>
+<div class="sbs-row sbs-add">%type &lt;sv_node&gt; stmt dbStmt ddl dml txnStmt selectStmt</div>
+<div class="sbs-row sbs-add">%type &lt;sv_cte&gt; cteDef</div>
+<div class="sbs-row sbs-add">%type &lt;sv_ctes&gt; cteList</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_field&gt; field</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_fields&gt; fieldList</div>
+<div class="sbs-row sbs-ctx">%type &lt;sv_type_len&gt; type</div>
+<div class="sbs-hunk">@@ -189,7 +191,31 @@</div>
+<div class="sbs-row sbs-ctx">        // 保留目标表、SET 赋值列表及可选的筛选条件。</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;UpdateStmt&gt;($2, $4, $5);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-add">    |   selectStmt</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        $$ = $1;</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    |   WITH cteList selectStmt</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        auto stmt = std::dynamic_pointer_cast&lt;SelectStmt&gt;($3);</div>
+<div class="sbs-row sbs-add">        stmt-&gt;ctes = std::move($2);</div>
+<div class="sbs-row sbs-add">        $$ = std::move(stmt);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    ;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">cteList:</div>
+<div class="sbs-row sbs-add">        cteDef { $$ = {$1}; }</div>
+<div class="sbs-row sbs-add">    |   cteList ',' cteDef { $$.push_back($3); }</div>
+<div class="sbs-row sbs-add">    ;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">cteDef:</div>
+<div class="sbs-row sbs-add">        tbName AS '(' selectStmt ')'</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        $$ = {$1, std::dynamic_pointer_cast&lt;SelectStmt&gt;($4)};</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    ;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">selectStmt:   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;SelectStmt&gt;($2, $4, $5, $6, $7);</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/ast.h`
 
-```diff
-@@ -300,7 +300,15 @@
- };
- 
- // SELECT 查询节点，供语义分析和查询计划器使用。
-+struct SelectStmt;
-+
-+struct CteDef {
-+    std::string name;
-+    std::shared_ptr<SelectStmt> query;
-+};
-+
- struct SelectStmt : public TreeNode {
-+    std::vector<CteDef> ctes;
-     std::vector<AggregateExpr> aggregates;  // 按输出顺序排列的聚合项。普通查询时为空。
-     std::vector<std::shared_ptr<Col>> cols;  // 普通查询的显式输出列。SELECT * 时为空，由语义分析展开，聚合查询也留空。
-     std::vector<std::string> tabs;  // FROM 里的表名，包含逗号或 JOIN 引入的表。
-@@ -359,6 +367,8 @@
-     AggregateKind sv_aggregate_kind;  // 聚合函数种类。
-     AggregateExpr sv_aggregate;  // 一个完整的聚合表达式，包含函数、参数和别名。
-     std::vector<AggregateExpr> sv_aggregates;  // SELECT 的聚合表达式列表。
-+    CteDef sv_cte;
-+    std::vector<CteDef> sv_ctes;
- };
- 
- // yyparse 成功时写入的语句根节点。EXIT 或输入结束时为空。
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -300,7 +300,15 @@</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// SELECT 查询节点，供语义分析和查询计划器使用。</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">struct SelectStmt : public TreeNode {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateExpr&gt; aggregates;  // 按输出顺序排列的聚合项。普通查询时为空。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;Col&gt;&gt; cols;  // 普通查询的显式输出列。SELECT * 时为空，由语义分析展开，聚合查询也留空。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; tabs;  // FROM 里的表名，包含逗号或 JOIN 引入的表。</div>
+<div class="sbs-hunk">@@ -359,6 +367,8 @@</div>
+<div class="sbs-row sbs-ctx">    AggregateKind sv_aggregate_kind;  // 聚合函数种类。</div>
+<div class="sbs-row sbs-ctx">    AggregateExpr sv_aggregate;  // 一个完整的聚合表达式，包含函数、参数和别名。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateExpr&gt; sv_aggregates;  // SELECT 的聚合表达式列表。</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// yyparse 成功时写入的语句根节点。EXIT 或输入结束时为空。</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -300,7 +300,15 @@</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// SELECT 查询节点，供语义分析和查询计划器使用。</div>
+<div class="sbs-row sbs-add">struct SelectStmt;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">struct CteDef {</div>
+<div class="sbs-row sbs-add">    std::string name;</div>
+<div class="sbs-row sbs-add">    std::shared_ptr&lt;SelectStmt&gt; query;</div>
+<div class="sbs-row sbs-add">};</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-ctx">struct SelectStmt : public TreeNode {</div>
+<div class="sbs-row sbs-add">    std::vector&lt;CteDef&gt; ctes;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateExpr&gt; aggregates;  // 按输出顺序排列的聚合项。普通查询时为空。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;Col&gt;&gt; cols;  // 普通查询的显式输出列。SELECT * 时为空，由语义分析展开，聚合查询也留空。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; tabs;  // FROM 里的表名，包含逗号或 JOIN 引入的表。</div>
+<div class="sbs-hunk">@@ -359,6 +367,8 @@</div>
+<div class="sbs-row sbs-ctx">    AggregateKind sv_aggregate_kind;  // 聚合函数种类。</div>
+<div class="sbs-row sbs-ctx">    AggregateExpr sv_aggregate;  // 一个完整的聚合表达式，包含函数、参数和别名。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateExpr&gt; sv_aggregates;  // SELECT 的聚合表达式列表。</div>
+<div class="sbs-row sbs-add">    CteDef sv_cte;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;CteDef&gt; sv_ctes;</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// yyparse 成功时写入的语句根节点。EXIT 或输入结束时为空。</div>
+</div></div>
+</div>
+</div>
 
 ### `src/system/sm_manager.h`
 
-```diff
-@@ -32,6 +32,24 @@
-     // SmManager 持有已打开的文件句柄。表文件以表名为键，索引以索引文件名为键。
-     std::unordered_map<std::string, std::unique_ptr<RmFileHandle>> fhs_;    // file name -> record file handle, 当前数据库中每张表的数据文件
-     std::unordered_map<std::string, std::unique_ptr<IxIndexHandle>> ihs_;   // file name -> index file handle, 当前数据库中每个索引的文件
-+    struct CteTable {
-+        std::vector<ColMeta> cols;
-+        std::vector<RmRecord> rows;
-+    };
-+    std::unordered_map<std::string, CteTable> cte_tables_;
-+    bool has_cte(const std::string& name) const { return cte_tables_.count(name) != 0; }
-+    const std::vector<ColMeta>& get_table_cols(const std::string& name) {
-+        auto it = cte_tables_.find(name);
-+        return it != cte_tables_.end() ? it->second.cols : db_.get_table(name).cols;
-+    }
-+    bool is_table_col(const std::string& name, const std::string& col) {
-+        auto it = cte_tables_.find(name);
-+        if (it != cte_tables_.end()) {
-+            return std::any_of(it->second.cols.begin(), it->second.cols.end(),
-+                               [&](const ColMeta& c) { return c.name == col; });
-+        }
-+        return db_.get_table(name).is_col(col);
-+    }
-    private:
-     DiskManager* disk_manager_;                 // 管理磁盘文件和日志文件
-     BufferPoolManager* buffer_pool_manager_;    // 管理表页和索引页的缓存与写回
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/system/sm_manager.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,24 @@</div>
+<div class="sbs-row sbs-ctx">    // SmManager 持有已打开的文件句柄。表文件以表名为键，索引以索引文件名为键。</div>
+<div class="sbs-row sbs-ctx">    std::unordered_map&lt;std::string, std::unique_ptr&lt;RmFileHandle&gt;&gt; fhs_;    // file name -&gt; record file handle, 当前数据库中每张表的数据文件</div>
+<div class="sbs-row sbs-ctx">    std::unordered_map&lt;std::string, std::unique_ptr&lt;IxIndexHandle&gt;&gt; ihs_;   // file name -&gt; index file handle, 当前数据库中每个索引的文件</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">   private:</div>
+<div class="sbs-row sbs-ctx">    DiskManager* disk_manager_;                 // 管理磁盘文件和日志文件</div>
+<div class="sbs-row sbs-ctx">    BufferPoolManager* buffer_pool_manager_;    // 管理表页和索引页的缓存与写回</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/system/sm_manager.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,24 @@</div>
+<div class="sbs-row sbs-ctx">    // SmManager 持有已打开的文件句柄。表文件以表名为键，索引以索引文件名为键。</div>
+<div class="sbs-row sbs-ctx">    std::unordered_map&lt;std::string, std::unique_ptr&lt;RmFileHandle&gt;&gt; fhs_;    // file name -&gt; record file handle, 当前数据库中每张表的数据文件</div>
+<div class="sbs-row sbs-ctx">    std::unordered_map&lt;std::string, std::unique_ptr&lt;IxIndexHandle&gt;&gt; ihs_;   // file name -&gt; index file handle, 当前数据库中每个索引的文件</div>
+<div class="sbs-row sbs-add">    struct CteTable {</div>
+<div class="sbs-row sbs-add">        std::vector&lt;ColMeta&gt; cols;</div>
+<div class="sbs-row sbs-add">        std::vector&lt;RmRecord&gt; rows;</div>
+<div class="sbs-row sbs-add">    };</div>
+<div class="sbs-row sbs-add">    std::unordered_map&lt;std::string, CteTable&gt; cte_tables_;</div>
+<div class="sbs-row sbs-add">    bool has_cte(const std::string&amp; name) const { return cte_tables_.count(name) != 0; }</div>
+<div class="sbs-row sbs-add">    const std::vector&lt;ColMeta&gt;&amp; get_table_cols(const std::string&amp; name) {</div>
+<div class="sbs-row sbs-add">        auto it = cte_tables_.find(name);</div>
+<div class="sbs-row sbs-add">        return it != cte_tables_.end() ? it-&gt;second.cols : db_.get_table(name).cols;</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    bool is_table_col(const std::string&amp; name, const std::string&amp; col) {</div>
+<div class="sbs-row sbs-add">        auto it = cte_tables_.find(name);</div>
+<div class="sbs-row sbs-add">        if (it != cte_tables_.end()) {</div>
+<div class="sbs-row sbs-add">            return std::any_of(it-&gt;second.cols.begin(), it-&gt;second.cols.end(),</div>
+<div class="sbs-row sbs-add">                               [&amp;](const ColMeta&amp; c) { return c.name == col; });</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-add">        return db_.get_table(name).is_col(col);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-ctx">   private:</div>
+<div class="sbs-row sbs-ctx">    DiskManager* disk_manager_;                 // 管理磁盘文件和日志文件</div>
+<div class="sbs-row sbs-ctx">    BufferPoolManager* buffer_pool_manager_;    // 管理表页和索引页的缓存与写回</div>
+</div></div>
+</div>
+</div>
 
 ### `src/analyze/analyze.cpp`
 
-```diff
-@@ -142,7 +142,7 @@
- void Analyze::get_all_cols(const std::vector<std::string> &tab_names, std::vector<ColMeta> &all_cols) {
-     for (auto &sel_tab_name : tab_names) {
-         // 这里db_不能写成get_db(), 注意要传指针
--        const auto &sel_tab_cols = sm_manager_->db_.get_table(sel_tab_name).cols;
-+        const auto &sel_tab_cols = sm_manager_->get_table_cols(sel_tab_name);
-         all_cols.insert(all_cols.end(), sel_tab_cols.begin(), sel_tab_cols.end());
-     }
- }
-@@ -191,8 +191,9 @@
-         if (!cond.is_rhs_val) {
-             cond.rhs_col = check_column(all_cols, cond.rhs_col);
-         }
--        TabMeta &lhs_tab = sm_manager_->db_.get_table(cond.lhs_col.tab_name);
--        auto lhs_col = lhs_tab.get_col(cond.lhs_col.col_name);
-+        const auto &lhs_cols = sm_manager_->get_table_cols(cond.lhs_col.tab_name);
-+        auto lhs_col = std::find_if(lhs_cols.begin(), lhs_cols.end(), [&](const ColMeta& c) { return c.name == cond.lhs_col.col_name; });
-+        if (lhs_col == lhs_cols.end()) throw ColumnNotFoundError(cond.lhs_col.col_name);
-         ColType lhs_type = lhs_col->type;
-         ColType rhs_type;
-         if (cond.is_rhs_val) {
-@@ -203,8 +204,9 @@
-             }
-             rhs_type = cond.rhs_val.type;
-         } else {
--            TabMeta &rhs_tab = sm_manager_->db_.get_table(cond.rhs_col.tab_name);
--            auto rhs_col = rhs_tab.get_col(cond.rhs_col.col_name);
-+            const auto &rhs_cols = sm_manager_->get_table_cols(cond.rhs_col.tab_name);
-+            auto rhs_col = std::find_if(rhs_cols.begin(), rhs_cols.end(), [&](const ColMeta& c) { return c.name == cond.rhs_col.col_name; });
-+            if (rhs_col == rhs_cols.end()) throw ColumnNotFoundError(cond.rhs_col.col_name);
-             rhs_type = rhs_col->type;
-         }
-         // 允许 INT 与 BIGINT 比较。右侧常量保留自己的类型和字节宽度。
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/analyze/analyze.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -142,7 +142,7 @@</div>
+<div class="sbs-row sbs-ctx">void Analyze::get_all_cols(const std::vector&lt;std::string&gt; &amp;tab_names, std::vector&lt;ColMeta&gt; &amp;all_cols) {</div>
+<div class="sbs-row sbs-ctx">    for (auto &amp;sel_tab_name : tab_names) {</div>
+<div class="sbs-row sbs-ctx">        // 这里db_不能写成get_db(), 注意要传指针</div>
+<div class="sbs-row sbs-del">        const auto &amp;sel_tab_cols = sm_manager_-&gt;db_.get_table(sel_tab_name).cols;</div>
+<div class="sbs-row sbs-ctx">        all_cols.insert(all_cols.end(), sel_tab_cols.begin(), sel_tab_cols.end());</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">}</div>
+<div class="sbs-hunk">@@ -191,8 +191,9 @@</div>
+<div class="sbs-row sbs-ctx">        if (!cond.is_rhs_val) {</div>
+<div class="sbs-row sbs-ctx">            cond.rhs_col = check_column(all_cols, cond.rhs_col);</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-del">        TabMeta &amp;lhs_tab = sm_manager_-&gt;db_.get_table(cond.lhs_col.tab_name);</div>
+<div class="sbs-row sbs-del">        auto lhs_col = lhs_tab.get_col(cond.lhs_col.col_name);</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        ColType lhs_type = lhs_col-&gt;type;</div>
+<div class="sbs-row sbs-ctx">        ColType rhs_type;</div>
+<div class="sbs-row sbs-ctx">        if (cond.is_rhs_val) {</div>
+<div class="sbs-hunk">@@ -203,8 +204,9 @@</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-row sbs-ctx">            rhs_type = cond.rhs_val.type;</div>
+<div class="sbs-row sbs-ctx">        } else {</div>
+<div class="sbs-row sbs-del">            TabMeta &amp;rhs_tab = sm_manager_-&gt;db_.get_table(cond.rhs_col.tab_name);</div>
+<div class="sbs-row sbs-del">            auto rhs_col = rhs_tab.get_col(cond.rhs_col.col_name);</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">            rhs_type = rhs_col-&gt;type;</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">        // 允许 INT 与 BIGINT 比较。右侧常量保留自己的类型和字节宽度。</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/analyze/analyze.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -142,7 +142,7 @@</div>
+<div class="sbs-row sbs-ctx">void Analyze::get_all_cols(const std::vector&lt;std::string&gt; &amp;tab_names, std::vector&lt;ColMeta&gt; &amp;all_cols) {</div>
+<div class="sbs-row sbs-ctx">    for (auto &amp;sel_tab_name : tab_names) {</div>
+<div class="sbs-row sbs-ctx">        // 这里db_不能写成get_db(), 注意要传指针</div>
+<div class="sbs-row sbs-add">        const auto &amp;sel_tab_cols = sm_manager_-&gt;get_table_cols(sel_tab_name);</div>
+<div class="sbs-row sbs-ctx">        all_cols.insert(all_cols.end(), sel_tab_cols.begin(), sel_tab_cols.end());</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">}</div>
+<div class="sbs-hunk">@@ -191,8 +191,9 @@</div>
+<div class="sbs-row sbs-ctx">        if (!cond.is_rhs_val) {</div>
+<div class="sbs-row sbs-ctx">            cond.rhs_col = check_column(all_cols, cond.rhs_col);</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-add">        const auto &amp;lhs_cols = sm_manager_-&gt;get_table_cols(cond.lhs_col.tab_name);</div>
+<div class="sbs-row sbs-add">        auto lhs_col = std::find_if(lhs_cols.begin(), lhs_cols.end(), [&amp;](const ColMeta&amp; c) { return c.name == cond.lhs_col.col_name; });</div>
+<div class="sbs-row sbs-add">        if (lhs_col == lhs_cols.end()) throw ColumnNotFoundError(cond.lhs_col.col_name);</div>
+<div class="sbs-row sbs-ctx">        ColType lhs_type = lhs_col-&gt;type;</div>
+<div class="sbs-row sbs-ctx">        ColType rhs_type;</div>
+<div class="sbs-row sbs-ctx">        if (cond.is_rhs_val) {</div>
+<div class="sbs-hunk">@@ -203,8 +204,9 @@</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-row sbs-ctx">            rhs_type = cond.rhs_val.type;</div>
+<div class="sbs-row sbs-ctx">        } else {</div>
+<div class="sbs-row sbs-add">            const auto &amp;rhs_cols = sm_manager_-&gt;get_table_cols(cond.rhs_col.tab_name);</div>
+<div class="sbs-row sbs-add">            auto rhs_col = std::find_if(rhs_cols.begin(), rhs_cols.end(), [&amp;](const ColMeta&amp; c) { return c.name == cond.rhs_col.col_name; });</div>
+<div class="sbs-row sbs-add">            if (rhs_col == rhs_cols.end()) throw ColumnNotFoundError(cond.rhs_col.col_name);</div>
+<div class="sbs-row sbs-ctx">            rhs_type = rhs_col-&gt;type;</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">        // 允许 INT 与 BIGINT 比较。右侧常量保留自己的类型和字节宽度。</div>
+</div></div>
+</div>
+</div>
 
 ### `src/optimizer/plan.h`
 
-```diff
-@@ -41,6 +41,7 @@
-     T_Transaction_rollback,
-     T_SeqScan,
-     T_IndexScan,
-+    T_CteScan,
-     T_NestLoop,
-     T_Sort,
-     T_Projection
-@@ -65,9 +66,8 @@
-             Plan::tag = tag;
-             tab_name_ = std::move(tab_name);
-             conds_ = std::move(conds);
--            TabMeta &tab = sm_manager->db_.get_table(tab_name_);
--            cols_ = tab.cols;
--            len_ = cols_.back().offset + cols_.back().len;
-+            cols_ = sm_manager->get_table_cols(tab_name_);
-+            len_ = cols_.empty() ? 0 : cols_.back().offset + cols_.back().len;
-             fed_conds_ = conds_;
-             index_col_names_ = index_col_names;
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/optimizer/plan.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -41,6 +41,7 @@</div>
+<div class="sbs-row sbs-ctx">    T_Transaction_rollback,</div>
+<div class="sbs-row sbs-ctx">    T_SeqScan,</div>
+<div class="sbs-row sbs-ctx">    T_IndexScan,</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    T_NestLoop,</div>
+<div class="sbs-row sbs-ctx">    T_Sort,</div>
+<div class="sbs-row sbs-ctx">    T_Projection</div>
+<div class="sbs-hunk">@@ -65,9 +66,8 @@</div>
+<div class="sbs-row sbs-ctx">            Plan::tag = tag;</div>
+<div class="sbs-row sbs-ctx">            tab_name_ = std::move(tab_name);</div>
+<div class="sbs-row sbs-ctx">            conds_ = std::move(conds);</div>
+<div class="sbs-row sbs-del">            TabMeta &amp;tab = sm_manager-&gt;db_.get_table(tab_name_);</div>
+<div class="sbs-row sbs-del">            cols_ = tab.cols;</div>
+<div class="sbs-row sbs-del">            len_ = cols_.back().offset + cols_.back().len;</div>
+<div class="sbs-row sbs-ctx">            fed_conds_ = conds_;</div>
+<div class="sbs-row sbs-ctx">            index_col_names_ = index_col_names;</div>
+<div class="sbs-row sbs-ctx">        </div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/optimizer/plan.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -41,6 +41,7 @@</div>
+<div class="sbs-row sbs-ctx">    T_Transaction_rollback,</div>
+<div class="sbs-row sbs-ctx">    T_SeqScan,</div>
+<div class="sbs-row sbs-ctx">    T_IndexScan,</div>
+<div class="sbs-row sbs-add">    T_CteScan,</div>
+<div class="sbs-row sbs-ctx">    T_NestLoop,</div>
+<div class="sbs-row sbs-ctx">    T_Sort,</div>
+<div class="sbs-row sbs-ctx">    T_Projection</div>
+<div class="sbs-hunk">@@ -65,9 +66,8 @@</div>
+<div class="sbs-row sbs-ctx">            Plan::tag = tag;</div>
+<div class="sbs-row sbs-ctx">            tab_name_ = std::move(tab_name);</div>
+<div class="sbs-row sbs-ctx">            conds_ = std::move(conds);</div>
+<div class="sbs-row sbs-add">            cols_ = sm_manager-&gt;get_table_cols(tab_name_);</div>
+<div class="sbs-row sbs-add">            len_ = cols_.empty() ? 0 : cols_.back().offset + cols_.back().len;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">            fed_conds_ = conds_;</div>
+<div class="sbs-row sbs-ctx">            index_col_names_ = index_col_names;</div>
+<div class="sbs-row sbs-ctx">        </div>
+</div></div>
+</div>
+</div>
 
 ### `src/optimizer/planner.cpp`
 
-```diff
-@@ -26,6 +26,7 @@
- bool Planner::get_index_cols(std::string tab_name, std::vector<Condition> curr_conds,
-                              std::vector<std::string>& index_col_names) {
-     index_col_names.clear();
-+    if (sm_manager_->has_cte(tab_name)) return false;
-     const auto& table = sm_manager_->db_.get_table(tab_name);
-     int best = 0;
-     for (const auto& index : table.indexes) {
-@@ -182,7 +183,10 @@
-         // int index_no = get_indexNo(tables[i], curr_conds);
-         std::vector<std::string> index_col_names;
-         bool index_exist = get_index_cols(tables[i], curr_conds, index_col_names);
--        if (index_exist == false) {  // 该表没有索引
-+        if (sm_manager_->has_cte(tables[i])) {
-+            table_scan_executors[i] =
-+                std::make_shared<ScanPlan>(T_CteScan, sm_manager_, tables[i], curr_conds, index_col_names);
-+        } else         if (index_exist == false) {  // 该表没有索引
-             index_col_names.clear();
-             table_scan_executors[i] = 
-                 std::make_shared<ScanPlan>(T_SeqScan, sm_manager_, tables[i], curr_conds, index_col_names);
-@@ -294,7 +298,7 @@
-             if (!order->cols->tab_name.empty() && table != order->cols->tab_name) {
-                 continue;
-             }
--            if (!sm_manager_->db_.get_table(table).is_col(order->cols->col_name)) {
-+            if (!sm_manager_->is_table_col(table,order->cols->col_name)) {
-                 continue;
-             }
-             if (match) {
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/optimizer/planner.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -26,6 +26,7 @@</div>
+<div class="sbs-row sbs-ctx">bool Planner::get_index_cols(std::string tab_name, std::vector&lt;Condition&gt; curr_conds,</div>
+<div class="sbs-row sbs-ctx">                             std::vector&lt;std::string&gt;&amp; index_col_names) {</div>
+<div class="sbs-row sbs-ctx">    index_col_names.clear();</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    const auto&amp; table = sm_manager_-&gt;db_.get_table(tab_name);</div>
+<div class="sbs-row sbs-ctx">    int best = 0;</div>
+<div class="sbs-row sbs-ctx">    for (const auto&amp; index : table.indexes) {</div>
+<div class="sbs-hunk">@@ -182,7 +183,10 @@</div>
+<div class="sbs-row sbs-ctx">        // int index_no = get_indexNo(tables[i], curr_conds);</div>
+<div class="sbs-row sbs-ctx">        std::vector&lt;std::string&gt; index_col_names;</div>
+<div class="sbs-row sbs-ctx">        bool index_exist = get_index_cols(tables[i], curr_conds, index_col_names);</div>
+<div class="sbs-row sbs-del">        if (index_exist == false) {  // 该表没有索引</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">            index_col_names.clear();</div>
+<div class="sbs-row sbs-ctx">            table_scan_executors[i] = </div>
+<div class="sbs-row sbs-ctx">                std::make_shared&lt;ScanPlan&gt;(T_SeqScan, sm_manager_, tables[i], curr_conds, index_col_names);</div>
+<div class="sbs-hunk">@@ -294,7 +298,7 @@</div>
+<div class="sbs-row sbs-ctx">            if (!order-&gt;cols-&gt;tab_name.empty() &amp;&amp; table != order-&gt;cols-&gt;tab_name) {</div>
+<div class="sbs-row sbs-ctx">                continue;</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-row sbs-del">            if (!sm_manager_-&gt;db_.get_table(table).is_col(order-&gt;cols-&gt;col_name)) {</div>
+<div class="sbs-row sbs-ctx">                continue;</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-row sbs-ctx">            if (match) {</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/optimizer/planner.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -26,6 +26,7 @@</div>
+<div class="sbs-row sbs-ctx">bool Planner::get_index_cols(std::string tab_name, std::vector&lt;Condition&gt; curr_conds,</div>
+<div class="sbs-row sbs-ctx">                             std::vector&lt;std::string&gt;&amp; index_col_names) {</div>
+<div class="sbs-row sbs-ctx">    index_col_names.clear();</div>
+<div class="sbs-row sbs-add">    if (sm_manager_-&gt;has_cte(tab_name)) return false;</div>
+<div class="sbs-row sbs-ctx">    const auto&amp; table = sm_manager_-&gt;db_.get_table(tab_name);</div>
+<div class="sbs-row sbs-ctx">    int best = 0;</div>
+<div class="sbs-row sbs-ctx">    for (const auto&amp; index : table.indexes) {</div>
+<div class="sbs-hunk">@@ -182,7 +183,10 @@</div>
+<div class="sbs-row sbs-ctx">        // int index_no = get_indexNo(tables[i], curr_conds);</div>
+<div class="sbs-row sbs-ctx">        std::vector&lt;std::string&gt; index_col_names;</div>
+<div class="sbs-row sbs-ctx">        bool index_exist = get_index_cols(tables[i], curr_conds, index_col_names);</div>
+<div class="sbs-row sbs-add">        if (sm_manager_-&gt;has_cte(tables[i])) {</div>
+<div class="sbs-row sbs-add">            table_scan_executors[i] =</div>
+<div class="sbs-row sbs-add">                std::make_shared&lt;ScanPlan&gt;(T_CteScan, sm_manager_, tables[i], curr_conds, index_col_names);</div>
+<div class="sbs-row sbs-add">        } else         if (index_exist == false) {  // 该表没有索引</div>
+<div class="sbs-row sbs-ctx">            index_col_names.clear();</div>
+<div class="sbs-row sbs-ctx">            table_scan_executors[i] = </div>
+<div class="sbs-row sbs-ctx">                std::make_shared&lt;ScanPlan&gt;(T_SeqScan, sm_manager_, tables[i], curr_conds, index_col_names);</div>
+<div class="sbs-hunk">@@ -294,7 +298,7 @@</div>
+<div class="sbs-row sbs-ctx">            if (!order-&gt;cols-&gt;tab_name.empty() &amp;&amp; table != order-&gt;cols-&gt;tab_name) {</div>
+<div class="sbs-row sbs-ctx">                continue;</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-row sbs-add">            if (!sm_manager_-&gt;is_table_col(table,order-&gt;cols-&gt;col_name)) {</div>
+<div class="sbs-row sbs-ctx">                continue;</div>
+<div class="sbs-row sbs-ctx">            }</div>
+<div class="sbs-row sbs-ctx">            if (match) {</div>
+</div></div>
+</div>
+</div>
 
 ### `src/portal.h`
 
-```diff
-@@ -19,6 +19,7 @@
- #include "execution/executor_nestedloop_join.h"
- #include "execution/executor_projection.h"
- #include "execution/executor_seq_scan.h"
-+#include "execution/executor_cte_scan.h"
- #include "execution/executor_index_scan.h"
- #include "execution/executor_update.h"
- #include "execution/executor_insert.h"
-@@ -181,7 +182,9 @@
- 
-         } else if (auto x = std::dynamic_pointer_cast<ScanPlan>(plan)) {
-             // 3. 扫描计划 -> 扫描算子（递归终点 / 叶子节点，直接负责从表或索引读数据）
--            if (x->tag == T_SeqScan) {
-+            if (x->tag == T_CteScan) {
-+                return std::make_unique<CteScanExecutor>(sm_manager_, x->tab_name_, x->conds_, context);
-+            } else if(x->tag == T_SeqScan) {
-                 // 全表顺序扫描
-                 return std::make_unique<SeqScanExecutor>(
-                     sm_manager_, x->tab_name_, x->conds_, context);
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/portal.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -19,6 +19,7 @@</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_nestedloop_join.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_projection.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_seq_scan.h"</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_index_scan.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_update.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_insert.h"</div>
+<div class="sbs-hunk">@@ -181,7 +182,9 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        } else if (auto x = std::dynamic_pointer_cast&lt;ScanPlan&gt;(plan)) {</div>
+<div class="sbs-row sbs-ctx">            // 3. 扫描计划 -&gt; 扫描算子（递归终点 / 叶子节点，直接负责从表或索引读数据）</div>
+<div class="sbs-row sbs-del">            if (x-&gt;tag == T_SeqScan) {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                // 全表顺序扫描</div>
+<div class="sbs-row sbs-ctx">                return std::make_unique&lt;SeqScanExecutor&gt;(</div>
+<div class="sbs-row sbs-ctx">                    sm_manager_, x-&gt;tab_name_, x-&gt;conds_, context);</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/portal.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -19,6 +19,7 @@</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_nestedloop_join.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_projection.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_seq_scan.h"</div>
+<div class="sbs-row sbs-add">#include "execution/executor_cte_scan.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_index_scan.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_update.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_insert.h"</div>
+<div class="sbs-hunk">@@ -181,7 +182,9 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        } else if (auto x = std::dynamic_pointer_cast&lt;ScanPlan&gt;(plan)) {</div>
+<div class="sbs-row sbs-ctx">            // 3. 扫描计划 -&gt; 扫描算子（递归终点 / 叶子节点，直接负责从表或索引读数据）</div>
+<div class="sbs-row sbs-add">            if (x-&gt;tag == T_CteScan) {</div>
+<div class="sbs-row sbs-add">                return std::make_unique&lt;CteScanExecutor&gt;(sm_manager_, x-&gt;tab_name_, x-&gt;conds_, context);</div>
+<div class="sbs-row sbs-add">            } else if(x-&gt;tag == T_SeqScan) {</div>
+<div class="sbs-row sbs-ctx">                // 全表顺序扫描</div>
+<div class="sbs-row sbs-ctx">                return std::make_unique&lt;SeqScanExecutor&gt;(</div>
+<div class="sbs-row sbs-ctx">                    sm_manager_, x-&gt;tab_name_, x-&gt;conds_, context);</div>
+</div></div>
+</div>
+</div>
 
 ### `src/execution/executor_cte_scan.h` （新增文件）
 
-```diff
-@@ -0,0 +1,58 @@
-+#pragma once
-+
-+#include <memory>
-+#include <string>
-+#include <vector>
-+
-+#include "executor_abstract.h"
-+
-+class CteScanExecutor : public AbstractExecutor {
-+    std::string name_;
-+    std::vector<ColMeta> cols_;
-+    std::vector<RmRecord> rows_;
-+    std::vector<Condition> conds_;
-+    size_t pos_ = 0;
-+    size_t len_ = 0;
-+    std::unique_ptr<RmRecord> cur_;
-+
-+    void find_next() {
-+        cur_.reset();
-+        while (pos_ < rows_.size()) {
-+            if (matches_conditions(rows_[pos_], cols_, conds_)) {
-+                cur_ = std::make_unique<RmRecord>(rows_[pos_]);
-+                return;
-+            }
-+            ++pos_;
-+        }
-+    }
-+
-+public:
-+    CteScanExecutor(SmManager* sm, std::string name, std::vector<Condition> conds, Context* context)
-+        : name_(std::move(name)), conds_(std::move(conds)) {
-+        const auto& cte = sm->cte_tables_.at(name_);
-+        cols_ = cte.cols;
-+        rows_ = cte.rows;
-+        len_ = cols_.empty() ? 0 : cols_.back().offset + cols_.back().len;
-+        context_ = context;
-+    }
-+
-+    void beginTuple() override {
-+        pos_ = 0;
-+        find_next();
-+    }
-+
-+    void nextTuple() override {
-+        if (!is_end()) {
-+            ++pos_;
-+            find_next();
-+        }
-+    }
-+
-+    bool is_end() const override { return cur_ == nullptr; }
-+    size_t tupleLen() const override { return len_; }
-+    const std::vector<ColMeta>& cols() const override { return cols_; }
-+    std::unique_ptr<RmRecord> Next() override {
-+        return is_end() ? nullptr : std::make_unique<RmRecord>(*cur_);
-+    }
-+    Rid& rid() override { return _abstract_rid; }
-+};
-```
+<div class="sbs-diff sbs-single">
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">新增文件 <code>src/execution/executor_cte_scan.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -0,0 +1,58 @@</div>
+<div class="sbs-row sbs-add">#pragma once</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">#include &lt;memory&gt;</div>
+<div class="sbs-row sbs-add">#include &lt;string&gt;</div>
+<div class="sbs-row sbs-add">#include &lt;vector&gt;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">#include "executor_abstract.h"</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">class CteScanExecutor : public AbstractExecutor {</div>
+<div class="sbs-row sbs-add">    std::string name_;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;ColMeta&gt; cols_;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;RmRecord&gt; rows_;</div>
+<div class="sbs-row sbs-add">    std::vector&lt;Condition&gt; conds_;</div>
+<div class="sbs-row sbs-add">    size_t pos_ = 0;</div>
+<div class="sbs-row sbs-add">    size_t len_ = 0;</div>
+<div class="sbs-row sbs-add">    std::unique_ptr&lt;RmRecord&gt; cur_;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">    void find_next() {</div>
+<div class="sbs-row sbs-add">        cur_.reset();</div>
+<div class="sbs-row sbs-add">        while (pos_ &lt; rows_.size()) {</div>
+<div class="sbs-row sbs-add">            if (matches_conditions(rows_[pos_], cols_, conds_)) {</div>
+<div class="sbs-row sbs-add">                cur_ = std::make_unique&lt;RmRecord&gt;(rows_[pos_]);</div>
+<div class="sbs-row sbs-add">                return;</div>
+<div class="sbs-row sbs-add">            }</div>
+<div class="sbs-row sbs-add">            ++pos_;</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">public:</div>
+<div class="sbs-row sbs-add">    CteScanExecutor(SmManager* sm, std::string name, std::vector&lt;Condition&gt; conds, Context* context)</div>
+<div class="sbs-row sbs-add">        : name_(std::move(name)), conds_(std::move(conds)) {</div>
+<div class="sbs-row sbs-add">        const auto&amp; cte = sm-&gt;cte_tables_.at(name_);</div>
+<div class="sbs-row sbs-add">        cols_ = cte.cols;</div>
+<div class="sbs-row sbs-add">        rows_ = cte.rows;</div>
+<div class="sbs-row sbs-add">        len_ = cols_.empty() ? 0 : cols_.back().offset + cols_.back().len;</div>
+<div class="sbs-row sbs-add">        context_ = context;</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">    void beginTuple() override {</div>
+<div class="sbs-row sbs-add">        pos_ = 0;</div>
+<div class="sbs-row sbs-add">        find_next();</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">    void nextTuple() override {</div>
+<div class="sbs-row sbs-add">        if (!is_end()) {</div>
+<div class="sbs-row sbs-add">            ++pos_;</div>
+<div class="sbs-row sbs-add">            find_next();</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">    bool is_end() const override { return cur_ == nullptr; }</div>
+<div class="sbs-row sbs-add">    size_t tupleLen() const override { return len_; }</div>
+<div class="sbs-row sbs-add">    const std::vector&lt;ColMeta&gt;&amp; cols() const override { return cols_; }</div>
+<div class="sbs-row sbs-add">    std::unique_ptr&lt;RmRecord&gt; Next() override {</div>
+<div class="sbs-row sbs-add">        return is_end() ? nullptr : std::make_unique&lt;RmRecord&gt;(*cur_);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    Rid&amp; rid() override { return _abstract_rid; }</div>
+<div class="sbs-row sbs-add">};</div>
+</div></div>
+</div>
+</div>
 
 ### `src/rmdb.cpp`
 
-```diff
-@@ -105,8 +105,19 @@
-         return sm_manager->fhs_.at(name)->fd();
-     };
-     if (const auto* query = dynamic_cast<const ast::SelectStmt*>(&statement)) {
-+        std::unordered_set<std::string> cte_names;
-+        for (const auto& cte : query->ctes) {
-+            for (const auto& t : cte.query->tabs) {
-+                if (!cte_names.count(t)) {
-+                    lock_manager->lock_shared_on_table(txn, table_fd(t));
-+                }
-+            }
-+            cte_names.insert(cte.name);
-+        }
-         for (const auto& table : query->tabs) {
--            lock_manager->lock_shared_on_table(txn, table_fd(table));
-+            if (!cte_names.count(table)) {
-+                lock_manager->lock_shared_on_table(txn, table_fd(table));
-+            }
-         }
-     } else if (const auto* insert = dynamic_cast<const ast::InsertStmt*>(&statement)) {
-         lock_manager->lock_IX_on_table(txn, table_fd(insert->tab_name));
-@@ -211,6 +222,30 @@
-             if (ast::parse_tree != nullptr) {
-                 try {
-                     lock_statement(*ast::parse_tree, context);
-+                    struct CteGuard {
-+                        SmManager* sm;
-+                        ~CteGuard() { sm->cte_tables_.clear(); }
-+                    } cte_guard{sm_manager.get()};
-+                    if (auto* sel = dynamic_cast<ast::SelectStmt*>(ast::parse_tree.get())) {
-+                        for (const auto& cte : sel->ctes) {
-+                            auto cq = analyze->do_analyze(cte.query);
-+                            auto cp = optimizer->plan_query(cq, context);
-+                            auto cdml = std::dynamic_pointer_cast<DMLPlan>(cp);
-+                            auto cexec = portal->convert_plan_executor(cdml->subplan_, context);
-+                            SmManager::CteTable mat;
-+                            int off = 0;
-+                            for (auto c : cexec->cols()) {
-+                                c.tab_name = cte.name;
-+                                c.offset = off;
-+                                off += c.len;
-+                                mat.cols.push_back(std::move(c));
-+                            }
-+                            for (cexec->beginTuple(); !cexec->is_end(); cexec->nextTuple()) {
-+                                mat.rows.push_back(*cexec->Next());
-+                            }
-+                            sm_manager->cte_tables_[cte.name] = std::move(mat);
-+                        }
-+                    }
-                     // analyze and rewrite
-                     std::shared_ptr<Query> query = analyze->do_analyze(ast::parse_tree);
-                     yy_delete_buffer(buf);
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/rmdb.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -105,8 +105,19 @@</div>
+<div class="sbs-row sbs-ctx">        return sm_manager-&gt;fhs_.at(name)-&gt;fd();</div>
+<div class="sbs-row sbs-ctx">    };</div>
+<div class="sbs-row sbs-ctx">    if (const auto* query = dynamic_cast&lt;const ast::SelectStmt*&gt;(&amp;statement)) {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        for (const auto&amp; table : query-&gt;tabs) {</div>
+<div class="sbs-row sbs-del">            lock_manager-&gt;lock_shared_on_table(txn, table_fd(table));</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">    } else if (const auto* insert = dynamic_cast&lt;const ast::InsertStmt*&gt;(&amp;statement)) {</div>
+<div class="sbs-row sbs-ctx">        lock_manager-&gt;lock_IX_on_table(txn, table_fd(insert-&gt;tab_name));</div>
+<div class="sbs-hunk">@@ -211,6 +222,30 @@</div>
+<div class="sbs-row sbs-ctx">            if (ast::parse_tree != nullptr) {</div>
+<div class="sbs-row sbs-ctx">                try {</div>
+<div class="sbs-row sbs-ctx">                    lock_statement(*ast::parse_tree, context);</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                    // analyze and rewrite</div>
+<div class="sbs-row sbs-ctx">                    std::shared_ptr&lt;Query&gt; query = analyze-&gt;do_analyze(ast::parse_tree);</div>
+<div class="sbs-row sbs-ctx">                    yy_delete_buffer(buf);</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/rmdb.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -105,8 +105,19 @@</div>
+<div class="sbs-row sbs-ctx">        return sm_manager-&gt;fhs_.at(name)-&gt;fd();</div>
+<div class="sbs-row sbs-ctx">    };</div>
+<div class="sbs-row sbs-ctx">    if (const auto* query = dynamic_cast&lt;const ast::SelectStmt*&gt;(&amp;statement)) {</div>
+<div class="sbs-row sbs-add">        std::unordered_set&lt;std::string&gt; cte_names;</div>
+<div class="sbs-row sbs-add">        for (const auto&amp; cte : query-&gt;ctes) {</div>
+<div class="sbs-row sbs-add">            for (const auto&amp; t : cte.query-&gt;tabs) {</div>
+<div class="sbs-row sbs-add">                if (!cte_names.count(t)) {</div>
+<div class="sbs-row sbs-add">                    lock_manager-&gt;lock_shared_on_table(txn, table_fd(t));</div>
+<div class="sbs-row sbs-add">                }</div>
+<div class="sbs-row sbs-add">            }</div>
+<div class="sbs-row sbs-add">            cte_names.insert(cte.name);</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-ctx">        for (const auto&amp; table : query-&gt;tabs) {</div>
+<div class="sbs-row sbs-add">            if (!cte_names.count(table)) {</div>
+<div class="sbs-row sbs-add">                lock_manager-&gt;lock_shared_on_table(txn, table_fd(table));</div>
+<div class="sbs-row sbs-add">            }</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">    } else if (const auto* insert = dynamic_cast&lt;const ast::InsertStmt*&gt;(&amp;statement)) {</div>
+<div class="sbs-row sbs-ctx">        lock_manager-&gt;lock_IX_on_table(txn, table_fd(insert-&gt;tab_name));</div>
+<div class="sbs-hunk">@@ -211,6 +222,30 @@</div>
+<div class="sbs-row sbs-ctx">            if (ast::parse_tree != nullptr) {</div>
+<div class="sbs-row sbs-ctx">                try {</div>
+<div class="sbs-row sbs-ctx">                    lock_statement(*ast::parse_tree, context);</div>
+<div class="sbs-row sbs-add">                    struct CteGuard {</div>
+<div class="sbs-row sbs-add">                        SmManager* sm;</div>
+<div class="sbs-row sbs-add">                        ~CteGuard() { sm-&gt;cte_tables_.clear(); }</div>
+<div class="sbs-row sbs-add">                    } cte_guard{sm_manager.get()};</div>
+<div class="sbs-row sbs-add">                    if (auto* sel = dynamic_cast&lt;ast::SelectStmt*&gt;(ast::parse_tree.get())) {</div>
+<div class="sbs-row sbs-add">                        for (const auto&amp; cte : sel-&gt;ctes) {</div>
+<div class="sbs-row sbs-add">                            auto cq = analyze-&gt;do_analyze(cte.query);</div>
+<div class="sbs-row sbs-add">                            auto cp = optimizer-&gt;plan_query(cq, context);</div>
+<div class="sbs-row sbs-add">                            auto cdml = std::dynamic_pointer_cast&lt;DMLPlan&gt;(cp);</div>
+<div class="sbs-row sbs-add">                            auto cexec = portal-&gt;convert_plan_executor(cdml-&gt;subplan_, context);</div>
+<div class="sbs-row sbs-add">                            SmManager::CteTable mat;</div>
+<div class="sbs-row sbs-add">                            int off = 0;</div>
+<div class="sbs-row sbs-add">                            for (auto c : cexec-&gt;cols()) {</div>
+<div class="sbs-row sbs-add">                                c.tab_name = cte.name;</div>
+<div class="sbs-row sbs-add">                                c.offset = off;</div>
+<div class="sbs-row sbs-add">                                off += c.len;</div>
+<div class="sbs-row sbs-add">                                mat.cols.push_back(std::move(c));</div>
+<div class="sbs-row sbs-add">                            }</div>
+<div class="sbs-row sbs-add">                            for (cexec-&gt;beginTuple(); !cexec-&gt;is_end(); cexec-&gt;nextTuple()) {</div>
+<div class="sbs-row sbs-add">                                mat.rows.push_back(*cexec-&gt;Next());</div>
+<div class="sbs-row sbs-add">                            }</div>
+<div class="sbs-row sbs-add">                            sm_manager-&gt;cte_tables_[cte.name] = std::move(mat);</div>
+<div class="sbs-row sbs-add">                        }</div>
+<div class="sbs-row sbs-add">                    }</div>
+<div class="sbs-row sbs-ctx">                    // analyze and rewrite</div>
+<div class="sbs-row sbs-ctx">                    std::shared_ptr&lt;Query&gt; query = analyze-&gt;do_analyze(ast::parse_tree);</div>
+<div class="sbs-row sbs-ctx">                    yy_delete_buffer(buf);</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 

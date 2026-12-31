@@ -28,51 +28,114 @@
 
 ### `src/parser/yacc.y`
 
-```diff
-@@ -499,6 +499,11 @@
-     { 
-         $$ = std::make_shared<OrderBy>($1, $2);
-     }
-+    | VALUE_INT opt_asc_desc
-+    {
-+        if ($1 <= 0) { YYERROR; }
-+        $$ = std::make_shared<OrderBy>(static_cast<size_t>($1), $2);
-+    }
-     ;   
- 
- /* 识别升序、降序或省略方向，计划器把省略方向当作升序。 */
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -499,6 +499,11 @@</div>
+<div class="sbs-row sbs-ctx">    { </div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;OrderBy&gt;($1, $2);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    ;   </div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">/* 识别升序、降序或省略方向，计划器把省略方向当作升序。 */</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -499,6 +499,11 @@</div>
+<div class="sbs-row sbs-ctx">    { </div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;OrderBy&gt;($1, $2);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-add">    | VALUE_INT opt_asc_desc</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        if ($1 &lt;= 0) { YYERROR; }</div>
+<div class="sbs-row sbs-add">        $$ = std::make_shared&lt;OrderBy&gt;(static_cast&lt;size_t&gt;($1), $2);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-ctx">    ;   </div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">/* 识别升序、降序或省略方向，计划器把省略方向当作升序。 */</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/ast.h`
 
-```diff
-@@ -233,6 +233,8 @@
- {
-     std::shared_ptr<Col> cols;  // 参与这一项排序的单个列。
-     OrderByDir orderby_dir;  // 这一排序键的方向，也记录是否省略方向。
-+    std::optional<size_t> ordinal;
-+    OrderBy(size_t position, OrderByDir dir) : orderby_dir(dir), ordinal(position) {}
-     // 保存 ORDER BY 的列引用以及排序方向。
-     OrderBy( std::shared_ptr<Col> cols_, OrderByDir orderby_dir_) :
-        cols(std::move(cols_)), orderby_dir(std::move(orderby_dir_)) {}
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -233,6 +233,8 @@</div>
+<div class="sbs-row sbs-ctx">{</div>
+<div class="sbs-row sbs-ctx">    std::shared_ptr&lt;Col&gt; cols;  // 参与这一项排序的单个列。</div>
+<div class="sbs-row sbs-ctx">    OrderByDir orderby_dir;  // 这一排序键的方向，也记录是否省略方向。</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 保存 ORDER BY 的列引用以及排序方向。</div>
+<div class="sbs-row sbs-ctx">    OrderBy( std::shared_ptr&lt;Col&gt; cols_, OrderByDir orderby_dir_) :</div>
+<div class="sbs-row sbs-ctx">       cols(std::move(cols_)), orderby_dir(std::move(orderby_dir_)) {}</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -233,6 +233,8 @@</div>
+<div class="sbs-row sbs-ctx">{</div>
+<div class="sbs-row sbs-ctx">    std::shared_ptr&lt;Col&gt; cols;  // 参与这一项排序的单个列。</div>
+<div class="sbs-row sbs-ctx">    OrderByDir orderby_dir;  // 这一排序键的方向，也记录是否省略方向。</div>
+<div class="sbs-row sbs-add">    std::optional&lt;size_t&gt; ordinal;</div>
+<div class="sbs-row sbs-add">    OrderBy(size_t position, OrderByDir dir) : orderby_dir(dir), ordinal(position) {}</div>
+<div class="sbs-row sbs-ctx">    // 保存 ORDER BY 的列引用以及排序方向。</div>
+<div class="sbs-row sbs-ctx">    OrderBy( std::shared_ptr&lt;Col&gt; cols_, OrderByDir orderby_dir_) :</div>
+<div class="sbs-row sbs-ctx">       cols(std::move(cols_)), orderby_dir(std::move(orderby_dir_)) {}</div>
+</div></div>
+</div>
+</div>
 
 ### `src/optimizer/planner.cpp`
 
-```diff
-@@ -289,6 +289,11 @@
-     }
-     std::vector<SortKey> keys;
-     for (const auto& order : stmt->order) {
-+        if (order->ordinal) {
-+            if (*order->ordinal > query->cols.size()) throw RMDBError("ORDER BY position out of range");
-+            keys.emplace_back(query->cols[*order->ordinal - 1], order->orderby_dir == ast::OrderBy_DESC);
-+            continue;
-+        }
-         std::optional<TabCol> match;
-         for (const auto& table : query->tables) {
-             if (!order->cols->tab_name.empty() && table != order->cols->tab_name) {
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/optimizer/planner.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -289,6 +289,11 @@</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;SortKey&gt; keys;</div>
+<div class="sbs-row sbs-ctx">    for (const auto&amp; order : stmt-&gt;order) {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        std::optional&lt;TabCol&gt; match;</div>
+<div class="sbs-row sbs-ctx">        for (const auto&amp; table : query-&gt;tables) {</div>
+<div class="sbs-row sbs-ctx">            if (!order-&gt;cols-&gt;tab_name.empty() &amp;&amp; table != order-&gt;cols-&gt;tab_name) {</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/optimizer/planner.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -289,6 +289,11 @@</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;SortKey&gt; keys;</div>
+<div class="sbs-row sbs-ctx">    for (const auto&amp; order : stmt-&gt;order) {</div>
+<div class="sbs-row sbs-add">        if (order-&gt;ordinal) {</div>
+<div class="sbs-row sbs-add">            if (*order-&gt;ordinal &gt; query-&gt;cols.size()) throw RMDBError("ORDER BY position out of range");</div>
+<div class="sbs-row sbs-add">            keys.emplace_back(query-&gt;cols[*order-&gt;ordinal - 1], order-&gt;orderby_dir == ast::OrderBy_DESC);</div>
+<div class="sbs-row sbs-add">            continue;</div>
+<div class="sbs-row sbs-add">        }</div>
+<div class="sbs-row sbs-ctx">        std::optional&lt;TabCol&gt; match;</div>
+<div class="sbs-row sbs-ctx">        for (const auto&amp; table : query-&gt;tables) {</div>
+<div class="sbs-row sbs-ctx">            if (!order-&gt;cols-&gt;tab_name.empty() &amp;&amp; table != order-&gt;cols-&gt;tab_name) {</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 

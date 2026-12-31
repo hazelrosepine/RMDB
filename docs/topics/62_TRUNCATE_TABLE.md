@@ -23,42 +23,89 @@
 
 ### `src/parser/lex.l`
 
-```diff
-@@ -89,7 +89,8 @@
- "INSERT" { return INSERT; /* 插入记录。 */ }
- "INTO" { return INTO; /* 引出 INSERT 的目标表。 */ }
- "VALUES" { return VALUES; /* 引出待插入的值列表。 */ }
--"DELETE" { return DELETE; /* 删除记录。 */ }
-+"DELETE" { return DELETE; }
-+"TRUNCATE" { return TRUNCATE; /* 删除记录。 */ }
- "FROM" { return FROM; /* 引出来源表或操作目标表。 */ }
- "WHERE" { return WHERE; /* 引出行筛选条件。 */ }
- "UPDATE" { return UPDATE; /* 更新记录。 */ }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -89,7 +89,8 @@</div>
+<div class="sbs-row sbs-ctx">"INSERT" { return INSERT; /* 插入记录。 */ }</div>
+<div class="sbs-row sbs-ctx">"INTO" { return INTO; /* 引出 INSERT 的目标表。 */ }</div>
+<div class="sbs-row sbs-ctx">"VALUES" { return VALUES; /* 引出待插入的值列表。 */ }</div>
+<div class="sbs-row sbs-del">"DELETE" { return DELETE; /* 删除记录。 */ }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">"FROM" { return FROM; /* 引出来源表或操作目标表。 */ }</div>
+<div class="sbs-row sbs-ctx">"WHERE" { return WHERE; /* 引出行筛选条件。 */ }</div>
+<div class="sbs-row sbs-ctx">"UPDATE" { return UPDATE; /* 更新记录。 */ }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -89,7 +89,8 @@</div>
+<div class="sbs-row sbs-ctx">"INSERT" { return INSERT; /* 插入记录。 */ }</div>
+<div class="sbs-row sbs-ctx">"INTO" { return INTO; /* 引出 INSERT 的目标表。 */ }</div>
+<div class="sbs-row sbs-ctx">"VALUES" { return VALUES; /* 引出待插入的值列表。 */ }</div>
+<div class="sbs-row sbs-add">"DELETE" { return DELETE; }</div>
+<div class="sbs-row sbs-add">"TRUNCATE" { return TRUNCATE; /* 删除记录。 */ }</div>
+<div class="sbs-row sbs-ctx">"FROM" { return FROM; /* 引出来源表或操作目标表。 */ }</div>
+<div class="sbs-row sbs-ctx">"WHERE" { return WHERE; /* 引出行筛选条件。 */ }</div>
+<div class="sbs-row sbs-ctx">"UPDATE" { return UPDATE; /* 更新记录。 */ }</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/yacc.y`
 
-```diff
-@@ -32,6 +32,7 @@
- // 声明关键字记号。Flex 的规则返回这里定义的编号。
- %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
- WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
-+%token TRUNCATE
- // 声明双字符比较符、输入状态以及其余关键字。
- %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
- 
-@@ -179,6 +180,10 @@
-         // 保留待插入的表名及一行的值列表。
-         $$ = std::make_shared<InsertStmt>($3, $6);
-     }
-+    |   TRUNCATE TABLE tbName
-+    {
-+        $$ = std::make_shared<DeleteStmt>($3, std::vector<std::shared_ptr<BinaryExpr>>{});
-+    }
-     |   DELETE FROM tbName optWhereClause
-     {
-         // 保留目标表名和可选的筛选条件。
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
+<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -179,6 +180,10 @@</div>
+<div class="sbs-row sbs-ctx">        // 保留待插入的表名及一行的值列表。</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;InsertStmt&gt;($3, $6);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    |   DELETE FROM tbName optWhereClause</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        // 保留目标表名和可选的筛选条件。</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
+<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-add">%token TRUNCATE</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -179,6 +180,10 @@</div>
+<div class="sbs-row sbs-ctx">        // 保留待插入的表名及一行的值列表。</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;InsertStmt&gt;($3, $6);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-add">    |   TRUNCATE TABLE tbName</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        $$ = std::make_shared&lt;DeleteStmt&gt;($3, std::vector&lt;std::shared_ptr&lt;BinaryExpr&gt;&gt;{});</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-ctx">    |   DELETE FROM tbName optWhereClause</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        // 保留目标表名和可选的筛选条件。</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 

@@ -27,142 +27,311 @@
 
 ### `src/parser/lex.l`
 
-```diff
-@@ -95,6 +95,7 @@
- "UPDATE" { return UPDATE; /* 更新记录。 */ }
- "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
- "SELECT" { return SELECT; /* 查询数据。 */ }
-+"EXPLAIN" { return EXPLAIN; }
- "COUNT" { return COUNT; /* 计数聚合函数。 */ }
- "MIN" { return MIN; /* 最小值聚合函数。 */ }
- "MAX" { return MAX; /* 最大值聚合函数。 */ }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -95,6 +95,7 @@</div>
+<div class="sbs-row sbs-ctx">"UPDATE" { return UPDATE; /* 更新记录。 */ }</div>
+<div class="sbs-row sbs-ctx">"SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }</div>
+<div class="sbs-row sbs-ctx">"SELECT" { return SELECT; /* 查询数据。 */ }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">"COUNT" { return COUNT; /* 计数聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"MIN" { return MIN; /* 最小值聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"MAX" { return MAX; /* 最大值聚合函数。 */ }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -95,6 +95,7 @@</div>
+<div class="sbs-row sbs-ctx">"UPDATE" { return UPDATE; /* 更新记录。 */ }</div>
+<div class="sbs-row sbs-ctx">"SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }</div>
+<div class="sbs-row sbs-ctx">"SELECT" { return SELECT; /* 查询数据。 */ }</div>
+<div class="sbs-row sbs-add">"EXPLAIN" { return EXPLAIN; }</div>
+<div class="sbs-row sbs-ctx">"COUNT" { return COUNT; /* 计数聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"MIN" { return MIN; /* 最小值聚合函数。 */ }</div>
+<div class="sbs-row sbs-ctx">"MAX" { return MAX; /* 最大值聚合函数。 */ }</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/yacc.y`
 
-```diff
-@@ -32,6 +32,7 @@
- // 声明关键字记号。Flex 的规则返回这里定义的编号。
- %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
- WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
-+%token EXPLAIN
- // 声明双字符比较符、输入状态以及其余关键字。
- %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
- 
-@@ -102,6 +103,12 @@
-         dbStmt
-     |   ddl
-     |   dml
-+    |   EXPLAIN dml
-+    {
-+        auto sel = std::dynamic_pointer_cast<SelectStmt>($2);
-+        if (!sel) { YYERROR; }
-+        sel->explain = true; $$ = std::move(sel);
-+    }
-     |   txnStmt
-     ;
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
+<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -102,6 +103,12 @@</div>
+<div class="sbs-row sbs-ctx">        dbStmt</div>
+<div class="sbs-row sbs-ctx">    |   ddl</div>
+<div class="sbs-row sbs-ctx">    |   dml</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    |   txnStmt</div>
+<div class="sbs-row sbs-ctx">    ;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
+<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-add">%token EXPLAIN</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -102,6 +103,12 @@</div>
+<div class="sbs-row sbs-ctx">        dbStmt</div>
+<div class="sbs-row sbs-ctx">    |   ddl</div>
+<div class="sbs-row sbs-ctx">    |   dml</div>
+<div class="sbs-row sbs-add">    |   EXPLAIN dml</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        auto sel = std::dynamic_pointer_cast&lt;SelectStmt&gt;($2);</div>
+<div class="sbs-row sbs-add">        if (!sel) { YYERROR; }</div>
+<div class="sbs-row sbs-add">        sel-&gt;explain = true; $$ = std::move(sel);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-ctx">    |   txnStmt</div>
+<div class="sbs-row sbs-ctx">    ;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/ast.h`
 
-```diff
-@@ -301,6 +301,7 @@
- 
- // SELECT 查询节点，供语义分析和查询计划器使用。
- struct SelectStmt : public TreeNode {
-+    bool explain = false;
-     std::vector<AggregateExpr> aggregates;  // 按输出顺序排列的聚合项。普通查询时为空。
-     std::vector<std::shared_ptr<Col>> cols;  // 普通查询的显式输出列。SELECT * 时为空，由语义分析展开，聚合查询也留空。
-     std::vector<std::string> tabs;  // FROM 里的表名，包含逗号或 JOIN 引入的表。
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -301,6 +301,7 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// SELECT 查询节点，供语义分析和查询计划器使用。</div>
+<div class="sbs-row sbs-ctx">struct SelectStmt : public TreeNode {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateExpr&gt; aggregates;  // 按输出顺序排列的聚合项。普通查询时为空。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;Col&gt;&gt; cols;  // 普通查询的显式输出列。SELECT * 时为空，由语义分析展开，聚合查询也留空。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; tabs;  // FROM 里的表名，包含逗号或 JOIN 引入的表。</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -301,6 +301,7 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// SELECT 查询节点，供语义分析和查询计划器使用。</div>
+<div class="sbs-row sbs-ctx">struct SelectStmt : public TreeNode {</div>
+<div class="sbs-row sbs-add">    bool explain = false;</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateExpr&gt; aggregates;  // 按输出顺序排列的聚合项。普通查询时为空。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;Col&gt;&gt; cols;  // 普通查询的显式输出列。SELECT * 时为空，由语义分析展开，聚合查询也留空。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; tabs;  // FROM 里的表名，包含逗号或 JOIN 引入的表。</div>
+</div></div>
+</div>
+</div>
 
 ### `src/optimizer/plan.h`
 
-```diff
-@@ -175,6 +175,7 @@
-         std::shared_ptr<Plan> subplan_;
-         std::string tab_name_;
-         std::vector<Value> values_;
-+        bool explain_ = false;
-         std::vector<Condition> conds_;
-         std::vector<SetClause> set_clauses_;
- };
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/optimizer/plan.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -175,6 +175,7 @@</div>
+<div class="sbs-row sbs-ctx">        std::shared_ptr&lt;Plan&gt; subplan_;</div>
+<div class="sbs-row sbs-ctx">        std::string tab_name_;</div>
+<div class="sbs-row sbs-ctx">        std::vector&lt;Value&gt; values_;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        std::vector&lt;Condition&gt; conds_;</div>
+<div class="sbs-row sbs-ctx">        std::vector&lt;SetClause&gt; set_clauses_;</div>
+<div class="sbs-row sbs-ctx">};</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/optimizer/plan.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -175,6 +175,7 @@</div>
+<div class="sbs-row sbs-ctx">        std::shared_ptr&lt;Plan&gt; subplan_;</div>
+<div class="sbs-row sbs-ctx">        std::string tab_name_;</div>
+<div class="sbs-row sbs-ctx">        std::vector&lt;Value&gt; values_;</div>
+<div class="sbs-row sbs-add">        bool explain_ = false;</div>
+<div class="sbs-row sbs-ctx">        std::vector&lt;Condition&gt; conds_;</div>
+<div class="sbs-row sbs-ctx">        std::vector&lt;SetClause&gt; set_clauses_;</div>
+<div class="sbs-row sbs-ctx">};</div>
+</div></div>
+</div>
+</div>
 
 ### `src/optimizer/planner.cpp`
 
-```diff
-@@ -424,8 +424,9 @@
-         // 1. 交给 generate_select_plan 拼装具体的查询计划树（扫描 -> 连接 -> 聚合/投影 -> 排序）
-         std::shared_ptr<Plan> projection = generate_select_plan(std::move(query), context);
-         // 2. 在最外层统一套一个 T_select 的 DMLPlan 外壳，交给后续 portal 转换为执行算子
--        plannerRoot = std::make_shared<DMLPlan>(T_select, projection, std::string(), std::vector<Value>(),
-+        auto sp = std::make_shared<DMLPlan>(T_select, projection, std::string(), std::vector<Value>(),
-                                                 std::vector<Condition>(), std::vector<SetClause>());
-+        sp->explain_ = x->explain; plannerRoot = std::move(sp);
- 
-     } else {
-         // 兜底：遇到前面都不认识的未知语法树根节点，直接报错
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/optimizer/planner.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -424,8 +424,9 @@</div>
+<div class="sbs-row sbs-ctx">        // 1. 交给 generate_select_plan 拼装具体的查询计划树（扫描 -&gt; 连接 -&gt; 聚合/投影 -&gt; 排序）</div>
+<div class="sbs-row sbs-ctx">        std::shared_ptr&lt;Plan&gt; projection = generate_select_plan(std::move(query), context);</div>
+<div class="sbs-row sbs-ctx">        // 2. 在最外层统一套一个 T_select 的 DMLPlan 外壳，交给后续 portal 转换为执行算子</div>
+<div class="sbs-row sbs-del">        plannerRoot = std::make_shared&lt;DMLPlan&gt;(T_select, projection, std::string(), std::vector&lt;Value&gt;(),</div>
+<div class="sbs-row sbs-ctx">                                                std::vector&lt;Condition&gt;(), std::vector&lt;SetClause&gt;());</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    } else {</div>
+<div class="sbs-row sbs-ctx">        // 兜底：遇到前面都不认识的未知语法树根节点，直接报错</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/optimizer/planner.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -424,8 +424,9 @@</div>
+<div class="sbs-row sbs-ctx">        // 1. 交给 generate_select_plan 拼装具体的查询计划树（扫描 -&gt; 连接 -&gt; 聚合/投影 -&gt; 排序）</div>
+<div class="sbs-row sbs-ctx">        std::shared_ptr&lt;Plan&gt; projection = generate_select_plan(std::move(query), context);</div>
+<div class="sbs-row sbs-ctx">        // 2. 在最外层统一套一个 T_select 的 DMLPlan 外壳，交给后续 portal 转换为执行算子</div>
+<div class="sbs-row sbs-add">        auto sp = std::make_shared&lt;DMLPlan&gt;(T_select, projection, std::string(), std::vector&lt;Value&gt;(),</div>
+<div class="sbs-row sbs-ctx">                                                std::vector&lt;Condition&gt;(), std::vector&lt;SetClause&gt;());</div>
+<div class="sbs-row sbs-add">        sp-&gt;explain_ = x-&gt;explain; plannerRoot = std::move(sp);</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    } else {</div>
+<div class="sbs-row sbs-ctx">        // 兜底：遇到前面都不认识的未知语法树根节点，直接报错</div>
+</div></div>
+</div>
+</div>
 
 ### `src/portal.h`
 
-```diff
-@@ -15,6 +15,7 @@
- #include <string>
- #include "optimizer/plan.h"
- #include "execution/executor_abstract.h"
-+#include <fstream>
- #include "execution/executor_aggregate.h"
- #include "execution/executor_nestedloop_join.h"
- #include "execution/executor_projection.h"
-@@ -71,6 +72,14 @@
-             switch(x->tag) {
-                 case T_select:
-                 {
-+                    if (x->explain_) {
-+                        const auto desc = describe_plan(x->subplan_);
-+                        std::ofstream("output.txt", std::ios::app) << desc;
-+                        const auto len = std::min(desc.size(), static_cast<size_t>(BUFFER_LENGTH - 1));
-+                        std::memcpy(context->data_send_, desc.data(), len);
-+                        *context->offset_ = len;
-+                        return nullptr;
-+                    }
-                     auto root = convert_plan_executor(x->subplan_, context);
-                     std::vector<TabCol> headers;
-                     for (const auto& column : root->cols()) {
-@@ -127,6 +136,7 @@
- 
-     // 遍历算子树并执行算子生成执行结果
-     void run(std::shared_ptr<PortalStmt> portal, QlManager* ql, txn_id_t *txn_id, Context *context){
-+        if (!portal) return;
-         switch(portal->tag) {
-             // SELECT 的执行器树交给 QlManager 逐行取结果并输出。
-             case PORTAL_ONE_SELECT:
-@@ -160,6 +170,22 @@
- 
-     // 清空资源
-     void drop(){}
-+
-+
-+    // 从计划树递归构造算子树。每个父算子通过子算子的统一游标接口取数据。
-+    static std::string describe_plan(const std::shared_ptr<Plan>& plan, std::string indent = {}) {
-+        const auto next = indent + "  ";
-+        if (auto n = std::dynamic_pointer_cast<ScanPlan>(plan))
-+            return indent + (n->tag == T_IndexScan ? "IndexScan " : "SeqScan ") + n->tab_name_ + "\n";
-+        if (auto n = std::dynamic_pointer_cast<JoinPlan>(plan))
-+            return indent + "NestedLoopJoin\n" + describe_plan(n->left_, next) + describe_plan(n->right_, next);
-+        if (auto n = std::dynamic_pointer_cast<ProjectionPlan>(plan))
-+            return indent + "Projection\n" + describe_plan(n->subplan_, next);
-+        if (auto n = std::dynamic_pointer_cast<AggregatePlan>(plan))
-+            return indent + "Aggregate\n" + describe_plan(n->subplan_, next);
-+        if (auto n = std::dynamic_pointer_cast<SortPlan>(plan))
-+            return indent + (n->keys_.empty() ? "Limit\n" : (n->limit_ ? "Sort Limit\n" : "Sort\n")) + describe_plan(n->subplan_, next);
-+        throw InternalError("Unknown EXPLAIN node");}
- 
- 
-     // 从计划树（Plan）递归构造算子树（Executor）。
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/portal.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -15,6 +15,7 @@</div>
+<div class="sbs-row sbs-ctx">#include &lt;string&gt;</div>
+<div class="sbs-row sbs-ctx">#include "optimizer/plan.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_abstract.h"</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_aggregate.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_nestedloop_join.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_projection.h"</div>
+<div class="sbs-hunk">@@ -71,6 +72,14 @@</div>
+<div class="sbs-row sbs-ctx">            switch(x-&gt;tag) {</div>
+<div class="sbs-row sbs-ctx">                case T_select:</div>
+<div class="sbs-row sbs-ctx">                {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                    auto root = convert_plan_executor(x-&gt;subplan_, context);</div>
+<div class="sbs-row sbs-ctx">                    std::vector&lt;TabCol&gt; headers;</div>
+<div class="sbs-row sbs-ctx">                    for (const auto&amp; column : root-&gt;cols()) {</div>
+<div class="sbs-hunk">@@ -127,6 +136,7 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 遍历算子树并执行算子生成执行结果</div>
+<div class="sbs-row sbs-ctx">    void run(std::shared_ptr&lt;PortalStmt&gt; portal, QlManager* ql, txn_id_t *txn_id, Context *context){</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        switch(portal-&gt;tag) {</div>
+<div class="sbs-row sbs-ctx">            // SELECT 的执行器树交给 QlManager 逐行取结果并输出。</div>
+<div class="sbs-row sbs-ctx">            case PORTAL_ONE_SELECT:</div>
+<div class="sbs-hunk">@@ -160,6 +170,22 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 清空资源</div>
+<div class="sbs-row sbs-ctx">    void drop(){}</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 从计划树（Plan）递归构造算子树（Executor）。</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/portal.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -15,6 +15,7 @@</div>
+<div class="sbs-row sbs-ctx">#include &lt;string&gt;</div>
+<div class="sbs-row sbs-ctx">#include "optimizer/plan.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_abstract.h"</div>
+<div class="sbs-row sbs-add">#include &lt;fstream&gt;</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_aggregate.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_nestedloop_join.h"</div>
+<div class="sbs-row sbs-ctx">#include "execution/executor_projection.h"</div>
+<div class="sbs-hunk">@@ -71,6 +72,14 @@</div>
+<div class="sbs-row sbs-ctx">            switch(x-&gt;tag) {</div>
+<div class="sbs-row sbs-ctx">                case T_select:</div>
+<div class="sbs-row sbs-ctx">                {</div>
+<div class="sbs-row sbs-add">                    if (x-&gt;explain_) {</div>
+<div class="sbs-row sbs-add">                        const auto desc = describe_plan(x-&gt;subplan_);</div>
+<div class="sbs-row sbs-add">                        std::ofstream("output.txt", std::ios::app) &lt;&lt; desc;</div>
+<div class="sbs-row sbs-add">                        const auto len = std::min(desc.size(), static_cast&lt;size_t&gt;(BUFFER_LENGTH - 1));</div>
+<div class="sbs-row sbs-add">                        std::memcpy(context-&gt;data_send_, desc.data(), len);</div>
+<div class="sbs-row sbs-add">                        *context-&gt;offset_ = len;</div>
+<div class="sbs-row sbs-add">                        return nullptr;</div>
+<div class="sbs-row sbs-add">                    }</div>
+<div class="sbs-row sbs-ctx">                    auto root = convert_plan_executor(x-&gt;subplan_, context);</div>
+<div class="sbs-row sbs-ctx">                    std::vector&lt;TabCol&gt; headers;</div>
+<div class="sbs-row sbs-ctx">                    for (const auto&amp; column : root-&gt;cols()) {</div>
+<div class="sbs-hunk">@@ -127,6 +136,7 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 遍历算子树并执行算子生成执行结果</div>
+<div class="sbs-row sbs-ctx">    void run(std::shared_ptr&lt;PortalStmt&gt; portal, QlManager* ql, txn_id_t *txn_id, Context *context){</div>
+<div class="sbs-row sbs-add">        if (!portal) return;</div>
+<div class="sbs-row sbs-ctx">        switch(portal-&gt;tag) {</div>
+<div class="sbs-row sbs-ctx">            // SELECT 的执行器树交给 QlManager 逐行取结果并输出。</div>
+<div class="sbs-row sbs-ctx">            case PORTAL_ONE_SELECT:</div>
+<div class="sbs-hunk">@@ -160,6 +170,22 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 清空资源</div>
+<div class="sbs-row sbs-ctx">    void drop(){}</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">&nbsp;</div>
+<div class="sbs-row sbs-add">    // 从计划树递归构造算子树。每个父算子通过子算子的统一游标接口取数据。</div>
+<div class="sbs-row sbs-add">    static std::string describe_plan(const std::shared_ptr&lt;Plan&gt;&amp; plan, std::string indent = {}) {</div>
+<div class="sbs-row sbs-add">        const auto next = indent + "  ";</div>
+<div class="sbs-row sbs-add">        if (auto n = std::dynamic_pointer_cast&lt;ScanPlan&gt;(plan))</div>
+<div class="sbs-row sbs-add">            return indent + (n-&gt;tag == T_IndexScan ? "IndexScan " : "SeqScan ") + n-&gt;tab_name_ + "\n";</div>
+<div class="sbs-row sbs-add">        if (auto n = std::dynamic_pointer_cast&lt;JoinPlan&gt;(plan))</div>
+<div class="sbs-row sbs-add">            return indent + "NestedLoopJoin\n" + describe_plan(n-&gt;left_, next) + describe_plan(n-&gt;right_, next);</div>
+<div class="sbs-row sbs-add">        if (auto n = std::dynamic_pointer_cast&lt;ProjectionPlan&gt;(plan))</div>
+<div class="sbs-row sbs-add">            return indent + "Projection\n" + describe_plan(n-&gt;subplan_, next);</div>
+<div class="sbs-row sbs-add">        if (auto n = std::dynamic_pointer_cast&lt;AggregatePlan&gt;(plan))</div>
+<div class="sbs-row sbs-add">            return indent + "Aggregate\n" + describe_plan(n-&gt;subplan_, next);</div>
+<div class="sbs-row sbs-add">        if (auto n = std::dynamic_pointer_cast&lt;SortPlan&gt;(plan))</div>
+<div class="sbs-row sbs-add">            return indent + (n-&gt;keys_.empty() ? "Limit\n" : (n-&gt;limit_ ? "Sort Limit\n" : "Sort\n")) + describe_plan(n-&gt;subplan_, next);</div>
+<div class="sbs-row sbs-add">        throw InternalError("Unknown EXPLAIN node");}</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 从计划树（Plan）递归构造算子树（Executor）。</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 

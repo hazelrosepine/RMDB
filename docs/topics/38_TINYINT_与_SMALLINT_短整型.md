@@ -36,253 +36,538 @@
 
 ### `src/parser/lex.l`
 
-```diff
-@@ -102,6 +102,8 @@
- "AS" { return AS; /* 引出聚合结果的别名。 */ }
- "LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }
- "INT" { return INT; /* 整数列类型。 */ }
-+"TINYINT" { return TINYINT; }
-+"SMALLINT" { return SMALLINT; }
- "BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }
- "DATETIME" { return DATETIME; /* 日期时间列类型。 */ }
- "CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -102,6 +102,8 @@</div>
+<div class="sbs-row sbs-ctx">"AS" { return AS; /* 引出聚合结果的别名。 */ }</div>
+<div class="sbs-row sbs-ctx">"LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }</div>
+<div class="sbs-row sbs-ctx">"INT" { return INT; /* 整数列类型。 */ }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">"BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }</div>
+<div class="sbs-row sbs-ctx">"DATETIME" { return DATETIME; /* 日期时间列类型。 */ }</div>
+<div class="sbs-row sbs-ctx">"CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -102,6 +102,8 @@</div>
+<div class="sbs-row sbs-ctx">"AS" { return AS; /* 引出聚合结果的别名。 */ }</div>
+<div class="sbs-row sbs-ctx">"LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }</div>
+<div class="sbs-row sbs-ctx">"INT" { return INT; /* 整数列类型。 */ }</div>
+<div class="sbs-row sbs-add">"TINYINT" { return TINYINT; }</div>
+<div class="sbs-row sbs-add">"SMALLINT" { return SMALLINT; }</div>
+<div class="sbs-row sbs-ctx">"BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }</div>
+<div class="sbs-row sbs-ctx">"DATETIME" { return DATETIME; /* 日期时间列类型。 */ }</div>
+<div class="sbs-row sbs-ctx">"CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/yacc.y`
 
-```diff
-@@ -32,6 +32,7 @@
- // 声明关键字记号。Flex 的规则返回这里定义的编号。
- %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
- WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
-+%token TINYINT SMALLINT
- // 声明双字符比较符、输入状态以及其余关键字。
- %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
- 
-@@ -272,6 +273,8 @@
-     {
-         $$ = std::make_shared<TypeLen>(SV_TYPE_INT, sizeof(int));
-     }
-+    |   TINYINT { $$ = std::make_shared<TypeLen>(SV_TYPE_TINYINT, sizeof(int)); }
-+    |   SMALLINT { $$ = std::make_shared<TypeLen>(SV_TYPE_SMALLINT, sizeof(int)); }
-     |   BIGINT
-     {
-         $$ = std::make_shared<TypeLen>(SV_TYPE_BIGINT, sizeof(std::int64_t));
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
+<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -272,6 +273,8 @@</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_INT, sizeof(int));</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    |   BIGINT</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_BIGINT, sizeof(std::int64_t));</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
+<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-add">%token TINYINT SMALLINT</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -272,6 +273,8 @@</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_INT, sizeof(int));</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-add">    |   TINYINT { $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_TINYINT, sizeof(int)); }</div>
+<div class="sbs-row sbs-add">    |   SMALLINT { $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_SMALLINT, sizeof(int)); }</div>
+<div class="sbs-row sbs-ctx">    |   BIGINT</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_BIGINT, sizeof(std::int64_t));</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/ast.h`
 
-```diff
-@@ -30,7 +30,7 @@
-     SV_TYPE_FLOAT,  // 浮点数 FLOAT。
-     SV_TYPE_STRING,  // 定长字符类型 CHAR。
-     SV_TYPE_BIGINT,  // 64 位整数 BIGINT。
--    SV_TYPE_DATETIME  // 日期时间 DATETIME。
-+    SV_TYPE_DATETIME, SV_TYPE_TINYINT, SV_TYPE_SMALLINT  // 日期时间 DATETIME。
- };
- 
- // WHERE 比较条件使用的运算符。
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -30,7 +30,7 @@</div>
+<div class="sbs-row sbs-ctx">    SV_TYPE_FLOAT,  // 浮点数 FLOAT。</div>
+<div class="sbs-row sbs-ctx">    SV_TYPE_STRING,  // 定长字符类型 CHAR。</div>
+<div class="sbs-row sbs-ctx">    SV_TYPE_BIGINT,  // 64 位整数 BIGINT。</div>
+<div class="sbs-row sbs-del">    SV_TYPE_DATETIME  // 日期时间 DATETIME。</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// WHERE 比较条件使用的运算符。</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -30,7 +30,7 @@</div>
+<div class="sbs-row sbs-ctx">    SV_TYPE_FLOAT,  // 浮点数 FLOAT。</div>
+<div class="sbs-row sbs-ctx">    SV_TYPE_STRING,  // 定长字符类型 CHAR。</div>
+<div class="sbs-row sbs-ctx">    SV_TYPE_BIGINT,  // 64 位整数 BIGINT。</div>
+<div class="sbs-row sbs-add">    SV_TYPE_DATETIME, SV_TYPE_TINYINT, SV_TYPE_SMALLINT  // 日期时间 DATETIME。</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// WHERE 比较条件使用的运算符。</div>
+</div></div>
+</div>
+</div>
 
 ### `src/defs.h`
 
-```diff
-@@ -46,17 +46,22 @@
- 
- enum ColType {
-     // 元数据保存枚举整数值，新增类型追加在末尾。
--    TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_BIGINT, TYPE_DATETIME
-+    TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_BIGINT, TYPE_DATETIME, TYPE_TINYINT, TYPE_SMALLINT
- };
- 
-+inline bool is_int32_type(ColType type) {
-+    return type == TYPE_INT || type == TYPE_TINYINT || type == TYPE_SMALLINT;
-+}
- inline bool is_integer_type(ColType type) {
--    return type == TYPE_INT || type == TYPE_BIGINT;
-+    return is_int32_type(type) || type == TYPE_BIGINT;
- }
- 
- // 将内部列类型转换成供命令输出和错误提示使用的名称。
- inline std::string coltype2str(ColType type) {
-     std::map<ColType, std::string> m = {
-             {TYPE_INT,    "INT"},
-+            {TYPE_TINYINT, "TINYINT"},
-+            {TYPE_SMALLINT, "SMALLINT"},
-             {TYPE_FLOAT,  "FLOAT"},
-             {TYPE_STRING, "STRING"},
-             {TYPE_BIGINT, "BIGINT"},
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/defs.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -46,17 +46,22 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">enum ColType {</div>
+<div class="sbs-row sbs-ctx">    // 元数据保存枚举整数值，新增类型追加在末尾。</div>
+<div class="sbs-row sbs-del">    TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_BIGINT, TYPE_DATETIME</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">inline bool is_integer_type(ColType type) {</div>
+<div class="sbs-row sbs-del">    return type == TYPE_INT || type == TYPE_BIGINT;</div>
+<div class="sbs-row sbs-ctx">}</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 将内部列类型转换成供命令输出和错误提示使用的名称。</div>
+<div class="sbs-row sbs-ctx">inline std::string coltype2str(ColType type) {</div>
+<div class="sbs-row sbs-ctx">    std::map&lt;ColType, std::string&gt; m = {</div>
+<div class="sbs-row sbs-ctx">            {TYPE_INT,    "INT"},</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">            {TYPE_FLOAT,  "FLOAT"},</div>
+<div class="sbs-row sbs-ctx">            {TYPE_STRING, "STRING"},</div>
+<div class="sbs-row sbs-ctx">            {TYPE_BIGINT, "BIGINT"},</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/defs.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -46,17 +46,22 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">enum ColType {</div>
+<div class="sbs-row sbs-ctx">    // 元数据保存枚举整数值，新增类型追加在末尾。</div>
+<div class="sbs-row sbs-add">    TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_BIGINT, TYPE_DATETIME, TYPE_TINYINT, TYPE_SMALLINT</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-add">inline bool is_int32_type(ColType type) {</div>
+<div class="sbs-row sbs-add">    return type == TYPE_INT || type == TYPE_TINYINT || type == TYPE_SMALLINT;</div>
+<div class="sbs-row sbs-add">}</div>
+<div class="sbs-row sbs-ctx">inline bool is_integer_type(ColType type) {</div>
+<div class="sbs-row sbs-add">    return is_int32_type(type) || type == TYPE_BIGINT;</div>
+<div class="sbs-row sbs-ctx">}</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 将内部列类型转换成供命令输出和错误提示使用的名称。</div>
+<div class="sbs-row sbs-ctx">inline std::string coltype2str(ColType type) {</div>
+<div class="sbs-row sbs-ctx">    std::map&lt;ColType, std::string&gt; m = {</div>
+<div class="sbs-row sbs-ctx">            {TYPE_INT,    "INT"},</div>
+<div class="sbs-row sbs-add">            {TYPE_TINYINT, "TINYINT"},</div>
+<div class="sbs-row sbs-add">            {TYPE_SMALLINT, "SMALLINT"},</div>
+<div class="sbs-row sbs-ctx">            {TYPE_FLOAT,  "FLOAT"},</div>
+<div class="sbs-row sbs-ctx">            {TYPE_STRING, "STRING"},</div>
+<div class="sbs-row sbs-ctx">            {TYPE_BIGINT, "BIGINT"},</div>
+</div></div>
+</div>
+</div>
 
 ### `src/common/common.h`
 
-```diff
-@@ -69,7 +69,18 @@
- 
-     // INSERT 和 UPDATE 共用写入检查。普通整数字面量可无损扩宽到 BIGINT。
-     void coerce_for_assignment(ColType column_type) {
--        if (column_type == TYPE_BIGINT && type == TYPE_INT) {
-+        if (column_type == TYPE_BIGINT && is_int32_type(type)) {
-+            set_bigint(int_val);
-+        } else if (is_int32_type(column_type) && (is_int32_type(type) || (column_type != TYPE_INT && type == TYPE_BIGINT))) {
-+            const auto n = type == TYPE_BIGINT ? bigint_val : int_val;
-+            if (n < INT32_MIN || n > INT32_MAX ||
-+                (column_type == TYPE_TINYINT && (n < INT8_MIN || n > INT8_MAX)) ||
-+                (column_type == TYPE_SMALLINT && (n < INT16_MIN || n > INT16_MAX))) {
-+                throw RMDBError(coltype2str(column_type) + " value out of range");
-+            }
-+            int_val = static_cast<int>(n);
-+            type = column_type;
-+        } else if (false) {
-             set_bigint(int_val);
-         } else if (column_type == TYPE_DATETIME && type == TYPE_STRING) {
-             datetime_val = parse_datetime(str_val);
-@@ -84,7 +95,7 @@
-     void init_raw(int len) {
-         assert(raw == nullptr);
-         raw = std::make_shared<RmRecord>(len);
--        if (type == TYPE_INT) {
-+        if (is_int32_type(type)) {
-             assert(len == sizeof(int));
-             *(int *)(raw->data) = int_val;
-         } else if (type == TYPE_BIGINT) {
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/common/common.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -69,7 +69,18 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // INSERT 和 UPDATE 共用写入检查。普通整数字面量可无损扩宽到 BIGINT。</div>
+<div class="sbs-row sbs-ctx">    void coerce_for_assignment(ColType column_type) {</div>
+<div class="sbs-row sbs-del">        if (column_type == TYPE_BIGINT &amp;&amp; type == TYPE_INT) {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">            set_bigint(int_val);</div>
+<div class="sbs-row sbs-ctx">        } else if (column_type == TYPE_DATETIME &amp;&amp; type == TYPE_STRING) {</div>
+<div class="sbs-row sbs-ctx">            datetime_val = parse_datetime(str_val);</div>
+<div class="sbs-hunk">@@ -84,7 +95,7 @@</div>
+<div class="sbs-row sbs-ctx">    void init_raw(int len) {</div>
+<div class="sbs-row sbs-ctx">        assert(raw == nullptr);</div>
+<div class="sbs-row sbs-ctx">        raw = std::make_shared&lt;RmRecord&gt;(len);</div>
+<div class="sbs-row sbs-del">        if (type == TYPE_INT) {</div>
+<div class="sbs-row sbs-ctx">            assert(len == sizeof(int));</div>
+<div class="sbs-row sbs-ctx">            *(int *)(raw-&gt;data) = int_val;</div>
+<div class="sbs-row sbs-ctx">        } else if (type == TYPE_BIGINT) {</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/common/common.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -69,7 +69,18 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // INSERT 和 UPDATE 共用写入检查。普通整数字面量可无损扩宽到 BIGINT。</div>
+<div class="sbs-row sbs-ctx">    void coerce_for_assignment(ColType column_type) {</div>
+<div class="sbs-row sbs-add">        if (column_type == TYPE_BIGINT &amp;&amp; is_int32_type(type)) {</div>
+<div class="sbs-row sbs-add">            set_bigint(int_val);</div>
+<div class="sbs-row sbs-add">        } else if (is_int32_type(column_type) &amp;&amp; (is_int32_type(type) || (column_type != TYPE_INT &amp;&amp; type == TYPE_BIGINT))) {</div>
+<div class="sbs-row sbs-add">            const auto n = type == TYPE_BIGINT ? bigint_val : int_val;</div>
+<div class="sbs-row sbs-add">            if (n &lt; INT32_MIN || n &gt; INT32_MAX ||</div>
+<div class="sbs-row sbs-add">                (column_type == TYPE_TINYINT &amp;&amp; (n &lt; INT8_MIN || n &gt; INT8_MAX)) ||</div>
+<div class="sbs-row sbs-add">                (column_type == TYPE_SMALLINT &amp;&amp; (n &lt; INT16_MIN || n &gt; INT16_MAX))) {</div>
+<div class="sbs-row sbs-add">                throw RMDBError(coltype2str(column_type) + " value out of range");</div>
+<div class="sbs-row sbs-add">            }</div>
+<div class="sbs-row sbs-add">            int_val = static_cast&lt;int&gt;(n);</div>
+<div class="sbs-row sbs-add">            type = column_type;</div>
+<div class="sbs-row sbs-add">        } else if (false) {</div>
+<div class="sbs-row sbs-ctx">            set_bigint(int_val);</div>
+<div class="sbs-row sbs-ctx">        } else if (column_type == TYPE_DATETIME &amp;&amp; type == TYPE_STRING) {</div>
+<div class="sbs-row sbs-ctx">            datetime_val = parse_datetime(str_val);</div>
+<div class="sbs-hunk">@@ -84,7 +95,7 @@</div>
+<div class="sbs-row sbs-ctx">    void init_raw(int len) {</div>
+<div class="sbs-row sbs-ctx">        assert(raw == nullptr);</div>
+<div class="sbs-row sbs-ctx">        raw = std::make_shared&lt;RmRecord&gt;(len);</div>
+<div class="sbs-row sbs-add">        if (is_int32_type(type)) {</div>
+<div class="sbs-row sbs-ctx">            assert(len == sizeof(int));</div>
+<div class="sbs-row sbs-ctx">            *(int *)(raw-&gt;data) = int_val;</div>
+<div class="sbs-row sbs-ctx">        } else if (type == TYPE_BIGINT) {</div>
+</div></div>
+</div>
+</div>
 
 ### `src/analyze/analyze.cpp`
 
-```diff
-@@ -210,14 +210,14 @@
-         // 允许 INT 与 BIGINT 比较。右侧常量保留自己的类型和字节宽度。
-         const bool mixed_numeric =
-             (is_integer_type(lhs_type) && is_integer_type(rhs_type)) ||
--            (lhs_type == TYPE_INT && rhs_type == TYPE_FLOAT) ||
--            (lhs_type == TYPE_FLOAT && rhs_type == TYPE_INT);
-+            (is_int32_type(lhs_type ) && rhs_type == TYPE_FLOAT) ||
-+            (lhs_type == TYPE_FLOAT && is_int32_type( rhs_type ));
-         if (lhs_type != rhs_type && !mixed_numeric) {
-             throw IncompatibleTypeError(coltype2str(lhs_type), coltype2str(rhs_type));
-         }
-         if (cond.is_rhs_val) {
-             int raw_len = lhs_col->len;
--            if (rhs_type == TYPE_INT) {
-+            if (is_int32_type(rhs_type )) {
-                 raw_len = sizeof(int);
-             } else if (rhs_type == TYPE_BIGINT) {
-                 raw_len = sizeof(std::int64_t);
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/analyze/analyze.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -210,14 +210,14 @@</div>
+<div class="sbs-row sbs-ctx">        // 允许 INT 与 BIGINT 比较。右侧常量保留自己的类型和字节宽度。</div>
+<div class="sbs-row sbs-ctx">        const bool mixed_numeric =</div>
+<div class="sbs-row sbs-ctx">            (is_integer_type(lhs_type) &amp;&amp; is_integer_type(rhs_type)) ||</div>
+<div class="sbs-row sbs-del">            (lhs_type == TYPE_INT &amp;&amp; rhs_type == TYPE_FLOAT) ||</div>
+<div class="sbs-row sbs-del">            (lhs_type == TYPE_FLOAT &amp;&amp; rhs_type == TYPE_INT);</div>
+<div class="sbs-row sbs-ctx">        if (lhs_type != rhs_type &amp;&amp; !mixed_numeric) {</div>
+<div class="sbs-row sbs-ctx">            throw IncompatibleTypeError(coltype2str(lhs_type), coltype2str(rhs_type));</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">        if (cond.is_rhs_val) {</div>
+<div class="sbs-row sbs-ctx">            int raw_len = lhs_col-&gt;len;</div>
+<div class="sbs-row sbs-del">            if (rhs_type == TYPE_INT) {</div>
+<div class="sbs-row sbs-ctx">                raw_len = sizeof(int);</div>
+<div class="sbs-row sbs-ctx">            } else if (rhs_type == TYPE_BIGINT) {</div>
+<div class="sbs-row sbs-ctx">                raw_len = sizeof(std::int64_t);</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/analyze/analyze.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -210,14 +210,14 @@</div>
+<div class="sbs-row sbs-ctx">        // 允许 INT 与 BIGINT 比较。右侧常量保留自己的类型和字节宽度。</div>
+<div class="sbs-row sbs-ctx">        const bool mixed_numeric =</div>
+<div class="sbs-row sbs-ctx">            (is_integer_type(lhs_type) &amp;&amp; is_integer_type(rhs_type)) ||</div>
+<div class="sbs-row sbs-add">            (is_int32_type(lhs_type ) &amp;&amp; rhs_type == TYPE_FLOAT) ||</div>
+<div class="sbs-row sbs-add">            (lhs_type == TYPE_FLOAT &amp;&amp; is_int32_type( rhs_type ));</div>
+<div class="sbs-row sbs-ctx">        if (lhs_type != rhs_type &amp;&amp; !mixed_numeric) {</div>
+<div class="sbs-row sbs-ctx">            throw IncompatibleTypeError(coltype2str(lhs_type), coltype2str(rhs_type));</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">        if (cond.is_rhs_val) {</div>
+<div class="sbs-row sbs-ctx">            int raw_len = lhs_col-&gt;len;</div>
+<div class="sbs-row sbs-add">            if (is_int32_type(rhs_type )) {</div>
+<div class="sbs-row sbs-ctx">                raw_len = sizeof(int);</div>
+<div class="sbs-row sbs-ctx">            } else if (rhs_type == TYPE_BIGINT) {</div>
+<div class="sbs-row sbs-ctx">                raw_len = sizeof(std::int64_t);</div>
+</div></div>
+</div>
+</div>
 
 ### `src/optimizer/planner.h`
 
-```diff
-@@ -63,7 +63,7 @@
-         std::map<ast::SvType, ColType> m = {
-             {ast::SV_TYPE_INT, TYPE_INT}, {ast::SV_TYPE_FLOAT, TYPE_FLOAT},
-             {ast::SV_TYPE_STRING, TYPE_STRING}, {ast::SV_TYPE_BIGINT, TYPE_BIGINT},
--            {ast::SV_TYPE_DATETIME, TYPE_DATETIME}};
-+            {ast::SV_TYPE_DATETIME, TYPE_DATETIME}, {ast::SV_TYPE_TINYINT, TYPE_TINYINT}, {ast::SV_TYPE_SMALLINT, TYPE_SMALLINT}};
-         return m.at(sv_type);
-     }
- };
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/optimizer/planner.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -63,7 +63,7 @@</div>
+<div class="sbs-row sbs-ctx">        std::map&lt;ast::SvType, ColType&gt; m = {</div>
+<div class="sbs-row sbs-ctx">            {ast::SV_TYPE_INT, TYPE_INT}, {ast::SV_TYPE_FLOAT, TYPE_FLOAT},</div>
+<div class="sbs-row sbs-ctx">            {ast::SV_TYPE_STRING, TYPE_STRING}, {ast::SV_TYPE_BIGINT, TYPE_BIGINT},</div>
+<div class="sbs-row sbs-del">            {ast::SV_TYPE_DATETIME, TYPE_DATETIME}};</div>
+<div class="sbs-row sbs-ctx">        return m.at(sv_type);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">};</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/optimizer/planner.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -63,7 +63,7 @@</div>
+<div class="sbs-row sbs-ctx">        std::map&lt;ast::SvType, ColType&gt; m = {</div>
+<div class="sbs-row sbs-ctx">            {ast::SV_TYPE_INT, TYPE_INT}, {ast::SV_TYPE_FLOAT, TYPE_FLOAT},</div>
+<div class="sbs-row sbs-ctx">            {ast::SV_TYPE_STRING, TYPE_STRING}, {ast::SV_TYPE_BIGINT, TYPE_BIGINT},</div>
+<div class="sbs-row sbs-add">            {ast::SV_TYPE_DATETIME, TYPE_DATETIME}, {ast::SV_TYPE_TINYINT, TYPE_TINYINT}, {ast::SV_TYPE_SMALLINT, TYPE_SMALLINT}};</div>
+<div class="sbs-row sbs-ctx">        return m.at(sv_type);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">};</div>
+</div></div>
+</div>
+</div>
 
 ### `src/execution/executor_abstract.h`
 
-```diff
-@@ -137,7 +137,7 @@
- 
-     // 保留原有 INT 与 FLOAT 的比较规则。
-     static double number_at(const char* data, ColType type) {
--        if (type == TYPE_INT) {
-+        if (is_int32_type(type)) {
-             return static_cast<double>(integer_at(data, type));
-         }
-         float value;
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/execution/executor_abstract.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -137,7 +137,7 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 保留原有 INT 与 FLOAT 的比较规则。</div>
+<div class="sbs-row sbs-ctx">    static double number_at(const char* data, ColType type) {</div>
+<div class="sbs-row sbs-del">        if (type == TYPE_INT) {</div>
+<div class="sbs-row sbs-ctx">            return static_cast&lt;double&gt;(integer_at(data, type));</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">        float value;</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/execution/executor_abstract.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -137,7 +137,7 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 保留原有 INT 与 FLOAT 的比较规则。</div>
+<div class="sbs-row sbs-ctx">    static double number_at(const char* data, ColType type) {</div>
+<div class="sbs-row sbs-add">        if (is_int32_type(type)) {</div>
+<div class="sbs-row sbs-ctx">            return static_cast&lt;double&gt;(integer_at(data, type));</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">        float value;</div>
+</div></div>
+</div>
+</div>
 
 ### `src/execution/executor_index_scan.h`
 
-```diff
-@@ -28,6 +28,8 @@
- 
-     static void fill_extreme(char* dest, const ColMeta& column, bool maximum) {
-         switch (column.type) {
-+            case TYPE_TINYINT:
-+            case TYPE_SMALLINT:
-             case TYPE_INT: {
-                 const int value = maximum ? std::numeric_limits<int>::max() : std::numeric_limits<int>::min();
-                 std::memcpy(dest, &value, sizeof(value));
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/execution/executor_index_scan.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -28,6 +28,8 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    static void fill_extreme(char* dest, const ColMeta&amp; column, bool maximum) {</div>
+<div class="sbs-row sbs-ctx">        switch (column.type) {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">            case TYPE_INT: {</div>
+<div class="sbs-row sbs-ctx">                const int value = maximum ? std::numeric_limits&lt;int&gt;::max() : std::numeric_limits&lt;int&gt;::min();</div>
+<div class="sbs-row sbs-ctx">                std::memcpy(dest, &amp;value, sizeof(value));</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/execution/executor_index_scan.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -28,6 +28,8 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    static void fill_extreme(char* dest, const ColMeta&amp; column, bool maximum) {</div>
+<div class="sbs-row sbs-ctx">        switch (column.type) {</div>
+<div class="sbs-row sbs-add">            case TYPE_TINYINT:</div>
+<div class="sbs-row sbs-add">            case TYPE_SMALLINT:</div>
+<div class="sbs-row sbs-ctx">            case TYPE_INT: {</div>
+<div class="sbs-row sbs-ctx">                const int value = maximum ? std::numeric_limits&lt;int&gt;::max() : std::numeric_limits&lt;int&gt;::min();</div>
+<div class="sbs-row sbs-ctx">                std::memcpy(dest, &amp;value, sizeof(value));</div>
+</div></div>
+</div>
+</div>
 
 ### `src/execution/executor_aggregate.h`
 
-```diff
-@@ -61,7 +61,7 @@
-                 const auto& input = inputs_.back().value();
- 
-                 // 3a. 类型合法性校验：SUM 只能作用于 INT 或 FLOAT，遇到字符串等类型直接报错
--                if (spec.kind == AggregateKind::Sum && input.type != TYPE_INT && input.type != TYPE_FLOAT) {
-+                if (spec.kind == AggregateKind::Sum && !is_integer_type( input.type ) && input.type != TYPE_FLOAT) {
-                     throw IncompatibleTypeError("SUM", coltype2str(input.type));
-                 }
- 
-@@ -118,10 +118,11 @@
-                 const char* data = row->data + input.offset;
-                 char* dest = result_->data + outputs_[i].offset;
- 
--                if (kind == AggregateKind::Sum && input.type == TYPE_INT) {
--                    // 2b. SUM(INT)：从原始字节安全拷贝出 4 字节 int，累加到 64 位整数 state.integer 中
--                    int value;
-+                if (kind == AggregateKind::Sum && is_integer_type(input.type)) {
-+                    std::int64_t value = 0;
-+                    if ( input.type == TYPE_BIGINT) 
-                     std::memcpy(&value, data, sizeof(value));
-+                    else { int v32; std::memcpy(&v32, data, sizeof(v32)); value = v32; }
-                     // 溢出检查：防止加上 value 后超出 int64_t 的正负范围
-                     if ((value > 0 && state.integer > INT64_MAX - value) ||
-                         (value < 0 && state.integer < INT64_MIN - value)) {
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/execution/executor_aggregate.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -61,7 +61,7 @@</div>
+<div class="sbs-row sbs-ctx">                const auto&amp; input = inputs_.back().value();</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                // 3a. 类型合法性校验：SUM 只能作用于 INT 或 FLOAT，遇到字符串等类型直接报错</div>
+<div class="sbs-row sbs-del">                if (spec.kind == AggregateKind::Sum &amp;&amp; input.type != TYPE_INT &amp;&amp; input.type != TYPE_FLOAT) {</div>
+<div class="sbs-row sbs-ctx">                    throw IncompatibleTypeError("SUM", coltype2str(input.type));</div>
+<div class="sbs-row sbs-ctx">                }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -118,10 +118,11 @@</div>
+<div class="sbs-row sbs-ctx">                const char* data = row-&gt;data + input.offset;</div>
+<div class="sbs-row sbs-ctx">                char* dest = result_-&gt;data + outputs_[i].offset;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-del">                if (kind == AggregateKind::Sum &amp;&amp; input.type == TYPE_INT) {</div>
+<div class="sbs-row sbs-del">                    // 2b. SUM(INT)：从原始字节安全拷贝出 4 字节 int，累加到 64 位整数 state.integer 中</div>
+<div class="sbs-row sbs-del">                    int value;</div>
+<div class="sbs-row sbs-ctx">                    std::memcpy(&amp;value, data, sizeof(value));</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                    // 溢出检查：防止加上 value 后超出 int64_t 的正负范围</div>
+<div class="sbs-row sbs-ctx">                    if ((value &gt; 0 &amp;&amp; state.integer &gt; INT64_MAX - value) ||</div>
+<div class="sbs-row sbs-ctx">                        (value &lt; 0 &amp;&amp; state.integer &lt; INT64_MIN - value)) {</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/execution/executor_aggregate.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -61,7 +61,7 @@</div>
+<div class="sbs-row sbs-ctx">                const auto&amp; input = inputs_.back().value();</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                // 3a. 类型合法性校验：SUM 只能作用于 INT 或 FLOAT，遇到字符串等类型直接报错</div>
+<div class="sbs-row sbs-add">                if (spec.kind == AggregateKind::Sum &amp;&amp; !is_integer_type( input.type ) &amp;&amp; input.type != TYPE_FLOAT) {</div>
+<div class="sbs-row sbs-ctx">                    throw IncompatibleTypeError("SUM", coltype2str(input.type));</div>
+<div class="sbs-row sbs-ctx">                }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -118,10 +118,11 @@</div>
+<div class="sbs-row sbs-ctx">                const char* data = row-&gt;data + input.offset;</div>
+<div class="sbs-row sbs-ctx">                char* dest = result_-&gt;data + outputs_[i].offset;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-add">                if (kind == AggregateKind::Sum &amp;&amp; is_integer_type(input.type)) {</div>
+<div class="sbs-row sbs-add">                    std::int64_t value = 0;</div>
+<div class="sbs-row sbs-add">                    if ( input.type == TYPE_BIGINT) </div>
+<div class="sbs-row sbs-ctx">                    std::memcpy(&amp;value, data, sizeof(value));</div>
+<div class="sbs-row sbs-add">                    else { int v32; std::memcpy(&amp;v32, data, sizeof(v32)); value = v32; }</div>
+<div class="sbs-row sbs-ctx">                    // 溢出检查：防止加上 value 后超出 int64_t 的正负范围</div>
+<div class="sbs-row sbs-ctx">                    if ((value &gt; 0 &amp;&amp; state.integer &gt; INT64_MAX - value) ||</div>
+<div class="sbs-row sbs-ctx">                        (value &lt; 0 &amp;&amp; state.integer &lt; INT64_MIN - value)) {</div>
+</div></div>
+</div>
+</div>
 
 ### `src/execution/execution_manager.cpp`
 
-```diff
-@@ -172,7 +172,7 @@
-             std::string col_str;
-             // 投影后的数值字段可能不在自然对齐的位置，使用 memcpy 安全读出数值。
-             char *rec_buf = Tuple->data + col.offset;
--            if (col.type == TYPE_INT) {
-+            if (is_int32_type(col.type)) {
-                 int value;
-                 std::memcpy(&value, rec_buf, sizeof(value));
-                 col_str = std::to_string(value);
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/execution/execution_manager.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -172,7 +172,7 @@</div>
+<div class="sbs-row sbs-ctx">            std::string col_str;</div>
+<div class="sbs-row sbs-ctx">            // 投影后的数值字段可能不在自然对齐的位置，使用 memcpy 安全读出数值。</div>
+<div class="sbs-row sbs-ctx">            char *rec_buf = Tuple-&gt;data + col.offset;</div>
+<div class="sbs-row sbs-del">            if (col.type == TYPE_INT) {</div>
+<div class="sbs-row sbs-ctx">                int value;</div>
+<div class="sbs-row sbs-ctx">                std::memcpy(&amp;value, rec_buf, sizeof(value));</div>
+<div class="sbs-row sbs-ctx">                col_str = std::to_string(value);</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/execution/execution_manager.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -172,7 +172,7 @@</div>
+<div class="sbs-row sbs-ctx">            std::string col_str;</div>
+<div class="sbs-row sbs-ctx">            // 投影后的数值字段可能不在自然对齐的位置，使用 memcpy 安全读出数值。</div>
+<div class="sbs-row sbs-ctx">            char *rec_buf = Tuple-&gt;data + col.offset;</div>
+<div class="sbs-row sbs-add">            if (is_int32_type(col.type)) {</div>
+<div class="sbs-row sbs-ctx">                int value;</div>
+<div class="sbs-row sbs-ctx">                std::memcpy(&amp;value, rec_buf, sizeof(value));</div>
+<div class="sbs-row sbs-ctx">                col_str = std::to_string(value);</div>
+</div></div>
+</div>
+</div>
 
 ### `src/index/ix_index_handle.h`
 
-```diff
-@@ -22,6 +22,8 @@
- 
- inline int ix_compare(const char *a, const char *b, ColType type, int col_len) {
-     switch (type) {
-+        case TYPE_TINYINT:
-+        case TYPE_SMALLINT:
-         case TYPE_INT: {
-             int ia = *(int *)a;
-             int ib = *(int *)b;
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/index/ix_index_handle.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -22,6 +22,8 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">inline int ix_compare(const char *a, const char *b, ColType type, int col_len) {</div>
+<div class="sbs-row sbs-ctx">    switch (type) {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        case TYPE_INT: {</div>
+<div class="sbs-row sbs-ctx">            int ia = *(int *)a;</div>
+<div class="sbs-row sbs-ctx">            int ib = *(int *)b;</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/index/ix_index_handle.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -22,6 +22,8 @@</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">inline int ix_compare(const char *a, const char *b, ColType type, int col_len) {</div>
+<div class="sbs-row sbs-ctx">    switch (type) {</div>
+<div class="sbs-row sbs-add">        case TYPE_TINYINT:</div>
+<div class="sbs-row sbs-add">        case TYPE_SMALLINT:</div>
+<div class="sbs-row sbs-ctx">        case TYPE_INT: {</div>
+<div class="sbs-row sbs-ctx">            int ia = *(int *)a;</div>
+<div class="sbs-row sbs-ctx">            int ib = *(int *)b;</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/ast_printer.h`
 
-```diff
-@@ -44,6 +44,8 @@
-     static std::string type2str(SvType type) {
-         static std::map<SvType, std::string> m{
-                 {SV_TYPE_INT,    "INT"},
-+                {SV_TYPE_TINYINT, "TINYINT"},
-+                {SV_TYPE_SMALLINT, "SMALLINT"},
-                 {SV_TYPE_FLOAT,  "FLOAT"},
-                 {SV_TYPE_STRING, "STRING"},
-                 {SV_TYPE_BIGINT, "BIGINT"},
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/ast_printer.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -44,6 +44,8 @@</div>
+<div class="sbs-row sbs-ctx">    static std::string type2str(SvType type) {</div>
+<div class="sbs-row sbs-ctx">        static std::map&lt;SvType, std::string&gt; m{</div>
+<div class="sbs-row sbs-ctx">                {SV_TYPE_INT,    "INT"},</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                {SV_TYPE_FLOAT,  "FLOAT"},</div>
+<div class="sbs-row sbs-ctx">                {SV_TYPE_STRING, "STRING"},</div>
+<div class="sbs-row sbs-ctx">                {SV_TYPE_BIGINT, "BIGINT"},</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/ast_printer.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -44,6 +44,8 @@</div>
+<div class="sbs-row sbs-ctx">    static std::string type2str(SvType type) {</div>
+<div class="sbs-row sbs-ctx">        static std::map&lt;SvType, std::string&gt; m{</div>
+<div class="sbs-row sbs-ctx">                {SV_TYPE_INT,    "INT"},</div>
+<div class="sbs-row sbs-add">                {SV_TYPE_TINYINT, "TINYINT"},</div>
+<div class="sbs-row sbs-add">                {SV_TYPE_SMALLINT, "SMALLINT"},</div>
+<div class="sbs-row sbs-ctx">                {SV_TYPE_FLOAT,  "FLOAT"},</div>
+<div class="sbs-row sbs-ctx">                {SV_TYPE_STRING, "STRING"},</div>
+<div class="sbs-row sbs-ctx">                {SV_TYPE_BIGINT, "BIGINT"},</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 

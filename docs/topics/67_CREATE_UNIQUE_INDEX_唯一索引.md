@@ -28,105 +28,224 @@
 
 ### `src/parser/lex.l`
 
-```diff
-@@ -107,6 +107,8 @@
- "CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }
- "FLOAT" { return FLOAT; /* 浮点列类型。 */ }
- "INDEX" { return INDEX; /* 指定操作对象是索引。 */ }
-+"UNIQUE" { return UNIQUE; }
-+"ON" { return ON; }
- "AND" { return AND; /* 连接多个比较条件。 */ }
- "JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}
- "EXIT" { return EXIT; /* 退出命令。 */ }
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -107,6 +107,8 @@</div>
+<div class="sbs-row sbs-ctx">"CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }</div>
+<div class="sbs-row sbs-ctx">"FLOAT" { return FLOAT; /* 浮点列类型。 */ }</div>
+<div class="sbs-row sbs-ctx">"INDEX" { return INDEX; /* 指定操作对象是索引。 */ }</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">"AND" { return AND; /* 连接多个比较条件。 */ }</div>
+<div class="sbs-row sbs-ctx">"JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}</div>
+<div class="sbs-row sbs-ctx">"EXIT" { return EXIT; /* 退出命令。 */ }</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -107,6 +107,8 @@</div>
+<div class="sbs-row sbs-ctx">"CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }</div>
+<div class="sbs-row sbs-ctx">"FLOAT" { return FLOAT; /* 浮点列类型。 */ }</div>
+<div class="sbs-row sbs-ctx">"INDEX" { return INDEX; /* 指定操作对象是索引。 */ }</div>
+<div class="sbs-row sbs-add">"UNIQUE" { return UNIQUE; }</div>
+<div class="sbs-row sbs-add">"ON" { return ON; }</div>
+<div class="sbs-row sbs-ctx">"AND" { return AND; /* 连接多个比较条件。 */ }</div>
+<div class="sbs-row sbs-ctx">"JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}</div>
+<div class="sbs-row sbs-ctx">"EXIT" { return EXIT; /* 退出命令。 */ }</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/yacc.y`
 
-```diff
-@@ -33,7 +33,7 @@
- %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
- WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
- // 声明双字符比较符、输入状态以及其余关键字。
--%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
-+%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT UNIQUE ON
- 
- // 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。
- %token <sv_str> IDENTIFIER VALUE_STRING
-@@ -163,7 +163,19 @@
-     |   CREATE INDEX tbName '(' colNameList ')'
-     {
-         // 用表名和有序列名列表定义索引。
--        $$ = std::make_shared<CreateIndex>($3, $5);
-+        $$ = std::make_shared<CreateIndex>($3, $5, true);
-+    }
-+    |   CREATE UNIQUE INDEX tbName '(' colNameList ')'
-+    {
-+        $$ = std::make_shared<CreateIndex>($4, $6, true);
-+    }
-+    |   CREATE INDEX IDENTIFIER ON tbName '(' colNameList ')'
-+    {
-+        $$ = std::make_shared<CreateIndex>($5, $7, true);
-+    }
-+    |   CREATE UNIQUE INDEX IDENTIFIER ON tbName '(' colNameList ')'
-+    {
-+        $$ = std::make_shared<CreateIndex>($6, $8, true);
-     }
-     |   DROP INDEX tbName '(' colNameList ')'
-     {
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -33,7 +33,7 @@</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-del">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。</div>
+<div class="sbs-row sbs-ctx">%token &lt;sv_str&gt; IDENTIFIER VALUE_STRING</div>
+<div class="sbs-hunk">@@ -163,7 +163,19 @@</div>
+<div class="sbs-row sbs-ctx">    |   CREATE INDEX tbName '(' colNameList ')'</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        // 用表名和有序列名列表定义索引。</div>
+<div class="sbs-row sbs-del">        $$ = std::make_shared&lt;CreateIndex&gt;($3, $5);</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    |   DROP INDEX tbName '(' colNameList ')'</div>
+<div class="sbs-row sbs-ctx">    {</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -33,7 +33,7 @@</div>
+<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
+<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
+<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
+<div class="sbs-row sbs-add">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT UNIQUE ON</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。</div>
+<div class="sbs-row sbs-ctx">%token &lt;sv_str&gt; IDENTIFIER VALUE_STRING</div>
+<div class="sbs-hunk">@@ -163,7 +163,19 @@</div>
+<div class="sbs-row sbs-ctx">    |   CREATE INDEX tbName '(' colNameList ')'</div>
+<div class="sbs-row sbs-ctx">    {</div>
+<div class="sbs-row sbs-ctx">        // 用表名和有序列名列表定义索引。</div>
+<div class="sbs-row sbs-add">        $$ = std::make_shared&lt;CreateIndex&gt;($3, $5, true);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    |   CREATE UNIQUE INDEX tbName '(' colNameList ')'</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        $$ = std::make_shared&lt;CreateIndex&gt;($4, $6, true);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    |   CREATE INDEX IDENTIFIER ON tbName '(' colNameList ')'</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        $$ = std::make_shared&lt;CreateIndex&gt;($5, $7, true);</div>
+<div class="sbs-row sbs-add">    }</div>
+<div class="sbs-row sbs-add">    |   CREATE UNIQUE INDEX IDENTIFIER ON tbName '(' colNameList ')'</div>
+<div class="sbs-row sbs-add">    {</div>
+<div class="sbs-row sbs-add">        $$ = std::make_shared&lt;CreateIndex&gt;($6, $8, true);</div>
+<div class="sbs-row sbs-ctx">    }</div>
+<div class="sbs-row sbs-ctx">    |   DROP INDEX tbName '(' colNameList ')'</div>
+<div class="sbs-row sbs-ctx">    {</div>
+</div></div>
+</div>
+</div>
 
 ### `src/parser/ast.h`
 
-```diff
-@@ -141,10 +141,11 @@
- struct CreateIndex : public TreeNode {
-     std::string tab_name;  // 索引所在的表名。
-     std::vector<std::string> col_names;  // 按 SQL 声明顺序组成索引键的列名。
-+    bool is_unique = true;
- 
-     // 保存 CREATE INDEX 的目标表名和按声明顺序排列的索引列。
--    CreateIndex(std::string tab_name_, std::vector<std::string> col_names_) :
--            tab_name(std::move(tab_name_)), col_names(std::move(col_names_)) {}
-+    CreateIndex(std::string tab_name_, std::vector<std::string> col_names_, bool is_unique_ = true) :
-+            tab_name(std::move(tab_name_)), col_names(std::move(col_names_)), is_unique(is_unique_) {}
- };
- 
- // DROP INDEX 语句节点。
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -141,10 +141,11 @@</div>
+<div class="sbs-row sbs-ctx">struct CreateIndex : public TreeNode {</div>
+<div class="sbs-row sbs-ctx">    std::string tab_name;  // 索引所在的表名。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; col_names;  // 按 SQL 声明顺序组成索引键的列名。</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 保存 CREATE INDEX 的目标表名和按声明顺序排列的索引列。</div>
+<div class="sbs-row sbs-del">    CreateIndex(std::string tab_name_, std::vector&lt;std::string&gt; col_names_) :</div>
+<div class="sbs-row sbs-del">            tab_name(std::move(tab_name_)), col_names(std::move(col_names_)) {}</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// DROP INDEX 语句节点。</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -141,10 +141,11 @@</div>
+<div class="sbs-row sbs-ctx">struct CreateIndex : public TreeNode {</div>
+<div class="sbs-row sbs-ctx">    std::string tab_name;  // 索引所在的表名。</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; col_names;  // 按 SQL 声明顺序组成索引键的列名。</div>
+<div class="sbs-row sbs-add">    bool is_unique = true;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 保存 CREATE INDEX 的目标表名和按声明顺序排列的索引列。</div>
+<div class="sbs-row sbs-add">    CreateIndex(std::string tab_name_, std::vector&lt;std::string&gt; col_names_, bool is_unique_ = true) :</div>
+<div class="sbs-row sbs-add">            tab_name(std::move(tab_name_)), col_names(std::move(col_names_)), is_unique(is_unique_) {}</div>
+<div class="sbs-row sbs-ctx">};</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">// DROP INDEX 语句节点。</div>
+</div></div>
+</div>
+</div>
 
 ### `src/system/sm_meta.h`
 
-```diff
-@@ -46,6 +46,7 @@
-     int col_tot_len;                // 索引字段长度总和
-     int col_num;                    // 索引字段数量
-     std::vector<ColMeta> cols;      // 索引包含的字段
-+    bool unique = true;
- 
-     // 将索引所属表、键总长度、列数及各索引列的定义写入流。
-     friend std::ostream &operator<<(std::ostream &os, const IndexMeta &index) {
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/system/sm_meta.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -46,6 +46,7 @@</div>
+<div class="sbs-row sbs-ctx">    int col_tot_len;                // 索引字段长度总和</div>
+<div class="sbs-row sbs-ctx">    int col_num;                    // 索引字段数量</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;ColMeta&gt; cols;      // 索引包含的字段</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 将索引所属表、键总长度、列数及各索引列的定义写入流。</div>
+<div class="sbs-row sbs-ctx">    friend std::ostream &amp;operator&lt;&lt;(std::ostream &amp;os, const IndexMeta &amp;index) {</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/system/sm_meta.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -46,6 +46,7 @@</div>
+<div class="sbs-row sbs-ctx">    int col_tot_len;                // 索引字段长度总和</div>
+<div class="sbs-row sbs-ctx">    int col_num;                    // 索引字段数量</div>
+<div class="sbs-row sbs-ctx">    std::vector&lt;ColMeta&gt; cols;      // 索引包含的字段</div>
+<div class="sbs-row sbs-add">    bool unique = true;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    // 将索引所属表、键总长度、列数及各索引列的定义写入流。</div>
+<div class="sbs-row sbs-ctx">    friend std::ostream &amp;operator&lt;&lt;(std::ostream &amp;os, const IndexMeta &amp;index) {</div>
+</div></div>
+</div>
+</div>
 
 ### `src/system/sm_manager.cpp`
 
-```diff
-@@ -494,6 +494,7 @@
-     index.tab_name = tab_name;
-     index.col_num = static_cast<int>(col_names.size());
-     index.col_tot_len = 0;
-+    index.unique = true;
- 
-     for (const auto &col_name : col_names) {
-         auto col = tab.get_col(col_name);
-@@ -516,6 +517,7 @@
-             ih->insert_entry(index_key(index, record->data).data(), rid, context ? context->txn_ : nullptr);
-         }
-     } catch (...) {
-+        buffer_pool_manager_->delete_file_pages(ih->fd());
-         ix_manager_->close_index(ih.get());
-         ix_manager_->destroy_index(tab_name, index.cols);
-         throw;
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/system/sm_manager.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -494,6 +494,7 @@</div>
+<div class="sbs-row sbs-ctx">    index.tab_name = tab_name;</div>
+<div class="sbs-row sbs-ctx">    index.col_num = static_cast&lt;int&gt;(col_names.size());</div>
+<div class="sbs-row sbs-ctx">    index.col_tot_len = 0;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    for (const auto &amp;col_name : col_names) {</div>
+<div class="sbs-row sbs-ctx">        auto col = tab.get_col(col_name);</div>
+<div class="sbs-hunk">@@ -516,6 +517,7 @@</div>
+<div class="sbs-row sbs-ctx">            ih-&gt;insert_entry(index_key(index, record-&gt;data).data(), rid, context ? context-&gt;txn_ : nullptr);</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">    } catch (...) {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">        ix_manager_-&gt;close_index(ih.get());</div>
+<div class="sbs-row sbs-ctx">        ix_manager_-&gt;destroy_index(tab_name, index.cols);</div>
+<div class="sbs-row sbs-ctx">        throw;</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/system/sm_manager.cpp</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -494,6 +494,7 @@</div>
+<div class="sbs-row sbs-ctx">    index.tab_name = tab_name;</div>
+<div class="sbs-row sbs-ctx">    index.col_num = static_cast&lt;int&gt;(col_names.size());</div>
+<div class="sbs-row sbs-ctx">    index.col_tot_len = 0;</div>
+<div class="sbs-row sbs-add">    index.unique = true;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">    for (const auto &amp;col_name : col_names) {</div>
+<div class="sbs-row sbs-ctx">        auto col = tab.get_col(col_name);</div>
+<div class="sbs-hunk">@@ -516,6 +517,7 @@</div>
+<div class="sbs-row sbs-ctx">            ih-&gt;insert_entry(index_key(index, record-&gt;data).data(), rid, context ? context-&gt;txn_ : nullptr);</div>
+<div class="sbs-row sbs-ctx">        }</div>
+<div class="sbs-row sbs-ctx">    } catch (...) {</div>
+<div class="sbs-row sbs-add">        buffer_pool_manager_-&gt;delete_file_pages(ih-&gt;fd());</div>
+<div class="sbs-row sbs-ctx">        ix_manager_-&gt;close_index(ih.get());</div>
+<div class="sbs-row sbs-ctx">        ix_manager_-&gt;destroy_index(tab_name, index.cols);</div>
+<div class="sbs-row sbs-ctx">        throw;</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 

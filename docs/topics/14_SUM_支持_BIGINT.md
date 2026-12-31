@@ -22,34 +22,66 @@
 
 ### `src/execution/executor_aggregate.h`
 
-```diff
-@@ -61,7 +61,7 @@
-                 const auto& input = inputs_.back().value();
- 
-                 // 3a. 类型合法性校验：SUM 只能作用于 INT 或 FLOAT，遇到字符串等类型直接报错
--                if (spec.kind == AggregateKind::Sum && input.type != TYPE_INT && input.type != TYPE_FLOAT) {
-+                if (spec.kind == AggregateKind::Sum && !is_integer_type( input.type ) && input.type != TYPE_FLOAT) {
-                     throw IncompatibleTypeError("SUM", coltype2str(input.type));
-                 }
- 
-@@ -118,10 +118,14 @@
-                 const char* data = row->data + input.offset;
-                 char* dest = result_->data + outputs_[i].offset;
- 
--                if (kind == AggregateKind::Sum && input.type == TYPE_INT) {
-+                if (kind == AggregateKind::Sum && is_integer_type(input.type)) {
-+                    std::int64_t value;
-+                    if ( input.type == TYPE_BIGINT) {
-                     // 2b. SUM(INT)：从原始字节安全拷贝出 4 字节 int，累加到 64 位整数 state.integer 中
--                    int value;
-                     std::memcpy(&value, data, sizeof(value));
-+                    } else {
-+                        int v32; std::memcpy(&v32, data, sizeof(v32)); value = v32;
-+                    }
-                     // 溢出检查：防止加上 value 后超出 int64_t 的正负范围
-                     if ((value > 0 && state.integer > INT64_MAX - value) ||
-                         (value < 0 && state.integer < INT64_MIN - value)) {
-```
+<div class="sbs-diff">
+<div class="sbs-pane sbs-left">
+<div class="sbs-head">修改前 <code>src/execution/executor_aggregate.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -61,7 +61,7 @@</div>
+<div class="sbs-row sbs-ctx">                const auto&amp; input = inputs_.back().value();</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                // 3a. 类型合法性校验：SUM 只能作用于 INT 或 FLOAT，遇到字符串等类型直接报错</div>
+<div class="sbs-row sbs-del">                if (spec.kind == AggregateKind::Sum &amp;&amp; input.type != TYPE_INT &amp;&amp; input.type != TYPE_FLOAT) {</div>
+<div class="sbs-row sbs-ctx">                    throw IncompatibleTypeError("SUM", coltype2str(input.type));</div>
+<div class="sbs-row sbs-ctx">                }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -118,10 +118,14 @@</div>
+<div class="sbs-row sbs-ctx">                const char* data = row-&gt;data + input.offset;</div>
+<div class="sbs-row sbs-ctx">                char* dest = result_-&gt;data + outputs_[i].offset;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-del">                if (kind == AggregateKind::Sum &amp;&amp; input.type == TYPE_INT) {</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                    // 2b. SUM(INT)：从原始字节安全拷贝出 4 字节 int，累加到 64 位整数 state.integer 中</div>
+<div class="sbs-row sbs-del">                    int value;</div>
+<div class="sbs-row sbs-ctx">                    std::memcpy(&amp;value, data, sizeof(value));</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                    // 溢出检查：防止加上 value 后超出 int64_t 的正负范围</div>
+<div class="sbs-row sbs-ctx">                    if ((value &gt; 0 &amp;&amp; state.integer &gt; INT64_MAX - value) ||</div>
+<div class="sbs-row sbs-ctx">                        (value &lt; 0 &amp;&amp; state.integer &lt; INT64_MIN - value)) {</div>
+</div></div>
+</div>
+<div class="sbs-pane sbs-right">
+<div class="sbs-head">修改后 <code>src/execution/executor_aggregate.h</code></div>
+<div class="sbs-body"><div class="sbs-lines">
+<div class="sbs-hunk">@@ -61,7 +61,7 @@</div>
+<div class="sbs-row sbs-ctx">                const auto&amp; input = inputs_.back().value();</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                // 3a. 类型合法性校验：SUM 只能作用于 INT 或 FLOAT，遇到字符串等类型直接报错</div>
+<div class="sbs-row sbs-add">                if (spec.kind == AggregateKind::Sum &amp;&amp; !is_integer_type( input.type ) &amp;&amp; input.type != TYPE_FLOAT) {</div>
+<div class="sbs-row sbs-ctx">                    throw IncompatibleTypeError("SUM", coltype2str(input.type));</div>
+<div class="sbs-row sbs-ctx">                }</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-hunk">@@ -118,10 +118,14 @@</div>
+<div class="sbs-row sbs-ctx">                const char* data = row-&gt;data + input.offset;</div>
+<div class="sbs-row sbs-ctx">                char* dest = result_-&gt;data + outputs_[i].offset;</div>
+<div class="sbs-row sbs-ctx">&nbsp;</div>
+<div class="sbs-row sbs-add">                if (kind == AggregateKind::Sum &amp;&amp; is_integer_type(input.type)) {</div>
+<div class="sbs-row sbs-add">                    std::int64_t value;</div>
+<div class="sbs-row sbs-add">                    if ( input.type == TYPE_BIGINT) {</div>
+<div class="sbs-row sbs-ctx">                    // 2b. SUM(INT)：从原始字节安全拷贝出 4 字节 int，累加到 64 位整数 state.integer 中</div>
+<div class="sbs-row sbs-empty">&nbsp;</div>
+<div class="sbs-row sbs-ctx">                    std::memcpy(&amp;value, data, sizeof(value));</div>
+<div class="sbs-row sbs-add">                    } else {</div>
+<div class="sbs-row sbs-add">                        int v32; std::memcpy(&amp;v32, data, sizeof(v32)); value = v32;</div>
+<div class="sbs-row sbs-add">                    }</div>
+<div class="sbs-row sbs-ctx">                    // 溢出检查：防止加上 value 后超出 int64_t 的正负范围</div>
+<div class="sbs-row sbs-ctx">                    if ((value &gt; 0 &amp;&amp; state.integer &gt; INT64_MAX - value) ||</div>
+<div class="sbs-row sbs-ctx">                        (value &lt; 0 &amp;&amp; state.integer &lt; INT64_MIN - value)) {</div>
+</div></div>
+</div>
+</div>
 
 ## SQL 验证示例与输出
 
