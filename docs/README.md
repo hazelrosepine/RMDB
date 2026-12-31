@@ -120,8 +120,8 @@
 | 77 | [SAVEPOINT 与局部回滚](topics/77_SAVEPOINT_与局部回滚.md) | `SAVEPOINT s/ROLLBACK TO SAVEPOINT s/RELEASE SAVEPOINT s` | — |
 | 78 | [静态检查点](topics/78_静态检查点.md) | `CREATE STATIC_CHECKPOINT` | — |
 
-### 模块 8：Git 用法（1 篇）
+### 模块 8：开发协作与版本管理（1 篇）
 
 | # | 功能笔记 | 涉及语法 / 示例 | 相关特性 |
 | --- | --- | --- | --- |
-| Git | [Git 用法与常用命令](topics/git_commands.md) | `git status` / `git diff` / `git restore` / `git apply` | 分支管理、回退首次提交、补丁应用与撤销 |
+| Git | [开发环境 Git 工作流与补丁回滚记录](topics/git_commands.md) | `git status` / `git diff` / `git restore` / `git apply` | 分支管理、基线还原、单特性补丁复测 |
