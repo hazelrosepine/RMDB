@@ -121,10 +121,3 @@
 | --- | --- | --- | --- | --- |
 | 77 | [SAVEPOINT 与局部回滚](topics/77_SAVEPOINT_与局部回滚.md) | `SAVEPOINT s/ROLLBACK TO SAVEPOINT s/RELEASE SAVEPOINT s` | — | `18.patch` （高频 · 难） |
 | 78 | [静态检查点](topics/78_静态检查点.md) | `CREATE STATIC_CHECKPOINT` | — | `37.patch` （高频 · 难） |
-## 补充实践与提问记录
-
-后续通过自动化工作流验证并归档的新增题目文档会按编号追加到此处（每道题对应一个独立 `.md` 文档，含详细学习过程与真实代码 Diff）。
-
-| 编号 | 文档 | 说明 |
-| --- | --- | --- |
-<!-- EXTRA_TOPICS_ANCHOR -->

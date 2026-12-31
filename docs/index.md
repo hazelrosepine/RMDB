@@ -124,10 +124,3 @@ title: RMDB 实现与整理资料
 | --- | --- | --- | --- | --- |
 | 77 | [SAVEPOINT 与局部回滚](topics/77_SAVEPOINT_与局部回滚.md) | `SAVEPOINT s/ROLLBACK TO SAVEPOINT s/RELEASE SAVEPOINT s` | — | `18.patch` （高频 · 难） |
 | 78 | [静态检查点](topics/78_静态检查点.md) | `CREATE STATIC_CHECKPOINT` | — | `37.patch` （高频 · 难） |
-## 补充实践与提问记录
-
-后续新增的实践实现与学习过程记录（每道题一个独立文档，含完整代码 Diff）将按编号持续追加在此：
-
-| 编号 | 文档 | 说明 |
-| --- | --- | --- |
-<!-- EXTRA_TOPICS_ANCHOR -->
