@@ -1,7 +1,7 @@
 # RMDB — 关系型数据库管理系统（数据库系统能力大赛）
 
 > **备赛开发手记站点（GitHub Pages）**：https://hazelrosepine.github.io/RMDB/
-> （分享备赛期间的 **7 个模块 · 78 篇功能实现笔记**，含实现思路、左右对照代码 `diff` 与本地 SQL 实测输出，也可直接浏览 [`docs/README.md`](docs/README.md)）
+> （分享备赛期间的 **7 个模块 · 82 篇功能实现笔记**，含实现思路、左右对照代码 `diff` 与本地 SQL 实测输出，也可直接浏览 [`docs/README.md`](docs/README.md)）
 
 基于 RucBase / RMDB 框架的 C++17 单机关系型数据库管理系统，用于全国大学生计算机系统能力大赛数据库管理系统设计赛的日常开发、功能迭代与回归测试。
 
