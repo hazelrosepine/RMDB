@@ -85,14 +85,14 @@ git diff > feature.patch
 git apply --check feature.patch
 ```
 
-我把各个特性的改动分别导出到了本地 `~/rmdb-tex-patches/patches/` 下，便于每次只合入一个特性做独立回归。在 `~/RMDB/rmdb/rmdb` 中执行，把示例里的 `38` 换成对应的功能编号即可（见[功能开发笔记目录](../index.md)），每次建议只应用一个补丁：
+我把各个特性的改动分别导出到了本地 `~/rmdb-tex-patches/patches/` 下，便于每次只合入一个特性做独立回归。在 `~/RMDB/rmdb/rmdb` 中执行，把示例里的 `40` 换成对应的功能编号即可（见[功能开发笔记目录](../index.md)），每次建议只应用一个补丁：
 
 ```bash
 # 应用单个特性改动
-git apply ~/rmdb-tex-patches/patches/38.patch
+git apply ~/rmdb-tex-patches/patches/40.patch
 
 # 回归测完后回滚还原
-git apply -R ~/rmdb-tex-patches/patches/38.patch
+git apply -R ~/rmdb-tex-patches/patches/40.patch
 ```
 
 ---
