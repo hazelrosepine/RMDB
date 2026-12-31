@@ -5,6 +5,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 7 · 事务与恢复 |
+| 补丁序号 | `18`（`18.patch`） |
 | 目标语法 | `SAVEPOINT s/ROLLBACK TO SAVEPOINT s/RELEASE SAVEPOINT s` |
 | 本地实测 | 已通过 21 条本地 SQL 用例测试。 |
 

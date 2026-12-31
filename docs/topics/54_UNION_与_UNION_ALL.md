@@ -5,6 +5,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 5 · 连接和集合 |
+| 补丁序号 | `30`（`30.patch`） |
 | 目标语法 | `SELECT ... UNION SELECT .../UNION ALL` |
 | 关联特性 | INTERSECT / EXCEPT |
 | 本地实测 | 已通过 13 条本地 SQL 用例测试。 |

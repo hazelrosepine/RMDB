@@ -5,6 +5,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 3 · 数据类型和约束 |
+| 补丁序号 | `60`（`60.patch`） |
 | 目标语法 | `FOREIGN KEY (c) REFERENCES p(k)` |
 | 关联特性 | PRIMARY KEY / CHECK |
 | 本地实测 | 已通过 14 条本地 SQL 用例测试。 |

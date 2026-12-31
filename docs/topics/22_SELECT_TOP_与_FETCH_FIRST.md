@@ -5,6 +5,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 补丁序号 | `58`（`58.patch`） |
 | 目标语法 | `SELECT TOP n .../FETCH FIRST n ROWS ONLY` |
 | 关联特性 | LIMIT / OFFSET |
 | 本地实测 | 已通过 10 条本地 SQL 用例测试。 |

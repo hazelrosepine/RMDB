@@ -5,6 +5,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 补丁序号 | `07`（`07.patch`） |
 | 目标语法 | `CREATE TABLE IF NOT EXISTS .../DROP TABLE IF EXISTS ...` |
 | 关联特性 | 条件式索引 / CREATE LIKE / SHOW 列与统计 |
 | 本地实测 | 已通过 7 条本地 SQL 用例测试。 |

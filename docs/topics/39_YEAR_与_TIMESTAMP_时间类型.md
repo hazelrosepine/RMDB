@@ -5,6 +5,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 3 · 数据类型和约束 |
+| 补丁序号 | `49b`（`49b.patch`） |
 | 目标语法 | `col YEAR/col TIMESTAMP` |
 | 关联特性 | DATE / TIME / DATETIME |
 | 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
