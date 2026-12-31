@@ -32,9 +32,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -109,6 +109,8 @@
  "INDEX" { return INDEX; /* 指定操作对象是索引。 */ }
  "AND" { return AND; /* 连接多个比较条件。 */ }
@@ -49,9 +46,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,6 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -113,9 +107,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -300,7 +300,11 @@
  };
  
@@ -140,9 +131,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/analyze/analyze.h`
 
 ```diff
-diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
---- a/src/analyze/analyze.h
-+++ b/src/analyze/analyze.h
 @@ -33,6 +33,7 @@
      // TODO jointree
      // where条件
@@ -156,9 +144,6 @@ diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -34,6 +34,14 @@
          
          std::vector<ColMeta> all_cols;
@@ -188,9 +173,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -107,6 +107,8 @@
          std::vector<Condition> conds_;
          // future TODO: 后续可以支持的连接类型
@@ -204,9 +186,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -156,7 +156,17 @@
  // 先生成扫描和连接计划，再按 ORDER BY 处理排序。
  std::shared_ptr<Plan> Planner::physical_optimization(std::shared_ptr<Query> query, Context *context)
@@ -239,9 +218,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -17,6 +17,7 @@
  #include "execution/executor_abstract.h"
  #include "execution/executor_aggregate.h"
@@ -263,10 +239,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_semi.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_semi.h b/src/execution/executor_semi.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_semi.h
 @@ -0,0 +1,41 @@
 +#pragma once
 +#include "executor_abstract.h"

@@ -37,9 +37,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -108,6 +108,9 @@
  "FLOAT" { return FLOAT; /* 浮点列类型。 */ }
  "INDEX" { return INDEX; /* 指定操作对象是索引。 */ }
@@ -55,9 +52,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,6 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -112,9 +106,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -222,6 +222,15 @@
      std::shared_ptr<Col> lhs;  // 比较左侧的列引用。
      SvCompOp op;  // 两侧使用的比较运算符。
@@ -136,9 +127,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/common/common.h`
 
 ```diff
-diff --git a/src/common/common.h b/src/common/common.h
---- a/src/common/common.h
-+++ b/src/common/common.h
 @@ -115,6 +115,9 @@
      bool is_rhs_val;  // true if right-hand side is a value (not a column)
      TabCol rhs_col;   // right-hand side column
@@ -154,9 +142,6 @@ diff --git a/src/common/common.h b/src/common/common.h
 ### `src/analyze/analyze.h`
 
 ```diff
-diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
---- a/src/analyze/analyze.h
-+++ b/src/analyze/analyze.h
 @@ -33,6 +33,7 @@
      // TODO jointree
      // where条件
@@ -178,9 +163,6 @@ diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -68,7 +68,19 @@
              }
          }
@@ -262,9 +244,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -128,6 +128,16 @@
          
  };
@@ -287,9 +266,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -156,7 +156,21 @@
  // 先生成扫描和连接计划，再按 ORDER BY 处理排序。
  std::shared_ptr<Plan> Planner::physical_optimization(std::shared_ptr<Query> query, Context *context)
@@ -316,9 +292,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -14,8 +14,10 @@
  #include <cstring>
  #include <string>
@@ -420,9 +393,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_abstract.h`
 
 ```diff
-diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract.h
---- a/src/execution/executor_abstract.h
-+++ b/src/execution/executor_abstract.h
 @@ -73,7 +73,29 @@
      // 顺序扫描和连接共用条件判断。记录必须满足所有与 AND 对应的条件。
      bool matches_conditions(const RmRecord& record, const std::vector<ColMeta>& columns,
@@ -470,10 +440,6 @@ diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract
 ### `src/execution/executor_filter.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_filter.h b/src/execution/executor_filter.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_filter.h
 @@ -0,0 +1,35 @@
 +#pragma once
 +
@@ -515,9 +481,6 @@ new file mode 100644
 ### `src/rmdb.cpp`
 
 ```diff
-diff --git a/src/rmdb.cpp b/src/rmdb.cpp
---- a/src/rmdb.cpp
-+++ b/src/rmdb.cpp
 @@ -105,6 +105,12 @@
          return sm_manager->fhs_.at(name)->fd();
      };
@@ -536,9 +499,6 @@ diff --git a/src/rmdb.cpp b/src/rmdb.cpp
 ### `src/parser/ast_printer.h`
 
 ```diff
-diff --git a/src/parser/ast_printer.h b/src/parser/ast_printer.h
---- a/src/parser/ast_printer.h
-+++ b/src/parser/ast_printer.h
 @@ -135,6 +135,11 @@
              print_val(x->col_name, offset);
              print_node(x->val, offset);

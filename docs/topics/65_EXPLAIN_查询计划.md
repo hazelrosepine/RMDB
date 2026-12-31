@@ -28,9 +28,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -95,6 +95,7 @@
  "UPDATE" { return UPDATE; /* 更新记录。 */ }
  "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
@@ -44,9 +41,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -72,9 +66,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -301,6 +301,7 @@
  
  // SELECT 查询节点，供语义分析和查询计划器使用。
@@ -88,9 +79,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -175,6 +175,7 @@
          std::shared_ptr<Plan> subplan_;
          std::string tab_name_;
@@ -104,9 +92,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -424,8 +424,9 @@
          // 1. 交给 generate_select_plan 拼装具体的查询计划树（扫描 -> 连接 -> 聚合/投影 -> 排序）
          std::shared_ptr<Plan> projection = generate_select_plan(std::move(query), context);
@@ -123,9 +108,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -15,6 +15,7 @@
  #include <string>
  #include "optimizer/plan.h"

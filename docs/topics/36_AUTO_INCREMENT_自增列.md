@@ -36,9 +36,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -83,7 +83,8 @@
  "ROLLBACK" { return TXN_ROLLBACK; /* 回滚事务。 */ }
  "TABLES" { return TABLES; /* 配合 SHOW 列出表。 */ }
@@ -54,9 +51,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -93,9 +87,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -103,6 +103,7 @@
  
  // CREATE TABLE 中的一项列定义。
@@ -125,9 +116,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/common/common.h`
 
 ```diff
-diff --git a/src/common/common.h b/src/common/common.h
---- a/src/common/common.h
-+++ b/src/common/common.h
 @@ -33,6 +33,7 @@
  
  // 在字面量的 C++ 值和记录里的定长字节之间传递数据。
@@ -141,9 +129,6 @@ diff --git a/src/common/common.h b/src/common/common.h
 ### `src/system/sm_meta.h`
 
 ```diff
-diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
---- a/src/system/sm_meta.h
-+++ b/src/system/sm_meta.h
 @@ -82,6 +82,8 @@
      std::string name;                   // 表名称
      std::vector<ColMeta> cols;          // 表包含的字段
@@ -180,9 +165,6 @@ diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
 ### `src/system/sm_manager.h`
 
 ```diff
-diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
---- a/src/system/sm_manager.h
-+++ b/src/system/sm_manager.h
 @@ -95,7 +95,8 @@
      void desc_table(const std::string& tab_name, Context* context);
  
@@ -198,9 +180,6 @@ diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
 ### `src/system/sm_manager.cpp`
 
 ```diff
-diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
---- a/src/system/sm_manager.cpp
-+++ b/src/system/sm_manager.cpp
 @@ -267,7 +267,8 @@
   * @param {vector<ColDef>&} col_defs 表的字段
   * @param {Context*} context 
@@ -224,9 +203,6 @@ diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -77,6 +77,7 @@
          // 根据表元数据解析每条 SET 赋值，把值编码成目标字段的定长字节。
          query->set_clauses.reserve(x->set_clauses.size());
@@ -269,9 +245,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -196,6 +196,7 @@
          ~DDLPlan(){}
          std::string tab_name_;
@@ -284,9 +257,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -348,17 +348,25 @@
      if (auto x = std::dynamic_pointer_cast<ast::CreateTable>(query->parse)) {
          // CREATE TABLE：把语法树里的列定义逐个翻译成内部 ColDef（列名、类型、长度）
@@ -319,9 +289,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/execution/executor_insert.h`
 
 ```diff
-diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
---- a/src/execution/executor_insert.h
-+++ b/src/execution/executor_insert.h
 @@ -40,12 +40,26 @@
  
      // 检查并编码各列值，将记录写入数据文件并为已有索引插入键值。
@@ -362,9 +329,6 @@ diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -52,7 +52,7 @@
          switch(x->tag) {
              case T_CreateTable:

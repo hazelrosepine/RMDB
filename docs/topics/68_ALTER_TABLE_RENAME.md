@@ -32,9 +32,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -83,7 +83,10 @@
  "ROLLBACK" { return TXN_ROLLBACK; /* 回滚事务。 */ }
  "TABLES" { return TABLES; /* 配合 SHOW 列出表。 */ }
@@ -52,9 +49,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -77,9 +71,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -121,6 +121,11 @@
              tab_name(std::move(tab_name_)), fields(std::move(fields_)) {}
  };
@@ -97,9 +88,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/system/sm_manager.h`
 
 ```diff
-diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
---- a/src/system/sm_manager.h
-+++ b/src/system/sm_manager.h
 @@ -99,6 +99,7 @@
  
      // 删除指定表的记录文件和索引文件，并更新数据库元数据。
@@ -113,9 +101,6 @@ diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
 ### `src/system/sm_manager.cpp`
 
 ```diff
-diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
---- a/src/system/sm_manager.cpp
-+++ b/src/system/sm_manager.cpp
 @@ -625,3 +625,38 @@
      // 2. 调用已经实现的删除索引函数
      drop_index(tab_name, col_names, context);
@@ -160,9 +145,6 @@ diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -29,6 +29,7 @@
      T_DescTable,
      T_CreateTable,
@@ -176,9 +158,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -360,6 +360,8 @@
          }
          plannerRoot = std::make_shared<DDLPlan>(T_CreateTable, x->tab_name, std::vector<std::string>(), col_defs);
@@ -193,9 +172,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -55,6 +55,8 @@
                  sm_manager_->create_table(x->tab_name_, x->cols_, context);
                  break;
@@ -210,9 +186,6 @@ diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manag
 ### `src/rmdb.cpp`
 
 ```diff
-diff --git a/src/rmdb.cpp b/src/rmdb.cpp
---- a/src/rmdb.cpp
-+++ b/src/rmdb.cpp
 @@ -94,6 +94,10 @@
          return;
      }

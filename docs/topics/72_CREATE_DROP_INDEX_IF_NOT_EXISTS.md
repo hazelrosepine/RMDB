@@ -30,9 +30,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -107,6 +107,9 @@
  "CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }
  "FLOAT" { return FLOAT; /* 浮点列类型。 */ }
@@ -48,9 +45,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -79,9 +73,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -139,6 +139,7 @@
  
  // CREATE INDEX 语句节点。
@@ -102,9 +93,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -196,6 +196,7 @@
          ~DDLPlan(){}
          std::string tab_name_;
@@ -117,9 +105,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -366,11 +366,13 @@
  
      } else if (auto x = std::dynamic_pointer_cast<ast::CreateIndex>(query->parse)) {
@@ -141,9 +126,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -62,12 +62,15 @@
              }
              case T_CreateIndex:

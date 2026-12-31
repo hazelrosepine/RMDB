@@ -36,9 +36,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -107,6 +107,9 @@
  "CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }
  "FLOAT" { return FLOAT; /* 浮点列类型。 */ }
@@ -54,9 +51,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,7 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -86,9 +80,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -105,10 +105,23 @@
  struct ColDef : public Field {
      std::string col_name;  // 新列的名称。
@@ -120,9 +111,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/system/sm_meta.h`
 
 ```diff
-diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
---- a/src/system/sm_meta.h
-+++ b/src/system/sm_meta.h
 @@ -77,11 +77,26 @@
      }
  };
@@ -191,9 +179,6 @@ diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
 ### `src/system/sm_manager.h`
 
 ```diff
-diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
---- a/src/system/sm_manager.h
-+++ b/src/system/sm_manager.h
 @@ -94,8 +94,13 @@
      // 通过 context 输出指定表的字段名、类型和索引标记。
      void desc_table(const std::string& tab_name, Context* context);
@@ -214,9 +199,6 @@ diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
 ### `src/system/sm_manager.cpp`
 
 ```diff
-diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
---- a/src/system/sm_manager.cpp
-+++ b/src/system/sm_manager.cpp
 @@ -267,7 +267,8 @@
   * @param {vector<ColDef>&} col_defs 表的字段
   * @param {Context*} context 
@@ -312,9 +294,6 @@ diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -197,6 +197,7 @@
          std::string tab_name_;
          std::vector<std::string> tab_col_names_;
@@ -328,9 +307,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -348,17 +348,25 @@
      if (auto x = std::dynamic_pointer_cast<ast::CreateTable>(query->parse)) {
          // CREATE TABLE：把语法树里的列定义逐个翻译成内部 ColDef（列名、类型、长度）
@@ -366,9 +342,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/execution/executor_insert.h`
 
 ```diff
-diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
---- a/src/execution/executor_insert.h
-+++ b/src/execution/executor_insert.h
 @@ -51,6 +51,7 @@
          Transaction* txn = context_ == nullptr ? nullptr : context_->txn_;
          LockManager* lock_mgr = context_ == nullptr ? nullptr : context_->lock_mgr_;
@@ -382,9 +355,6 @@ diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
 ### `src/execution/executor_update.h`
 
 ```diff
-diff --git a/src/execution/executor_update.h b/src/execution/executor_update.h
---- a/src/execution/executor_update.h
-+++ b/src/execution/executor_update.h
 @@ -71,6 +71,8 @@
                  const auto col = tab_.get_col(assignment.lhs.col_name);
                  std::memcpy(after.data + col->offset, assignment.rhs.raw->data, col->len);
@@ -399,9 +369,6 @@ diff --git a/src/execution/executor_update.h b/src/execution/executor_update.h
 ### `src/execution/executor_delete.h`
 
 ```diff
-diff --git a/src/execution/executor_delete.h b/src/execution/executor_delete.h
---- a/src/execution/executor_delete.h
-+++ b/src/execution/executor_delete.h
 @@ -48,6 +48,11 @@
              }
          }
@@ -419,9 +386,6 @@ diff --git a/src/execution/executor_delete.h b/src/execution/executor_delete.h
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -52,7 +52,7 @@
          switch(x->tag) {
              case T_CreateTable:

@@ -24,9 +24,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -105,6 +105,7 @@
  "BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }
  "DATETIME" { return DATETIME; /* 日期时间列类型。 */ }
@@ -40,9 +37,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY

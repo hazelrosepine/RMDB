@@ -29,9 +29,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -107,6 +107,8 @@
  "CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }
  "FLOAT" { return FLOAT; /* 浮点列类型。 */ }
@@ -46,9 +43,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,7 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -84,9 +78,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -141,10 +141,11 @@
  struct CreateIndex : public TreeNode {
      std::string tab_name;  // 索引所在的表名。
@@ -106,9 +97,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/system/sm_meta.h`
 
 ```diff
-diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
---- a/src/system/sm_meta.h
-+++ b/src/system/sm_meta.h
 @@ -46,6 +46,7 @@
      int col_tot_len;                // 索引字段长度总和
      int col_num;                    // 索引字段数量
@@ -122,9 +110,6 @@ diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
 ### `src/system/sm_manager.cpp`
 
 ```diff
-diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
---- a/src/system/sm_manager.cpp
-+++ b/src/system/sm_manager.cpp
 @@ -494,6 +494,7 @@
      index.tab_name = tab_name;
      index.col_num = static_cast<int>(col_names.size());

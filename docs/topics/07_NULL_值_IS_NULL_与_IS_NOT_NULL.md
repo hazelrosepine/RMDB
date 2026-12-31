@@ -39,9 +39,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -100,6 +100,9 @@
  "MAX" { return MAX; /* 最大值聚合函数。 */ }
  "SUM" { return SUM; /* 求和聚合函数。 */ }
@@ -57,9 +54,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,7 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -99,9 +93,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -40,7 +40,7 @@
      SV_OP_LT,  // 小于（<）。
      SV_OP_GT,  // 大于（>）。
@@ -126,9 +117,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/common/common.h`
 
 ```diff
-diff --git a/src/common/common.h b/src/common/common.h
---- a/src/common/common.h
-+++ b/src/common/common.h
 @@ -34,6 +34,7 @@
  // 在字面量的 C++ 值和记录里的定长字节之间传递数据。
  struct Value {
@@ -162,9 +150,6 @@ diff --git a/src/common/common.h b/src/common/common.h
 ### `src/system/sm_meta.h`
 
 ```diff
-diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
---- a/src/system/sm_meta.h
-+++ b/src/system/sm_meta.h
 @@ -178,6 +178,32 @@
      }
  };
@@ -203,9 +188,6 @@ diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
 ### `src/system/sm_manager.cpp`
 
 ```diff
-diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
---- a/src/system/sm_manager.cpp
-+++ b/src/system/sm_manager.cpp
 @@ -287,7 +287,7 @@
          tab.cols.push_back(col);
      }
@@ -220,9 +202,6 @@ diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -80,10 +80,15 @@
              const auto column = table.get_col(assignment->col_name);
              Value value = convert_sv_value(assignment->val);
@@ -285,9 +264,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -34,7 +34,8 @@
              bool equal = false;
              bool range = false;
@@ -303,9 +279,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/execution/executor_abstract.h`
 
 ```diff
-diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract.h
---- a/src/execution/executor_abstract.h
-+++ b/src/execution/executor_abstract.h
 @@ -72,20 +72,38 @@
     protected:
      // 顺序扫描和连接共用条件判断。记录必须满足所有与 AND 对应的条件。
@@ -362,9 +335,6 @@ diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract
 ### `src/execution/executor_insert.h`
 
 ```diff
-diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
---- a/src/execution/executor_insert.h
-+++ b/src/execution/executor_insert.h
 @@ -41,12 +41,19 @@
      // 检查并编码各列值，将记录写入数据文件并为已有索引插入键值。
      std::unique_ptr<RmRecord> Next() override {
@@ -390,9 +360,6 @@ diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
 ### `src/execution/executor_update.h`
 
 ```diff
-diff --git a/src/execution/executor_update.h b/src/execution/executor_update.h
---- a/src/execution/executor_update.h
-+++ b/src/execution/executor_update.h
 @@ -67,8 +67,11 @@
              }
              auto before = fh_->get_record(rid, context_);
@@ -410,9 +377,6 @@ diff --git a/src/execution/executor_update.h b/src/execution/executor_update.h
 ### `src/execution/executor_seq_scan.h`
 
 ```diff
-diff --git a/src/execution/executor_seq_scan.h b/src/execution/executor_seq_scan.h
---- a/src/execution/executor_seq_scan.h
-+++ b/src/execution/executor_seq_scan.h
 @@ -37,7 +37,7 @@
          current_record_.reset();
          while (!scan_->is_end()) {
@@ -437,9 +401,6 @@ diff --git a/src/execution/executor_seq_scan.h b/src/execution/executor_seq_scan
 ### `src/execution/executor_index_scan.h`
 
 ```diff
-diff --git a/src/execution/executor_index_scan.h b/src/execution/executor_index_scan.h
---- a/src/execution/executor_index_scan.h
-+++ b/src/execution/executor_index_scan.h
 @@ -55,7 +55,7 @@
          while (!scan_->is_end()) {
              const Rid candidate = scan_->rid();
@@ -464,9 +425,6 @@ diff --git a/src/execution/executor_index_scan.h b/src/execution/executor_index_
 ### `src/execution/executor_projection.h`
 
 ```diff
-diff --git a/src/execution/executor_projection.h b/src/execution/executor_projection.h
---- a/src/execution/executor_projection.h
-+++ b/src/execution/executor_projection.h
 @@ -70,6 +70,7 @@
  
      // 根据子算子的游标状态判断投影结果是否结束。
@@ -480,9 +438,6 @@ diff --git a/src/execution/executor_projection.h b/src/execution/executor_projec
 ### `src/execution/execution_sort.h`
 
 ```diff
-diff --git a/src/execution/execution_sort.h b/src/execution/execution_sort.h
---- a/src/execution/execution_sort.h
-+++ b/src/execution/execution_sort.h
 @@ -18,30 +18,54 @@
  class SortExecutor : public AbstractExecutor {
      using File = std::unique_ptr<std::FILE, decltype(&std::fclose)>;

@@ -32,9 +32,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -95,6 +95,8 @@
  "UPDATE" { return UPDATE; /* 更新记录。 */ }
  "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
@@ -49,9 +46,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,6 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -182,9 +176,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -199,6 +199,7 @@
  
  // 列引用，如 id 或 users.id，由语义分析补全省略的表名。
@@ -231,9 +222,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/analyze/analyze.h`
 
 ```diff
-diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
---- a/src/analyze/analyze.h
-+++ b/src/analyze/analyze.h
 @@ -36,6 +36,7 @@
      // 投影列
      std::vector<TabCol> cols;
@@ -269,9 +257,6 @@ diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -34,8 +34,23 @@
          
          std::vector<ColMeta> all_cols;
@@ -372,9 +357,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -132,6 +132,8 @@
  public:
      std::shared_ptr<Plan> subplan_;
@@ -389,9 +371,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -327,11 +327,23 @@
      std::shared_ptr<Plan> plannerRoot = physical_optimization(query, context);
      if (!query->aggregates.empty()) {
@@ -424,9 +403,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -16,6 +16,7 @@
  #include "optimizer/plan.h"
  #include "execution/executor_abstract.h"
@@ -457,9 +433,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_aggregate.h`
 
 ```diff
-diff --git a/src/execution/executor_aggregate.h b/src/execution/executor_aggregate.h
---- a/src/execution/executor_aggregate.h
-+++ b/src/execution/executor_aggregate.h
 @@ -11,6 +11,7 @@
  #pragma once
  
@@ -617,10 +590,6 @@ diff --git a/src/execution/executor_aggregate.h b/src/execution/executor_aggrega
 ### `src/execution/executor_filter.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_filter.h b/src/execution/executor_filter.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_filter.h
 @@ -0,0 +1,35 @@
 +#pragma once
 +

@@ -35,9 +35,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -109,6 +109,10 @@
  "INDEX" { return INDEX; /* 指定操作对象是索引。 */ }
  "AND" { return AND; /* 连接多个比较条件。 */ }
@@ -54,9 +51,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,7 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -111,9 +105,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -359,6 +359,8 @@
      AggregateKind sv_aggregate_kind;  // 聚合函数种类。
      AggregateExpr sv_aggregate;  // 一个完整的聚合表达式，包含函数、参数和别名。
@@ -128,9 +119,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/analyze/analyze.h`
 
 ```diff
-diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
---- a/src/analyze/analyze.h
-+++ b/src/analyze/analyze.h
 @@ -33,6 +33,8 @@
      // TODO jointree
      // where条件
@@ -145,9 +133,6 @@ diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -67,6 +67,11 @@
                  sel_col = check_column(all_cols, sel_col);  // 列元数据校验
              }
@@ -165,9 +150,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -43,7 +43,8 @@
      T_IndexScan,
      T_NestLoop,
@@ -200,9 +182,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -175,6 +175,17 @@
  {
      auto x = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse);
@@ -226,9 +205,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -17,6 +17,7 @@
  #include "execution/executor_abstract.h"
  #include "execution/executor_aggregate.h"
@@ -259,9 +235,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_projection.h`
 
 ```diff
-diff --git a/src/execution/executor_projection.h b/src/execution/executor_projection.h
---- a/src/execution/executor_projection.h
-+++ b/src/execution/executor_projection.h
 @@ -70,6 +70,7 @@
  
      // 根据子算子的游标状态判断投影结果是否结束。
@@ -275,9 +248,6 @@ diff --git a/src/execution/executor_projection.h b/src/execution/executor_projec
 ### `src/execution/execution_sort.h`
 
 ```diff
-diff --git a/src/execution/execution_sort.h b/src/execution/execution_sort.h
---- a/src/execution/execution_sort.h
-+++ b/src/execution/execution_sort.h
 @@ -36,6 +36,7 @@
      std::optional<size_t> limit_;
      size_t emitted_ = 0;
@@ -357,10 +327,6 @@ diff --git a/src/execution/execution_sort.h b/src/execution/execution_sort.h
 ### `src/execution/executor_outer_join.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_outer_join.h b/src/execution/executor_outer_join.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_outer_join.h
 @@ -0,0 +1,149 @@
 +#pragma once
 +

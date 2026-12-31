@@ -29,9 +29,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -99,6 +99,7 @@
  "MIN" { return MIN; /* 最小值聚合函数。 */ }
  "MAX" { return MAX; /* 最大值聚合函数。 */ }
@@ -45,9 +42,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -36,7 +36,7 @@
  %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
  
@@ -101,9 +95,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -289,7 +289,7 @@
      Count,  // COUNT，统计行数或列值的个数。
      Min,  // MIN，取最小值。
@@ -118,9 +109,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -47,7 +47,7 @@
  
                  // 如果用户没写 AS 别名
@@ -135,9 +123,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/execution/executor_aggregate.h`
 
 ```diff
-diff --git a/src/execution/executor_aggregate.h b/src/execution/executor_aggregate.h
---- a/src/execution/executor_aggregate.h
-+++ b/src/execution/executor_aggregate.h
 @@ -11,6 +11,8 @@
  #pragma once
  

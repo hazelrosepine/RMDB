@@ -31,9 +31,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -86,7 +86,10 @@
  "TABLE" { return TABLE; /* 指定操作对象是表。 */ }
  "DROP" { return DROP; /* 删除表或索引。 */ }
@@ -51,9 +48,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -79,9 +73,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -241,6 +241,7 @@
  // INSERT 语句节点。
  struct InsertStmt : public TreeNode {
@@ -95,9 +86,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -95,6 +95,7 @@
          get_clause(x->conds, query->conds);
          check_clause({x->tab_name}, query->conds);        
@@ -111,9 +99,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -175,6 +175,8 @@
          std::shared_ptr<Plan> subplan_;
          std::string tab_name_;
@@ -128,9 +113,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -375,8 +375,9 @@
      // ==================== 2. DML 语句（数据的增删改查） ====================
      } else if (auto x = std::dynamic_pointer_cast<ast::InsertStmt>(query->parse)) {
@@ -148,9 +130,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -108,6 +108,7 @@
  
                  case T_Insert:
@@ -175,9 +154,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -11,6 +11,13 @@
  #include "execution_manager.h"
  
@@ -272,9 +248,6 @@ diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manag
 ### `src/execution/execution_manager.h`
 
 ```diff
-diff --git a/src/execution/execution_manager.h b/src/execution/execution_manager.h
---- a/src/execution/execution_manager.h
-+++ b/src/execution/execution_manager.h
 @@ -46,4 +46,6 @@
  
      // 调用写入算子执行 INSERT、UPDATE 或 DELETE。
@@ -287,9 +260,6 @@ diff --git a/src/execution/execution_manager.h b/src/execution/execution_manager
 ### `src/transaction/transaction_manager.cpp`
 
 ```diff
-diff --git a/src/transaction/transaction_manager.cpp b/src/transaction/transaction_manager.cpp
---- a/src/transaction/transaction_manager.cpp
-+++ b/src/transaction/transaction_manager.cpp
 @@ -80,10 +80,17 @@
          return;
      }
@@ -324,9 +294,6 @@ diff --git a/src/transaction/transaction_manager.cpp b/src/transaction/transacti
 ### `src/transaction/transaction_manager.h`
 
 ```diff
-diff --git a/src/transaction/transaction_manager.h b/src/transaction/transaction_manager.h
---- a/src/transaction/transaction_manager.h
-+++ b/src/transaction/transaction_manager.h
 @@ -44,6 +44,7 @@
  
      // 逆序撤销事务写入，清理事务资源并更新状态。

@@ -29,9 +29,6 @@
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -499,6 +499,11 @@
      { 
          $$ = std::make_shared<OrderBy>($1, $2);
@@ -49,9 +46,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -233,6 +233,8 @@
  {
      std::shared_ptr<Col> cols;  // 参与这一项排序的单个列。
@@ -66,9 +60,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -289,6 +289,11 @@
      }
      std::vector<SortKey> keys;

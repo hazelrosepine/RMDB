@@ -28,9 +28,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -58,7 +58,7 @@
      /* 匹配一对单引号及中间内容，按首个结束单引号截断。 */
  value_string '[^']*'
@@ -45,9 +42,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -47,7 +47,7 @@
  %type <sv_fields> fieldList
  %type <sv_type_len> type
@@ -81,9 +75,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -208,12 +208,17 @@
  };
  
@@ -108,9 +99,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/defs.h`
 
 ```diff
-diff --git a/src/defs.h b/src/defs.h
---- a/src/defs.h
-+++ b/src/defs.h
 @@ -46,7 +46,7 @@
  
  enum ColType {
@@ -133,9 +121,6 @@ diff --git a/src/defs.h b/src/defs.h
 ### `src/common/common.h`
 
 ```diff
-diff --git a/src/common/common.h b/src/common/common.h
---- a/src/common/common.h
-+++ b/src/common/common.h
 @@ -56,9 +56,11 @@
      }
  
@@ -191,9 +176,6 @@ diff --git a/src/common/common.h b/src/common/common.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -78,7 +78,22 @@
          query->set_clauses.reserve(x->set_clauses.size());
          for (const auto& assignment : x->set_clauses) {
@@ -243,9 +225,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/execution/executor_abstract.h`
 
 ```diff
-diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract.h
---- a/src/execution/executor_abstract.h
-+++ b/src/execution/executor_abstract.h
 @@ -137,9 +137,8 @@
  
      // 保留原有 INT 与 FLOAT 的比较规则。
@@ -263,9 +242,6 @@ diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract
 ### `src/execution/executor_update.h`
 
 ```diff
-diff --git a/src/execution/executor_update.h b/src/execution/executor_update.h
---- a/src/execution/executor_update.h
-+++ b/src/execution/executor_update.h
 @@ -12,6 +12,8 @@
  
  #include <cstring>
@@ -349,9 +325,6 @@ diff --git a/src/execution/executor_update.h b/src/execution/executor_update.h
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -184,6 +184,9 @@
                  std::int64_t value;
                  std::memcpy(&value, rec_buf, sizeof(value));
@@ -367,9 +340,6 @@ diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manag
 ### `src/index/ix_index_handle.h`
 
 ```diff
-diff --git a/src/index/ix_index_handle.h b/src/index/ix_index_handle.h
---- a/src/index/ix_index_handle.h
-+++ b/src/index/ix_index_handle.h
 @@ -34,6 +34,10 @@
              std::int64_t rhs;
              std::memcpy(&lhs, a, sizeof(lhs));

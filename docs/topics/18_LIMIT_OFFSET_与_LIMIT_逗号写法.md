@@ -29,9 +29,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -101,6 +101,7 @@
  "SUM" { return SUM; /* 求和聚合函数。 */ }
  "AS" { return AS; /* 引出聚合结果的别名。 */ }
@@ -45,9 +42,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -117,9 +111,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -310,6 +310,7 @@
      
      std::vector<std::shared_ptr<OrderBy>> order;  // 按优先级排列的排序键，无 ORDER BY 时为空。
@@ -142,9 +133,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -146,9 +146,10 @@
      std::shared_ptr<Plan> subplan_;
      std::vector<SortKey> keys_;
@@ -164,9 +152,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -284,7 +284,7 @@
  // 查询带 ORDER BY 时解析排序列和方向，并创建排序计划节点。
  std::shared_ptr<Plan> Planner::generate_sort_plan(std::shared_ptr<Query> query, std::shared_ptr<Plan> plan) {
@@ -210,9 +195,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -205,7 +205,7 @@
              // 5. 排序计划 -> 排序算子：先递归造出子算子，再按排序键 keys_ 和 limit_ 排序截断
              return std::make_unique<SortExecutor>(
@@ -227,9 +209,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/execution_sort.h`
 
 ```diff
-diff --git a/src/execution/execution_sort.h b/src/execution/execution_sort.h
---- a/src/execution/execution_sort.h
-+++ b/src/execution/execution_sort.h
 @@ -35,6 +35,7 @@
      std::vector<std::pair<ColMeta, bool>> keys_;
      std::optional<size_t> limit_;

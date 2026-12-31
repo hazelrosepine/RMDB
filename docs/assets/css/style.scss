@@ -1,0 +1,36 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+@media screen and (min-width: 64em) {
+  .page-header {
+    padding: 2.2rem 2.5rem;
+  }
+
+  .main-content {
+    max-width: 92rem;
+    padding: 1.75rem 2.5rem;
+    font-size: 1.02rem;
+  }
+}
+
+@media screen and (min-width: 42em) and (max-width: 64em) {
+  .page-header {
+    padding: 2rem 2rem;
+  }
+
+  .main-content {
+    max-width: 100%;
+    padding: 1.5rem 2rem;
+    font-size: 1rem;
+  }
+}
+
+@media screen and (min-width: 42em) {
+  .main-content table {
+    display: table;
+    width: 100%;
+    table-layout: auto;
+  }
+}

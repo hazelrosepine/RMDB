@@ -32,9 +32,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -95,6 +95,7 @@
  "UPDATE" { return UPDATE; /* 更新记录。 */ }
  "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
@@ -48,9 +45,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,6 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -86,9 +80,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -300,6 +300,12 @@
  };
  
@@ -107,9 +98,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -128,6 +128,12 @@
          
  };
@@ -128,9 +116,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -345,7 +345,14 @@
      std::shared_ptr<Plan> plannerRoot;
  
@@ -152,9 +137,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -16,6 +16,7 @@
  #include "optimizer/plan.h"
  #include "execution/executor_abstract.h"
@@ -178,10 +160,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_setop.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_setop.h b/src/execution/executor_setop.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_setop.h
 @@ -0,0 +1,94 @@
 +#pragma once
 +#include <unordered_set>
@@ -282,9 +260,6 @@ new file mode 100644
 ### `src/rmdb.cpp`
 
 ```diff
-diff --git a/src/rmdb.cpp b/src/rmdb.cpp
---- a/src/rmdb.cpp
-+++ b/src/rmdb.cpp
 @@ -104,6 +104,9 @@
          sm_manager->db_.get_table(name);
          return sm_manager->fhs_.at(name)->fd();

@@ -37,9 +37,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -106,6 +106,7 @@
  "DATETIME" { return DATETIME; /* 日期时间列类型。 */ }
  "CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }
@@ -53,9 +50,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -77,9 +71,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -30,7 +30,7 @@
      SV_TYPE_FLOAT,  // 浮点数 FLOAT。
      SV_TYPE_STRING,  // 定长字符类型 CHAR。
@@ -116,9 +107,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/defs.h`
 
 ```diff
-diff --git a/src/defs.h b/src/defs.h
---- a/src/defs.h
-+++ b/src/defs.h
 @@ -46,7 +46,7 @@
  
  enum ColType {
@@ -141,9 +129,6 @@ diff --git a/src/defs.h b/src/defs.h
 ### `src/common/common.h`
 
 ```diff
-diff --git a/src/common/common.h b/src/common/common.h
---- a/src/common/common.h
-+++ b/src/common/common.h
 @@ -56,9 +56,11 @@
      }
  
@@ -186,9 +171,6 @@ diff --git a/src/common/common.h b/src/common/common.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -197,7 +197,8 @@
          ColType rhs_type;
          if (cond.is_rhs_val) {
@@ -224,9 +206,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/planner.h`
 
 ```diff
-diff --git a/src/optimizer/planner.h b/src/optimizer/planner.h
---- a/src/optimizer/planner.h
-+++ b/src/optimizer/planner.h
 @@ -63,7 +63,7 @@
          std::map<ast::SvType, ColType> m = {
              {ast::SV_TYPE_INT, TYPE_INT}, {ast::SV_TYPE_FLOAT, TYPE_FLOAT},
@@ -241,9 +220,6 @@ diff --git a/src/optimizer/planner.h b/src/optimizer/planner.h
 ### `src/execution/executor_abstract.h`
 
 ```diff
-diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract.h
---- a/src/execution/executor_abstract.h
-+++ b/src/execution/executor_abstract.h
 @@ -137,9 +137,8 @@
  
      // 保留原有 INT 与 FLOAT 的比较规则。
@@ -261,9 +237,6 @@ diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract
 ### `src/execution/executor_index_scan.h`
 
 ```diff
-diff --git a/src/execution/executor_index_scan.h b/src/execution/executor_index_scan.h
---- a/src/execution/executor_index_scan.h
-+++ b/src/execution/executor_index_scan.h
 @@ -32,6 +32,11 @@
                  const int value = maximum ? std::numeric_limits<int>::max() : std::numeric_limits<int>::min();
                  std::memcpy(dest, &value, sizeof(value));
@@ -281,9 +254,6 @@ diff --git a/src/execution/executor_index_scan.h b/src/execution/executor_index_
 ### `src/execution/executor_aggregate.h`
 
 ```diff
-diff --git a/src/execution/executor_aggregate.h b/src/execution/executor_aggregate.h
---- a/src/execution/executor_aggregate.h
-+++ b/src/execution/executor_aggregate.h
 @@ -61,7 +61,7 @@
                  const auto& input = inputs_.back().value();
  
@@ -332,9 +302,6 @@ diff --git a/src/execution/executor_aggregate.h b/src/execution/executor_aggrega
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -184,6 +184,9 @@
                  std::int64_t value;
                  std::memcpy(&value, rec_buf, sizeof(value));
@@ -350,9 +317,6 @@ diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manag
 ### `src/index/ix_index_handle.h`
 
 ```diff
-diff --git a/src/index/ix_index_handle.h b/src/index/ix_index_handle.h
---- a/src/index/ix_index_handle.h
-+++ b/src/index/ix_index_handle.h
 @@ -34,6 +34,10 @@
              std::int64_t rhs;
              std::memcpy(&lhs, a, sizeof(lhs));
@@ -369,9 +333,6 @@ diff --git a/src/index/ix_index_handle.h b/src/index/ix_index_handle.h
 ### `src/parser/ast_printer.h`
 
 ```diff
-diff --git a/src/parser/ast_printer.h b/src/parser/ast_printer.h
---- a/src/parser/ast_printer.h
-+++ b/src/parser/ast_printer.h
 @@ -45,6 +45,7 @@
          static std::map<SvType, std::string> m{
                  {SV_TYPE_INT,    "INT"},

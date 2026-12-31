@@ -31,9 +31,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -83,7 +83,8 @@
  "ROLLBACK" { return TXN_ROLLBACK; /* 回滚事务。 */ }
  "TABLES" { return TABLES; /* 配合 SHOW 列出表。 */ }
@@ -49,9 +46,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -82,9 +76,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -103,12 +103,18 @@
  
  // CREATE TABLE 中的一项列定义。
@@ -109,9 +100,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -196,6 +196,7 @@
          ~DDLPlan(){}
          std::string tab_name_;
@@ -124,9 +112,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -348,17 +348,23 @@
      if (auto x = std::dynamic_pointer_cast<ast::CreateTable>(query->parse)) {
          // CREATE TABLE：把语法树里的列定义逐个翻译成内部 ColDef（列名、类型、长度）
@@ -157,9 +142,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -11,6 +11,7 @@
  #include "execution_manager.h"
  

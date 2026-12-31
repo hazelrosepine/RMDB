@@ -35,9 +35,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -83,7 +83,8 @@
  "ROLLBACK" { return TXN_ROLLBACK; /* 回滚事务。 */ }
  "TABLES" { return TABLES; /* 配合 SHOW 列出表。 */ }
@@ -53,9 +50,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -92,9 +86,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -98,11 +98,14 @@
  };
  
@@ -131,9 +122,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/system/sm_meta.h`
 
 ```diff
-diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
---- a/src/system/sm_meta.h
-+++ b/src/system/sm_meta.h
 @@ -82,6 +82,7 @@
      std::string name;                   // 表名称
      std::vector<ColMeta> cols;          // 表包含的字段
@@ -178,9 +166,6 @@ diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
 ### `src/system/sm_manager.h`
 
 ```diff
-diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
---- a/src/system/sm_manager.h
-+++ b/src/system/sm_manager.h
 @@ -95,7 +95,8 @@
      void desc_table(const std::string& tab_name, Context* context);
  
@@ -196,9 +181,6 @@ diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
 ### `src/system/sm_manager.cpp`
 
 ```diff
-diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
---- a/src/system/sm_manager.cpp
-+++ b/src/system/sm_manager.cpp
 @@ -267,7 +267,8 @@
   * @param {vector<ColDef>&} col_defs 表的字段
   * @param {Context*} context 
@@ -222,9 +204,6 @@ diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
 ### `src/analyze/analyze.h`
 
 ```diff
-diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
---- a/src/analyze/analyze.h
-+++ b/src/analyze/analyze.h
 @@ -42,6 +42,7 @@
      std::vector<SetClause> set_clauses;
      //insert 的values值
@@ -238,9 +217,6 @@ diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -94,10 +94,45 @@
          //处理where条件
          get_clause(x->conds, query->conds);
@@ -294,9 +270,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -196,6 +196,7 @@
          ~DDLPlan(){}
          std::string tab_name_;
@@ -309,9 +282,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -358,7 +358,9 @@
                  throw InternalError("Unexpected field type");
              }
@@ -328,9 +298,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/execution/executor_insert.h`
 
 ```diff
-diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
---- a/src/execution/executor_insert.h
-+++ b/src/execution/executor_insert.h
 @@ -44,8 +44,7 @@
          for (size_t i = 0; i < values_.size(); i++) {
              auto &col = tab_.cols[i];
@@ -346,9 +313,6 @@ diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -52,7 +52,7 @@
          switch(x->tag) {
              case T_CreateTable:

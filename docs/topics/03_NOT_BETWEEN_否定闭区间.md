@@ -25,9 +25,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -96,6 +96,8 @@
  "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
  "SELECT" { return SELECT; /* 查询数据。 */ }
@@ -42,9 +39,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -73,9 +67,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -222,6 +222,12 @@
      std::shared_ptr<Col> lhs;  // 比较左侧的列引用。
      SvCompOp op;  // 两侧使用的比较运算符。
@@ -94,9 +85,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/common/common.h`
 
 ```diff
-diff --git a/src/common/common.h b/src/common/common.h
---- a/src/common/common.h
-+++ b/src/common/common.h
 @@ -115,6 +115,9 @@
      bool is_rhs_val;  // true if right-hand side is a value (not a column)
      TabCol rhs_col;   // right-hand side column
@@ -112,9 +100,6 @@ diff --git a/src/common/common.h b/src/common/common.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -155,7 +155,21 @@
  
      // 2. 遍历 WHERE 子句里的每一个二元比较表达式（如 id > 10、a.id = b.id）
@@ -155,9 +140,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -128,6 +128,15 @@
          
  };
@@ -179,9 +161,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -156,7 +156,19 @@
  // 先生成扫描和连接计划，再按 ORDER BY 处理排序。
  std::shared_ptr<Plan> Planner::physical_optimization(std::shared_ptr<Query> query, Context *context)
@@ -206,9 +185,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -16,6 +16,7 @@
  #include "optimizer/plan.h"
  #include "execution/executor_abstract.h"
@@ -231,9 +207,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_abstract.h`
 
 ```diff
-diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract.h
---- a/src/execution/executor_abstract.h
-+++ b/src/execution/executor_abstract.h
 @@ -73,7 +73,29 @@
      // 顺序扫描和连接共用条件判断。记录必须满足所有与 AND 对应的条件。
      bool matches_conditions(const RmRecord& record, const std::vector<ColMeta>& columns,
@@ -281,10 +254,6 @@ diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract
 ### `src/execution/executor_filter.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_filter.h b/src/execution/executor_filter.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_filter.h
 @@ -0,0 +1,35 @@
 +#pragma once
 +
@@ -326,9 +295,6 @@ new file mode 100644
 ### `src/parser/ast_printer.h`
 
 ```diff
-diff --git a/src/parser/ast_printer.h b/src/parser/ast_printer.h
---- a/src/parser/ast_printer.h
-+++ b/src/parser/ast_printer.h
 @@ -135,6 +135,11 @@
              print_val(x->col_name, offset);
              print_node(x->val, offset);

@@ -34,9 +34,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -83,7 +83,8 @@
  "ROLLBACK" { return TXN_ROLLBACK; /* 回滚事务。 */ }
  "TABLES" { return TABLES; /* 配合 SHOW 列出表。 */ }
@@ -52,9 +49,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,6 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -98,9 +92,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -121,6 +121,11 @@
              tab_name(std::move(tab_name_)), fields(std::move(fields_)) {}
  };
@@ -118,9 +109,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/system/sm_manager.h`
 
 ```diff
-diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
---- a/src/system/sm_manager.h
-+++ b/src/system/sm_manager.h
 @@ -17,6 +17,8 @@
  #include "common/context.h"
  
@@ -146,9 +134,6 @@ diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
 ### `src/system/sm_manager.cpp`
 
 ```diff
-diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
---- a/src/system/sm_manager.cpp
-+++ b/src/system/sm_manager.cpp
 @@ -9,6 +9,8 @@
  See the Mulan PSL v2 for more details. */
  
@@ -215,9 +200,6 @@ diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -23,7 +23,7 @@
      if (auto x = std::dynamic_pointer_cast<ast::SelectStmt>(parse))
      {
@@ -267,9 +249,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -73,7 +73,11 @@
          
          }
@@ -300,9 +279,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -179,6 +179,12 @@
      std::vector<std::shared_ptr<Plan>> table_scan_executors(tables.size());
      for (size_t i = 0; i < tables.size(); i++) {
@@ -350,9 +326,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -16,6 +16,8 @@
  #include "optimizer/plan.h"
  #include "execution/executor_abstract.h"
@@ -410,10 +383,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_filter.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_filter.h b/src/execution/executor_filter.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_filter.h
 @@ -0,0 +1,29 @@
 +#pragma once
 +#include "executor_abstract.h"
@@ -449,10 +418,6 @@ new file mode 100644
 ### `src/execution/executor_view.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_view.h b/src/execution/executor_view.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_view.h
 @@ -0,0 +1,20 @@
 +#pragma once
 +#include "executor_abstract.h"
@@ -479,9 +444,6 @@ new file mode 100644
 ### `src/rmdb.cpp`
 
 ```diff
-diff --git a/src/rmdb.cpp b/src/rmdb.cpp
---- a/src/rmdb.cpp
-+++ b/src/rmdb.cpp
 @@ -94,6 +94,10 @@
          return;
      }

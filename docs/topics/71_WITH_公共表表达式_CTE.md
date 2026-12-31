@@ -34,9 +34,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -95,6 +95,7 @@
  "UPDATE" { return UPDATE; /* 更新记录。 */ }
  "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
@@ -50,9 +47,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,7 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -111,9 +105,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -300,7 +300,15 @@
  };
  
@@ -144,9 +135,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/system/sm_manager.h`
 
 ```diff
-diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
---- a/src/system/sm_manager.h
-+++ b/src/system/sm_manager.h
 @@ -32,6 +32,24 @@
      // SmManager 持有已打开的文件句柄。表文件以表名为键，索引以索引文件名为键。
      std::unordered_map<std::string, std::unique_ptr<RmFileHandle>> fhs_;    // file name -> record file handle, 当前数据库中每张表的数据文件
@@ -177,9 +165,6 @@ diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -142,7 +142,7 @@
  void Analyze::get_all_cols(const std::vector<std::string> &tab_names, std::vector<ColMeta> &all_cols) {
      for (auto &sel_tab_name : tab_names) {
@@ -218,9 +203,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -41,6 +41,7 @@
      T_Transaction_rollback,
      T_SeqScan,
@@ -245,9 +227,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -26,6 +26,7 @@
  bool Planner::get_index_cols(std::string tab_name, std::vector<Condition> curr_conds,
                               std::vector<std::string>& index_col_names) {
@@ -282,9 +261,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -19,6 +19,7 @@
  #include "execution/executor_nestedloop_join.h"
  #include "execution/executor_projection.h"
@@ -309,10 +285,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_cte_scan.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_cte_scan.h b/src/execution/executor_cte_scan.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_cte_scan.h
 @@ -0,0 +1,58 @@
 +#pragma once
 +
@@ -377,9 +349,6 @@ new file mode 100644
 ### `src/rmdb.cpp`
 
 ```diff
-diff --git a/src/rmdb.cpp b/src/rmdb.cpp
---- a/src/rmdb.cpp
-+++ b/src/rmdb.cpp
 @@ -105,8 +105,19 @@
          return sm_manager->fhs_.at(name)->fd();
      };

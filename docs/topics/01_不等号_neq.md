@@ -24,9 +24,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -117,7 +117,7 @@
      /* 双字符比较符使用专用记号，单字符直接返回字符编码供 yacc.y 匹配。 */
  ">=" { return GEQ; /* 大于等于。 */ }

@@ -33,9 +33,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -80,7 +80,10 @@
  "BEGIN" { return TXN_BEGIN; /* 开始事务。 */ }
  "COMMIT" { return TXN_COMMIT; /* 提交事务。 */ }
@@ -53,9 +50,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -80,9 +74,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -84,6 +84,12 @@
  struct TxnAbort : public TreeNode {
  };
@@ -101,9 +92,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -39,6 +39,7 @@
      T_Transaction_commit,
      T_Transaction_abort,
@@ -125,9 +113,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -112,6 +112,18 @@
                  txn_mgr_->commit(context->txn_, context->log_mgr_);
                  break;
@@ -152,9 +137,6 @@ diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manag
 ### `src/rmdb.cpp`
 
 ```diff
-diff --git a/src/rmdb.cpp b/src/rmdb.cpp
---- a/src/rmdb.cpp
-+++ b/src/rmdb.cpp
 @@ -89,7 +89,7 @@
  void lock_statement(const ast::TreeNode& statement, Context* context) {
      constexpr int catalog_fd = -1;
@@ -169,9 +151,6 @@ diff --git a/src/rmdb.cpp b/src/rmdb.cpp
 ### `src/optimizer/optimizer.h`
 
 ```diff
-diff --git a/src/optimizer/optimizer.h b/src/optimizer/optimizer.h
---- a/src/optimizer/optimizer.h
-+++ b/src/optimizer/optimizer.h
 @@ -54,6 +54,8 @@
          } else if (auto x = std::dynamic_pointer_cast<ast::TxnCommit>(query->parse)) {
              // commit;
@@ -186,9 +165,6 @@ diff --git a/src/optimizer/optimizer.h b/src/optimizer/optimizer.h
 ### `src/recovery/log_recovery.cpp`
 
 ```diff
-diff --git a/src/recovery/log_recovery.cpp b/src/recovery/log_recovery.cpp
---- a/src/recovery/log_recovery.cpp
-+++ b/src/recovery/log_recovery.cpp
 @@ -12,6 +12,8 @@
  
  #include <algorithm>
@@ -226,9 +202,6 @@ diff --git a/src/recovery/log_recovery.cpp b/src/recovery/log_recovery.cpp
 ### `src/transaction/transaction.h`
 
 ```diff
-diff --git a/src/transaction/transaction.h b/src/transaction/transaction.h
---- a/src/transaction/transaction.h
-+++ b/src/transaction/transaction.h
 @@ -16,6 +16,7 @@
  #include <string>
  #include <thread>
@@ -250,9 +223,6 @@ diff --git a/src/transaction/transaction.h b/src/transaction/transaction.h
 ### `src/transaction/transaction_manager.cpp`
 
 ```diff
-diff --git a/src/transaction/transaction_manager.cpp b/src/transaction/transaction_manager.cpp
---- a/src/transaction/transaction_manager.cpp
-+++ b/src/transaction/transaction_manager.cpp
 @@ -80,10 +80,17 @@
          return;
      }
@@ -287,9 +257,6 @@ diff --git a/src/transaction/transaction_manager.cpp b/src/transaction/transacti
 ### `src/transaction/transaction_manager.h`
 
 ```diff
-diff --git a/src/transaction/transaction_manager.h b/src/transaction/transaction_manager.h
---- a/src/transaction/transaction_manager.h
-+++ b/src/transaction/transaction_manager.h
 @@ -44,6 +44,7 @@
  
      // 逆序撤销事务写入，清理事务资源并更新状态。

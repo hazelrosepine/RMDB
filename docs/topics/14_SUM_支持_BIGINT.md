@@ -23,9 +23,6 @@
 ### `src/execution/executor_aggregate.h`
 
 ```diff
-diff --git a/src/execution/executor_aggregate.h b/src/execution/executor_aggregate.h
---- a/src/execution/executor_aggregate.h
-+++ b/src/execution/executor_aggregate.h
 @@ -61,7 +61,7 @@
                  const auto& input = inputs_.back().value();
  

@@ -29,9 +29,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -95,6 +95,7 @@
  "UPDATE" { return UPDATE; /* 更新记录。 */ }
  "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
@@ -45,9 +42,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -105,9 +99,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -310,6 +310,7 @@
      
      std::vector<std::shared_ptr<OrderBy>> order;  // 按优先级排列的排序键，无 ORDER BY 时为空。
@@ -131,9 +122,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -125,6 +125,7 @@
          ~ProjectionPlan(){}
          std::shared_ptr<Plan> subplan_;
@@ -146,9 +134,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -333,10 +333,11 @@
          }
          return aggregate;
@@ -169,9 +154,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -170,7 +170,7 @@
              // 1. 投影计划 -> 投影算子：先递归造出子算子，再套一层投影（只保留 sel_cols_ 指定的列）
              return std::make_unique<ProjectionExecutor>(
@@ -186,9 +168,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_projection.h`
 
 ```diff
-diff --git a/src/execution/executor_projection.h b/src/execution/executor_projection.h
---- a/src/execution/executor_projection.h
-+++ b/src/execution/executor_projection.h
 @@ -11,6 +11,7 @@
  #pragma once
  

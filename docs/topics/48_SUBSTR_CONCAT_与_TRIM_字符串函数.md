@@ -40,9 +40,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -95,6 +95,9 @@
  "UPDATE" { return UPDATE; /* 更新记录。 */ }
  "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
@@ -58,9 +55,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,6 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -163,9 +157,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -199,12 +199,25 @@
  
  // 列引用，如 id 或 users.id，由语义分析补全省略的表名。
@@ -205,9 +196,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/defs.h`
 
 ```diff
-diff --git a/src/defs.h b/src/defs.h
---- a/src/defs.h
-+++ b/src/defs.h
 @@ -46,7 +46,7 @@
  
  enum ColType {
@@ -230,9 +218,6 @@ diff --git a/src/defs.h b/src/defs.h
 ### `src/common/common.h`
 
 ```diff
-diff --git a/src/common/common.h b/src/common/common.h
---- a/src/common/common.h
-+++ b/src/common/common.h
 @@ -56,9 +56,11 @@
      }
  
@@ -275,9 +260,6 @@ diff --git a/src/common/common.h b/src/common/common.h
 ### `src/analyze/analyze.h`
 
 ```diff
-diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
---- a/src/analyze/analyze.h
-+++ b/src/analyze/analyze.h
 @@ -35,6 +35,8 @@
      std::vector<Condition> conds;
      // 投影列
@@ -313,9 +295,6 @@ diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -26,6 +26,17 @@
          query->tables = std::move(x->tabs);
          /** TODO: 检查表是否存在 */
@@ -410,9 +389,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -125,7 +125,28 @@
          ~ProjectionPlan(){}
          std::shared_ptr<Plan> subplan_;
@@ -447,9 +423,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -156,7 +156,15 @@
  // 先生成扫描和连接计划，再按 ORDER BY 处理排序。
  std::shared_ptr<Plan> Planner::physical_optimization(std::shared_ptr<Query> query, Context *context)
@@ -488,9 +461,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -16,6 +16,8 @@
  #include "optimizer/plan.h"
  #include "execution/executor_abstract.h"
@@ -523,9 +493,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_abstract.h`
 
 ```diff
-diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract.h
---- a/src/execution/executor_abstract.h
-+++ b/src/execution/executor_abstract.h
 @@ -137,9 +137,8 @@
  
      // 保留原有 INT 与 FLOAT 的比较规则。
@@ -543,9 +510,6 @@ diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract
 ### `src/execution/executor_projection.h`
 
 ```diff
-diff --git a/src/execution/executor_projection.h b/src/execution/executor_projection.h
---- a/src/execution/executor_projection.h
-+++ b/src/execution/executor_projection.h
 @@ -27,7 +27,8 @@
  
     public:
@@ -569,9 +533,6 @@ diff --git a/src/execution/executor_projection.h b/src/execution/executor_projec
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -184,6 +184,9 @@
                  std::int64_t value;
                  std::memcpy(&value, rec_buf, sizeof(value));
@@ -587,10 +548,6 @@ diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manag
 ### `src/execution/executor_calculate.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_calculate.h b/src/execution/executor_calculate.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_calculate.h
 @@ -0,0 +1,150 @@
 +#pragma once
 +
@@ -747,10 +704,6 @@ new file mode 100644
 ### `src/execution/executor_filter.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_filter.h b/src/execution/executor_filter.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_filter.h
 @@ -0,0 +1,35 @@
 +#pragma once
 +
@@ -792,9 +745,6 @@ new file mode 100644
 ### `src/index/ix_index_handle.h`
 
 ```diff
-diff --git a/src/index/ix_index_handle.h b/src/index/ix_index_handle.h
---- a/src/index/ix_index_handle.h
-+++ b/src/index/ix_index_handle.h
 @@ -34,6 +34,10 @@
              std::int64_t rhs;
              std::memcpy(&lhs, a, sizeof(lhs));

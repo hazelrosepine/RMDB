@@ -33,9 +33,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -76,7 +76,9 @@
  {new_line} { /* 跳过换行。 */ }
      /* 关键字只返回类型。Flex 优先使用最长匹配，长度相同才按规则顺序选择，
@@ -52,9 +49,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -78,9 +72,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -64,6 +64,9 @@
  struct ShowTables : public TreeNode {
  };
@@ -96,9 +87,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/system/sm_manager.h`
 
 ```diff
-diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
---- a/src/system/sm_manager.h
-+++ b/src/system/sm_manager.h
 @@ -92,7 +92,8 @@
      void rebuild_indexes(const std::string& tab_name);
  
@@ -114,9 +102,6 @@ diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
 ### `src/system/sm_manager.cpp`
 
 ```diff
-diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
---- a/src/system/sm_manager.cpp
-+++ b/src/system/sm_manager.cpp
 @@ -243,19 +243,19 @@
   * @param {string&} tab_name 表名称
   * @param {Context*} context 
@@ -163,9 +148,6 @@ diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -25,6 +25,8 @@
      T_Help,
      T_ShowTable,
@@ -180,9 +162,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -95,6 +95,8 @@
                  sm_manager_->show_tables(context);
                  break;
@@ -197,9 +176,6 @@ diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manag
 ### `src/rmdb.cpp`
 
 ```diff
-diff --git a/src/rmdb.cpp b/src/rmdb.cpp
---- a/src/rmdb.cpp
-+++ b/src/rmdb.cpp
 @@ -108,6 +108,8 @@
          for (const auto& table : query->tabs) {
              lock_manager->lock_shared_on_table(txn, table_fd(table));
@@ -214,9 +190,6 @@ diff --git a/src/rmdb.cpp b/src/rmdb.cpp
 ### `src/optimizer/optimizer.h`
 
 ```diff
-diff --git a/src/optimizer/optimizer.h b/src/optimizer/optimizer.h
---- a/src/optimizer/optimizer.h
-+++ b/src/optimizer/optimizer.h
 @@ -42,6 +42,10 @@
              return std::make_shared<OtherPlan>(T_ShowTable, std::string());
          } else if (auto x = std::dynamic_pointer_cast<ast::ShowIndex>(query->parse)) {

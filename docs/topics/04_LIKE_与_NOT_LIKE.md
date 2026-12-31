@@ -30,9 +30,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -96,6 +96,8 @@
  "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
  "SELECT" { return SELECT; /* 查询数据。 */ }
@@ -47,9 +44,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -78,9 +72,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -40,7 +40,7 @@
      SV_OP_LT,  // 小于（<）。
      SV_OP_GT,  // 大于（>）。
@@ -95,9 +86,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/common/common.h`
 
 ```diff
-diff --git a/src/common/common.h b/src/common/common.h
---- a/src/common/common.h
-+++ b/src/common/common.h
 @@ -106,7 +106,7 @@
      }
  };
@@ -112,9 +100,6 @@ diff --git a/src/common/common.h b/src/common/common.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -194,6 +194,11 @@
          TabMeta &lhs_tab = sm_manager_->db_.get_table(cond.lhs_col.tab_name);
          auto lhs_col = lhs_tab.get_col(cond.lhs_col.col_name);
@@ -140,9 +125,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -39,7 +39,7 @@
                      continue;
                  }
@@ -157,9 +139,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/execution/executor_abstract.h`
 
 ```diff
-diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract.h
---- a/src/execution/executor_abstract.h
-+++ b/src/execution/executor_abstract.h
 @@ -91,7 +91,10 @@
                  rhs_len = rhs.len;
              }
@@ -204,9 +183,6 @@ diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract
 ### `src/parser/ast_printer.h`
 
 ```diff
-diff --git a/src/parser/ast_printer.h b/src/parser/ast_printer.h
---- a/src/parser/ast_printer.h
-+++ b/src/parser/ast_printer.h
 @@ -60,6 +60,7 @@
                  {SV_OP_GT, ">"},
                  {SV_OP_LE, "<="},

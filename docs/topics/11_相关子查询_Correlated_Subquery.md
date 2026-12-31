@@ -33,9 +33,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -100,6 +100,8 @@
  "MAX" { return MAX; /* 最大值聚合函数。 */ }
  "SUM" { return SUM; /* 求和聚合函数。 */ }
@@ -50,9 +47,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -33,7 +33,7 @@
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
  WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
@@ -109,9 +103,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -40,7 +40,7 @@
      SV_OP_LT,  // 小于（<）。
      SV_OP_GT,  // 大于（>）。
@@ -140,9 +131,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/analyze/analyze.h`
 
 ```diff
-diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
---- a/src/analyze/analyze.h
-+++ b/src/analyze/analyze.h
 @@ -27,12 +27,21 @@
      std::string name;
  };
@@ -170,9 +158,6 @@ diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -68,7 +68,24 @@
              }
          }
@@ -204,9 +189,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -43,7 +43,8 @@
      T_IndexScan,
      T_NestLoop,
@@ -239,9 +221,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -157,6 +157,9 @@
  std::shared_ptr<Plan> Planner::physical_optimization(std::shared_ptr<Query> query, Context *context)
  {
@@ -256,9 +235,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -16,6 +16,7 @@
  #include "optimizer/plan.h"
  #include "execution/executor_abstract.h"
@@ -330,10 +306,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_correlated_filter.h` （新增文件）
 
 ```diff
-diff --git a/src/execution/executor_correlated_filter.h b/src/execution/executor_correlated_filter.h
-new file mode 100644
---- /dev/null
-+++ b/src/execution/executor_correlated_filter.h
 @@ -0,0 +1,212 @@
 +#pragma once
 +

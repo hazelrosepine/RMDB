@@ -38,9 +38,6 @@
 ### `src/parser/lex.l`
 
 ```diff
-diff --git a/src/parser/lex.l b/src/parser/lex.l
---- a/src/parser/lex.l
-+++ b/src/parser/lex.l
 @@ -83,7 +83,8 @@
  "ROLLBACK" { return TXN_ROLLBACK; /* 回滚事务。 */ }
  "TABLES" { return TABLES; /* 配合 SHOW 列出表。 */ }
@@ -56,9 +53,6 @@ diff --git a/src/parser/lex.l b/src/parser/lex.l
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -32,6 +32,7 @@
  // 声明关键字记号。Flex 的规则返回这里定义的编号。
  %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
@@ -83,9 +77,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -111,6 +111,12 @@
              col_name(std::move(col_name_)), type_len(std::move(type_len_)) {}
  };
@@ -104,9 +95,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/system/sm_meta.h`
 
 ```diff
-diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
---- a/src/system/sm_meta.h
-+++ b/src/system/sm_meta.h
 @@ -19,6 +19,13 @@
  #include "errors.h"
  #include "sm_defs.h"
@@ -167,9 +155,6 @@ diff --git a/src/system/sm_meta.h b/src/system/sm_meta.h
 ### `src/system/sm_manager.h`
 
 ```diff
-diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
---- a/src/system/sm_manager.h
-+++ b/src/system/sm_manager.h
 @@ -95,7 +95,8 @@
      void desc_table(const std::string& tab_name, Context* context);
  
@@ -185,9 +170,6 @@ diff --git a/src/system/sm_manager.h b/src/system/sm_manager.h
 ### `src/system/sm_manager.cpp`
 
 ```diff
-diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
---- a/src/system/sm_manager.cpp
-+++ b/src/system/sm_manager.cpp
 @@ -267,7 +267,8 @@
   * @param {vector<ColDef>&} col_defs 表的字段
   * @param {Context*} context 
@@ -211,9 +193,6 @@ diff --git a/src/system/sm_manager.cpp b/src/system/sm_manager.cpp
 ### `src/analyze/analyze.h`
 
 ```diff
-diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
---- a/src/analyze/analyze.h
-+++ b/src/analyze/analyze.h
 @@ -42,6 +42,7 @@
      std::vector<SetClause> set_clauses;
      //insert 的values值
@@ -227,9 +206,6 @@ diff --git a/src/analyze/analyze.h b/src/analyze/analyze.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -94,6 +94,32 @@
          //处理where条件
          get_clause(x->conds, query->conds);
@@ -268,9 +244,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -196,6 +196,7 @@
          ~DDLPlan(){}
          std::string tab_name_;
@@ -283,9 +256,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -354,11 +354,13 @@
                                    .type = interp_sv_type(sv_col_def->type_len->type),
                                    .len = sv_col_def->type_len->len};
@@ -307,9 +277,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/execution/executor_abstract.h`
 
 ```diff
-diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract.h
---- a/src/execution/executor_abstract.h
-+++ b/src/execution/executor_abstract.h
 @@ -70,6 +70,15 @@
      }
  
@@ -331,9 +298,6 @@ diff --git a/src/execution/executor_abstract.h b/src/execution/executor_abstract
 ### `src/execution/executor_insert.h`
 
 ```diff
-diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
---- a/src/execution/executor_insert.h
-+++ b/src/execution/executor_insert.h
 @@ -48,6 +48,7 @@
              val.init_raw(col.len);
              memcpy(rec.data + col.offset, val.raw->data, col.len);
@@ -347,9 +311,6 @@ diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
 ### `src/execution/executor_update.h`
 
 ```diff
-diff --git a/src/execution/executor_update.h b/src/execution/executor_update.h
---- a/src/execution/executor_update.h
-+++ b/src/execution/executor_update.h
 @@ -71,6 +71,7 @@
                  const auto col = tab_.get_col(assignment.lhs.col_name);
                  std::memcpy(after.data + col->offset, assignment.rhs.raw->data, col->len);
@@ -363,9 +324,6 @@ diff --git a/src/execution/executor_update.h b/src/execution/executor_update.h
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -52,7 +52,7 @@
          switch(x->tag) {
              case T_CreateTable:

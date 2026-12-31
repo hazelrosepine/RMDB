@@ -31,9 +31,6 @@
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -42,7 +42,7 @@
  %token <sv_float> VALUE_FLOAT
  
@@ -72,9 +69,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -242,6 +242,7 @@
  struct InsertStmt : public TreeNode {
      std::string tab_name;  // 接收新行的表名。
@@ -88,9 +82,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -95,6 +95,7 @@
          get_clause(x->conds, query->conds);
          check_clause({x->tab_name}, query->conds);        
@@ -104,9 +95,6 @@ diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
 ### `src/optimizer/plan.h`
 
 ```diff
-diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
---- a/src/optimizer/plan.h
-+++ b/src/optimizer/plan.h
 @@ -175,6 +175,7 @@
          std::shared_ptr<Plan> subplan_;
          std::string tab_name_;
@@ -120,9 +108,6 @@ diff --git a/src/optimizer/plan.h b/src/optimizer/plan.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -375,8 +375,13 @@
      // ==================== 2. DML 语句（数据的增删改查） ====================
      } else if (auto x = std::dynamic_pointer_cast<ast::InsertStmt>(query->parse)) {
@@ -144,9 +129,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/portal.h`
 
 ```diff
-diff --git a/src/portal.h b/src/portal.h
---- a/src/portal.h
-+++ b/src/portal.h
 @@ -108,6 +108,7 @@
  
                  case T_Insert:
@@ -172,9 +154,6 @@ diff --git a/src/portal.h b/src/portal.h
 ### `src/execution/executor_insert.h`
 
 ```diff
-diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
---- a/src/execution/executor_insert.h
-+++ b/src/execution/executor_insert.h
 @@ -44,8 +44,7 @@
          for (size_t i = 0; i < values_.size(); i++) {
              auto &col = tab_.cols[i];
@@ -190,9 +169,6 @@ diff --git a/src/execution/executor_insert.h b/src/execution/executor_insert.h
 ### `src/execution/execution_manager.cpp`
 
 ```diff
-diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manager.cpp
---- a/src/execution/execution_manager.cpp
-+++ b/src/execution/execution_manager.cpp
 @@ -213,6 +213,38 @@
  
  // 执行DML语句
@@ -238,9 +214,6 @@ diff --git a/src/execution/execution_manager.cpp b/src/execution/execution_manag
 ### `src/execution/execution_manager.h`
 
 ```diff
-diff --git a/src/execution/execution_manager.h b/src/execution/execution_manager.h
---- a/src/execution/execution_manager.h
-+++ b/src/execution/execution_manager.h
 @@ -46,4 +46,6 @@
  
      // 调用写入算子执行 INSERT、UPDATE 或 DELETE。
@@ -253,9 +226,6 @@ diff --git a/src/execution/execution_manager.h b/src/execution/execution_manager
 ### `src/rmdb.cpp`
 
 ```diff
-diff --git a/src/rmdb.cpp b/src/rmdb.cpp
---- a/src/rmdb.cpp
-+++ b/src/rmdb.cpp
 @@ -109,6 +109,7 @@
              lock_manager->lock_shared_on_table(txn, table_fd(table));
          }
@@ -269,9 +239,6 @@ diff --git a/src/rmdb.cpp b/src/rmdb.cpp
 ### `src/transaction/transaction_manager.cpp`
 
 ```diff
-diff --git a/src/transaction/transaction_manager.cpp b/src/transaction/transaction_manager.cpp
---- a/src/transaction/transaction_manager.cpp
-+++ b/src/transaction/transaction_manager.cpp
 @@ -80,10 +80,17 @@
          return;
      }
@@ -306,9 +273,6 @@ diff --git a/src/transaction/transaction_manager.cpp b/src/transaction/transacti
 ### `src/transaction/transaction_manager.h`
 
 ```diff
-diff --git a/src/transaction/transaction_manager.h b/src/transaction/transaction_manager.h
---- a/src/transaction/transaction_manager.h
-+++ b/src/transaction/transaction_manager.h
 @@ -44,6 +44,7 @@
  
      // 逆序撤销事务写入，清理事务资源并更新状态。

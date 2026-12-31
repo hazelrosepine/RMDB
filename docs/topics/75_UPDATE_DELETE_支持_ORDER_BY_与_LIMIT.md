@@ -28,9 +28,6 @@
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -179,15 +179,15 @@
          // 保留待插入的表名及一行的值列表。
          $$ = std::make_shared<InsertStmt>($3, $6);
@@ -57,9 +54,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -252,10 +252,14 @@
  struct DeleteStmt : public TreeNode {
      std::string tab_name;  // 要删除记录的表名。
@@ -101,9 +95,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/optimizer/planner.cpp`
 
 ```diff
-diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
---- a/src/optimizer/planner.cpp
-+++ b/src/optimizer/planner.cpp
 @@ -393,6 +393,14 @@
              table_scan_executors =
                  std::make_shared<ScanPlan>(T_IndexScan, sm_manager_, x->tab_name, query->conds, index_col_names);
@@ -139,9 +130,6 @@ diff --git a/src/optimizer/planner.cpp b/src/optimizer/planner.cpp
 ### `src/execution/execution_sort.h`
 
 ```diff
-diff --git a/src/execution/execution_sort.h b/src/execution/execution_sort.h
---- a/src/execution/execution_sort.h
-+++ b/src/execution/execution_sort.h
 @@ -18,9 +18,15 @@
  class SortExecutor : public AbstractExecutor {
      using File = std::unique_ptr<std::FILE, decltype(&std::fclose)>;

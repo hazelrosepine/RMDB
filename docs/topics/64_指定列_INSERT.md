@@ -24,9 +24,6 @@
 ### `src/parser/yacc.y`
 
 ```diff
-diff --git a/src/parser/yacc.y b/src/parser/yacc.y
---- a/src/parser/yacc.y
-+++ b/src/parser/yacc.y
 @@ -179,6 +179,10 @@
          // 保留待插入的表名及一行的值列表。
          $$ = std::make_shared<InsertStmt>($3, $6);
@@ -43,9 +40,6 @@ diff --git a/src/parser/yacc.y b/src/parser/yacc.y
 ### `src/parser/ast.h`
 
 ```diff
-diff --git a/src/parser/ast.h b/src/parser/ast.h
---- a/src/parser/ast.h
-+++ b/src/parser/ast.h
 @@ -241,6 +241,7 @@
  // INSERT 语句节点。
  struct InsertStmt : public TreeNode {
@@ -59,9 +53,6 @@ diff --git a/src/parser/ast.h b/src/parser/ast.h
 ### `src/analyze/analyze.cpp`
 
 ```diff
-diff --git a/src/analyze/analyze.cpp b/src/analyze/analyze.cpp
---- a/src/analyze/analyze.cpp
-+++ b/src/analyze/analyze.cpp
 @@ -95,10 +95,21 @@
          get_clause(x->conds, query->conds);
          check_clause({x->tab_name}, query->conds);        
