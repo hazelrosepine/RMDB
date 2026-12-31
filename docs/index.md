@@ -4,7 +4,26 @@ title: RMDB 备赛开发手记
 ---
 
 - [GitHub 仓库](https://github.com/hazelrosepine/RMDB)
+- [编译与测试指南](topics/build_and_test.md)
 - [系统架构梳理](architecture.md)
+
+## 编译与测试速查
+
+```bash
+# 1. 编译服务端（Debug 模式；注意 git apply 必须在仓库根目录执行）
+mkdir -p build && cd build
+cmake -DCMAKE_BUILD_TYPE=DEBUG ..
+make rmdb -j4
+
+# 2. 启动服务端（清空旧库：pkill -x rmdb && rm -rf testdb）
+./bin/rmdb testdb
+
+# 3. 另开终端用 .sql 文件测试并查看 output.txt
+cd rmdb_client/build && ./rmdb_client < ../../test.sql
+cat ../../build/testdb/output.txt
+```
+
+完整说明（客户端编译、多行粘贴、注释/CRLF 处理、单元测试）见 [编译、运行与 SQL 测试指南](topics/build_and_test.md)。
 
 ## 功能开发笔记目录
 

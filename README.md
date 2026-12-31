@@ -5,6 +5,44 @@
 
 基于 RucBase / RMDB 框架的 C++17 单机关系型数据库管理系统，用于全国大学生计算机系统能力大赛数据库管理系统设计赛的日常开发、功能迭代与回归测试。
 
+## 编译与测试
+
+推荐环境：Ubuntu 22.04 LTS、GCC 11+、CMake 3.16+、Flex、Bison、`libreadline-dev`。
+
+```bash
+# 1. 编译服务端（Debug 模式；若用 git apply 打补丁，务必先回到仓库根目录执行）
+mkdir -p build
+cd build
+cmake -DCMAKE_BUILD_TYPE=DEBUG ..
+make rmdb -j4
+
+# 2. 启动服务端（数据目录为 ./build/testdb；清空旧库可执行 pkill -x rmdb && rm -rf testdb）
+./bin/rmdb testdb
+
+# 3. 另开终端构建并启动客户端（仅改服务端代码时无需重编客户端）
+mkdir -p rmdb_client/build
+cd rmdb_client/build
+cmake ..
+make -j4
+./rmdb_client -h 127.0.0.1 -p 8765
+```
+
+### 运行 SQL 与单元测试
+
+```bash
+# 用 .sql 文件测试（每行一条完整 SQL 以 ; 结尾，过滤 Windows 换行与 -- 注释）
+sed 's/\r$//' test.sql | grep -v '^[[:space:]]*--' | ./rmdb_client
+cat build/testdb/output.txt
+
+# 语法解析与存储/记录层单元测试
+cd build
+make unit_test test_parser -j4
+./bin/test_parser
+./bin/unit_test
+```
+
+完整说明（交互式多行粘贴、临时库一键脚本、常见警告与踩坑）见 [`docs/topics/build_and_test.md`](docs/topics/build_and_test.md)。
+
 ## 整体架构
 
 ```text
@@ -68,34 +106,6 @@ RMDB/
     ├── transaction/            # 事务管理器与表级/行级并发锁控制
     ├── recovery/               # WAL 日志管理器与崩溃恢复
     └── test/                   # 性能测试数据（TPC-C 样例 CSV）
-```
-
-## 构建与运行
-
-推荐环境：Ubuntu 22.04 LTS、GCC 11+、CMake 3.16+、Flex、Bison、`libreadline-dev`。
-
-```bash
-# 1. 配置并编译服务端与单元测试
-cmake -S . -B build
-cmake --build build -j$(nproc)
-
-# 2. 启动服务端（数据目录为 ./testdb）
-./build/bin/rmdb testdb
-
-# 3. 另开终端构建并启动客户端
-cmake -S rmdb_client -B rmdb_client/build
-cmake --build rmdb_client/build -j$(nproc)
-./rmdb_client/build/rmdb_client -h 127.0.0.1 -p 8765
-```
-
-### 运行测试
-
-```bash
-# 语法解析测试
-./build/bin/test_parser
-
-# 存储与记录层单元测试
-./build/bin/unit_test
 ```
 
 ## 核心模块概览
