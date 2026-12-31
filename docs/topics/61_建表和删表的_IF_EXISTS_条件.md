@@ -27,267 +27,124 @@
 
 ### `src/parser/lex.l`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -83,7 +83,10 @@</div>
-<div class="sbs-row sbs-ctx">"ROLLBACK" { return TXN_ROLLBACK; /* 回滚事务。 */ }</div>
-<div class="sbs-row sbs-ctx">"TABLES" { return TABLES; /* 配合 SHOW 列出表。 */ }</div>
-<div class="sbs-row sbs-ctx">"CREATE" { return CREATE; /* 创建表或索引。 */ }</div>
-<div class="sbs-row sbs-del">"TABLE" { return TABLE; /* 指定操作对象是表。 */ }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">"DROP" { return DROP; /* 删除表或索引。 */ }</div>
-<div class="sbs-row sbs-ctx">"DESC" { return DESC; /* 查看表结构，或在 ORDER BY 中表示降序。 */ }</div>
-<div class="sbs-row sbs-ctx">"INSERT" { return INSERT; /* 插入记录。 */ }</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -83,7 +83,10 @@</div>
-<div class="sbs-row sbs-ctx">"ROLLBACK" { return TXN_ROLLBACK; /* 回滚事务。 */ }</div>
-<div class="sbs-row sbs-ctx">"TABLES" { return TABLES; /* 配合 SHOW 列出表。 */ }</div>
-<div class="sbs-row sbs-ctx">"CREATE" { return CREATE; /* 创建表或索引。 */ }</div>
-<div class="sbs-row sbs-add">"TABLE" { return TABLE; }</div>
-<div class="sbs-row sbs-add">"IF" { return IF; }</div>
-<div class="sbs-row sbs-add">"NOT" { return NOT; }</div>
-<div class="sbs-row sbs-add">"EXISTS" { return EXISTS; /* 指定操作对象是表。 */ }</div>
-<div class="sbs-row sbs-ctx">"DROP" { return DROP; /* 删除表或索引。 */ }</div>
-<div class="sbs-row sbs-ctx">"DESC" { return DESC; /* 查看表结构，或在 ORDER BY 中表示降序。 */ }</div>
-<div class="sbs-row sbs-ctx">"INSERT" { return INSERT; /* 插入记录。 */ }</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -83,7 +83,10 @@
+ "ROLLBACK" { return TXN_ROLLBACK; /* 回滚事务。 */ }
+ "TABLES" { return TABLES; /* 配合 SHOW 列出表。 */ }
+ "CREATE" { return CREATE; /* 创建表或索引。 */ }
+-"TABLE" { return TABLE; /* 指定操作对象是表。 */ }
++"TABLE" { return TABLE; }
++"IF" { return IF; }
++"NOT" { return NOT; }
++"EXISTS" { return EXISTS; /* 指定操作对象是表。 */ }
+ "DROP" { return DROP; /* 删除表或索引。 */ }
+ "DESC" { return DESC; /* 查看表结构，或在 ORDER BY 中表示降序。 */ }
+ "INSERT" { return INSERT; /* 插入记录。 */ }
+```
 
 ### `src/parser/yacc.y`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
-<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -150,6 +151,14 @@</div>
-<div class="sbs-row sbs-ctx">        // $3 是新表名，$5 是括号内的字段列表。</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;CreateTable&gt;($3, $5);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    |   DROP TABLE tbName</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        // 记录待删除的表。</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
-<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-add">%token IF NOT EXISTS</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -150,6 +151,14 @@</div>
-<div class="sbs-row sbs-ctx">        // $3 是新表名，$5 是括号内的字段列表。</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;CreateTable&gt;($3, $5);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-add">    |   CREATE TABLE IF NOT EXISTS tbName '(' fieldList ')'</div>
-<div class="sbs-row sbs-add">    {</div>
-<div class="sbs-row sbs-add">        auto s = std::make_shared&lt;CreateTable&gt;($6, $8); s-&gt;if_not_exists = true; $$ = std::move(s);</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-add">    |   DROP TABLE IF EXISTS tbName</div>
-<div class="sbs-row sbs-add">    {</div>
-<div class="sbs-row sbs-add">        auto s = std::make_shared&lt;DropTable&gt;($5); s-&gt;if_exists = true; $$ = std::move(s);</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-ctx">    |   DROP TABLE tbName</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        // 记录待删除的表。</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -32,6 +32,7 @@
+ // 声明关键字记号。Flex 的规则返回这里定义的编号。
+ %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
+ WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
++%token IF NOT EXISTS
+ // 声明双字符比较符、输入状态以及其余关键字。
+ %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
+ 
+@@ -150,6 +151,14 @@
+         // $3 是新表名，$5 是括号内的字段列表。
+         $$ = std::make_shared<CreateTable>($3, $5);
+     }
++    |   CREATE TABLE IF NOT EXISTS tbName '(' fieldList ')'
++    {
++        auto s = std::make_shared<CreateTable>($6, $8); s->if_not_exists = true; $$ = std::move(s);
++    }
++    |   DROP TABLE IF EXISTS tbName
++    {
++        auto s = std::make_shared<DropTable>($5); s->if_exists = true; $$ = std::move(s);
++    }
+     |   DROP TABLE tbName
+     {
+         // 记录待删除的表。
+```
 
 ### `src/parser/ast.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -113,6 +113,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// CREATE TABLE 语句节点。</div>
-<div class="sbs-row sbs-ctx">struct CreateTable : public TreeNode {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    std::string tab_name;  // 要创建的表名。</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;Field&gt;&gt; fields;  // 按 SQL 声明顺序保存的字段定义。</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -123,6 +124,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// DROP TABLE 语句节点。</div>
-<div class="sbs-row sbs-ctx">struct DropTable : public TreeNode {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    std::string tab_name;  // 要删除的表名。</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 保存 DROP TABLE 的目标表名。</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -113,6 +113,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// CREATE TABLE 语句节点。</div>
-<div class="sbs-row sbs-ctx">struct CreateTable : public TreeNode {</div>
-<div class="sbs-row sbs-add">    bool if_not_exists = false;</div>
-<div class="sbs-row sbs-ctx">    std::string tab_name;  // 要创建的表名。</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;Field&gt;&gt; fields;  // 按 SQL 声明顺序保存的字段定义。</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -123,6 +124,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// DROP TABLE 语句节点。</div>
-<div class="sbs-row sbs-ctx">struct DropTable : public TreeNode {</div>
-<div class="sbs-row sbs-add">    bool if_exists = false;</div>
-<div class="sbs-row sbs-ctx">    std::string tab_name;  // 要删除的表名。</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 保存 DROP TABLE 的目标表名。</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -113,6 +113,7 @@
+ 
+ // CREATE TABLE 语句节点。
+ struct CreateTable : public TreeNode {
++    bool if_not_exists = false;
+     std::string tab_name;  // 要创建的表名。
+     std::vector<std::shared_ptr<Field>> fields;  // 按 SQL 声明顺序保存的字段定义。
+ 
+@@ -123,6 +124,7 @@
+ 
+ // DROP TABLE 语句节点。
+ struct DropTable : public TreeNode {
++    bool if_exists = false;
+     std::string tab_name;  // 要删除的表名。
+ 
+     // 保存 DROP TABLE 的目标表名。
+```
 
 ### `src/optimizer/plan.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/optimizer/plan.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -196,6 +196,7 @@</div>
-<div class="sbs-row sbs-ctx">        ~DDLPlan(){}</div>
-<div class="sbs-row sbs-ctx">        std::string tab_name_;</div>
-<div class="sbs-row sbs-ctx">        std::vector&lt;std::string&gt; tab_col_names_;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        std::vector&lt;ColDef&gt; cols_;</div>
-<div class="sbs-row sbs-ctx">};</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/optimizer/plan.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -196,6 +196,7 @@</div>
-<div class="sbs-row sbs-ctx">        ~DDLPlan(){}</div>
-<div class="sbs-row sbs-ctx">        std::string tab_name_;</div>
-<div class="sbs-row sbs-ctx">        std::vector&lt;std::string&gt; tab_col_names_;</div>
-<div class="sbs-row sbs-add">        bool ignore_exists_error_ = false;</div>
-<div class="sbs-row sbs-ctx">        std::vector&lt;ColDef&gt; cols_;</div>
-<div class="sbs-row sbs-ctx">};</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -196,6 +196,7 @@
+         ~DDLPlan(){}
+         std::string tab_name_;
+         std::vector<std::string> tab_col_names_;
++        bool ignore_exists_error_ = false;
+         std::vector<ColDef> cols_;
+ };
+```
 
 ### `src/optimizer/planner.cpp`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/optimizer/planner.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -358,11 +358,13 @@</div>
-<div class="sbs-row sbs-ctx">                throw InternalError("Unexpected field type");</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-del">        plannerRoot = std::make_shared&lt;DDLPlan&gt;(T_CreateTable, x-&gt;tab_name, std::vector&lt;std::string&gt;(), col_defs);</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::DropTable&gt;(query-&gt;parse)) {</div>
-<div class="sbs-row sbs-ctx">        // DROP TABLE：直接打包成删表计划</div>
-<div class="sbs-row sbs-del">        plannerRoot = std::make_shared&lt;DDLPlan&gt;(T_DropTable, x-&gt;tab_name, std::vector&lt;std::string&gt;(), std::vector&lt;ColDef&gt;());</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::CreateIndex&gt;(query-&gt;parse)) {</div>
-<div class="sbs-row sbs-ctx">        // CREATE INDEX：打包成建索引计划（传入表名和索引列列表）</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/optimizer/planner.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -358,11 +358,13 @@</div>
-<div class="sbs-row sbs-ctx">                throw InternalError("Unexpected field type");</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-add">        auto tp = std::make_shared&lt;DDLPlan&gt;(T_CreateTable, x-&gt;tab_name, std::vector&lt;std::string&gt;(), col_defs);</div>
-<div class="sbs-row sbs-add">        tp-&gt;ignore_exists_error_ = x-&gt;if_not_exists; plannerRoot = std::move(tp);</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::DropTable&gt;(query-&gt;parse)) {</div>
-<div class="sbs-row sbs-ctx">        // DROP TABLE：直接打包成删表计划</div>
-<div class="sbs-row sbs-add">        auto tp = std::make_shared&lt;DDLPlan&gt;(T_DropTable, x-&gt;tab_name, std::vector&lt;std::string&gt;(), std::vector&lt;ColDef&gt;());</div>
-<div class="sbs-row sbs-add">        tp-&gt;ignore_exists_error_ = x-&gt;if_exists; plannerRoot = std::move(tp);</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::CreateIndex&gt;(query-&gt;parse)) {</div>
-<div class="sbs-row sbs-ctx">        // CREATE INDEX：打包成建索引计划（传入表名和索引列列表）</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -358,11 +358,13 @@
+                 throw InternalError("Unexpected field type");
+             }
+         }
+-        plannerRoot = std::make_shared<DDLPlan>(T_CreateTable, x->tab_name, std::vector<std::string>(), col_defs);
++        auto tp = std::make_shared<DDLPlan>(T_CreateTable, x->tab_name, std::vector<std::string>(), col_defs);
++        tp->ignore_exists_error_ = x->if_not_exists; plannerRoot = std::move(tp);
+ 
+     } else if (auto x = std::dynamic_pointer_cast<ast::DropTable>(query->parse)) {
+         // DROP TABLE：直接打包成删表计划
+-        plannerRoot = std::make_shared<DDLPlan>(T_DropTable, x->tab_name, std::vector<std::string>(), std::vector<ColDef>());
++        auto tp = std::make_shared<DDLPlan>(T_DropTable, x->tab_name, std::vector<std::string>(), std::vector<ColDef>());
++        tp->ignore_exists_error_ = x->if_exists; plannerRoot = std::move(tp);
+ 
+     } else if (auto x = std::dynamic_pointer_cast<ast::CreateIndex>(query->parse)) {
+         // CREATE INDEX：打包成建索引计划（传入表名和索引列列表）
+```
 
 ### `src/execution/execution_manager.cpp`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/execution/execution_manager.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -52,12 +52,14 @@</div>
-<div class="sbs-row sbs-ctx">        switch(x-&gt;tag) {</div>
-<div class="sbs-row sbs-ctx">            case T_CreateTable:</div>
-<div class="sbs-row sbs-ctx">            {</div>
-<div class="sbs-row sbs-del">                sm_manager_-&gt;create_table(x-&gt;tab_name_, x-&gt;cols_, context);</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                break;</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            case T_DropTable:</div>
-<div class="sbs-row sbs-ctx">            {</div>
-<div class="sbs-row sbs-del">                sm_manager_-&gt;drop_table(x-&gt;tab_name_, context);</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                break;</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            case T_CreateIndex:</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/execution/execution_manager.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -52,12 +52,14 @@</div>
-<div class="sbs-row sbs-ctx">        switch(x-&gt;tag) {</div>
-<div class="sbs-row sbs-ctx">            case T_CreateTable:</div>
-<div class="sbs-row sbs-ctx">            {</div>
-<div class="sbs-row sbs-add">                if (!x-&gt;ignore_exists_error_ || !sm_manager_-&gt;db_.is_table(x-&gt;tab_name_))</div>
-<div class="sbs-row sbs-add">                    sm_manager_-&gt;create_table(x-&gt;tab_name_, x-&gt;cols_, context);</div>
-<div class="sbs-row sbs-ctx">                break;</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            case T_DropTable:</div>
-<div class="sbs-row sbs-ctx">            {</div>
-<div class="sbs-row sbs-add">                if (!x-&gt;ignore_exists_error_ || sm_manager_-&gt;db_.is_table(x-&gt;tab_name_))</div>
-<div class="sbs-row sbs-add">                    sm_manager_-&gt;drop_table(x-&gt;tab_name_, context);</div>
-<div class="sbs-row sbs-ctx">                break;</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            case T_CreateIndex:</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -52,12 +52,14 @@
+         switch(x->tag) {
+             case T_CreateTable:
+             {
+-                sm_manager_->create_table(x->tab_name_, x->cols_, context);
++                if (!x->ignore_exists_error_ || !sm_manager_->db_.is_table(x->tab_name_))
++                    sm_manager_->create_table(x->tab_name_, x->cols_, context);
+                 break;
+             }
+             case T_DropTable:
+             {
+-                sm_manager_->drop_table(x->tab_name_, context);
++                if (!x->ignore_exists_error_ || sm_manager_->db_.is_table(x->tab_name_))
++                    sm_manager_->drop_table(x->tab_name_, context);
+                 break;
+             }
+             case T_CreateIndex:
+```
 
 ## 本地测试 SQL 与输出
 

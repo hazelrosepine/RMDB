@@ -26,326 +26,162 @@
 
 ### `src/parser/lex.l`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -99,6 +99,7 @@</div>
-<div class="sbs-row sbs-ctx">"MIN" { return MIN; /* 最小值聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"MAX" { return MAX; /* 最大值聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"SUM" { return SUM; /* 求和聚合函数。 */ }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">"AS" { return AS; /* 引出聚合结果的别名。 */ }</div>
-<div class="sbs-row sbs-ctx">"LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }</div>
-<div class="sbs-row sbs-ctx">"INT" { return INT; /* 整数列类型。 */ }</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -99,6 +99,7 @@</div>
-<div class="sbs-row sbs-ctx">"MIN" { return MIN; /* 最小值聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"MAX" { return MAX; /* 最大值聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"SUM" { return SUM; /* 求和聚合函数。 */ }</div>
-<div class="sbs-row sbs-add">"AVG" { yylval-&gt;sv_str = yytext; return AVG; }</div>
-<div class="sbs-row sbs-ctx">"AS" { return AS; /* 引出聚合结果的别名。 */ }</div>
-<div class="sbs-row sbs-ctx">"LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }</div>
-<div class="sbs-row sbs-ctx">"INT" { return INT; /* 整数列类型。 */ }</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -99,6 +99,7 @@
+ "MIN" { return MIN; /* 最小值聚合函数。 */ }
+ "MAX" { return MAX; /* 最大值聚合函数。 */ }
+ "SUM" { return SUM; /* 求和聚合函数。 */ }
++"AVG" { yylval->sv_str = yytext; return AVG; }
+ "AS" { return AS; /* 引出聚合结果的别名。 */ }
+ "LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }
+ "INT" { return INT; /* 整数列类型。 */ }
+```
 
 ### `src/parser/yacc.y`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -36,7 +36,7 @@</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。</div>
-<div class="sbs-row sbs-del">%token &lt;sv_str&gt; IDENTIFIER VALUE_STRING</div>
-<div class="sbs-row sbs-ctx">%token &lt;sv_int&gt; VALUE_INT</div>
-<div class="sbs-row sbs-ctx">%token &lt;sv_bigint&gt; VALUE_BIGINT</div>
-<div class="sbs-row sbs-ctx">%token &lt;sv_float&gt; VALUE_FLOAT</div>
-<div class="sbs-hunk">@@ -50,7 +50,7 @@</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_expr&gt; expr</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_val&gt; value</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_vals&gt; valueList</div>
-<div class="sbs-row sbs-del">%type &lt;sv_str&gt; tbName colName</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_strs&gt; tableList colNameList</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_col&gt; col</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_cols&gt; colList selector</div>
-<div class="sbs-hunk">@@ -220,6 +220,7 @@</div>
-<div class="sbs-row sbs-ctx">    |   MIN { $$ = AggregateKind::Min; }</div>
-<div class="sbs-row sbs-ctx">    |   MAX { $$ = AggregateKind::Max; }</div>
-<div class="sbs-row sbs-ctx">    |   SUM { $$ = AggregateKind::Sum; }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 聚合参数可以是列引用或星号。后续语义分析只允许 COUNT 使用星号。 */</div>
-<div class="sbs-hunk">@@ -231,7 +232,7 @@</div>
-<div class="sbs-row sbs-ctx">/* 识别 AS 后指定的输出列名，省略 AS 时返回空字符串。 */</div>
-<div class="sbs-row sbs-ctx">optAlias:</div>
-<div class="sbs-row sbs-ctx">        %empty { $$ = {}; }</div>
-<div class="sbs-row sbs-del">    |   AS IDENTIFIER { $$ = $2; }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 按声明顺序收集 CREATE TABLE 的字段定义。 */</div>
-<div class="sbs-hunk">@@ -509,8 +510,10 @@</div>
-<div class="sbs-row sbs-ctx">    ;    </div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 把标识符的原始文本用作表名。 */</div>
-<div class="sbs-row sbs-del">tbName: IDENTIFIER;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 把标识符的原始文本用作列名。 */</div>
-<div class="sbs-row sbs-del">colName: IDENTIFIER;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">%%</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -36,7 +36,7 @@</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。</div>
-<div class="sbs-row sbs-add">%token &lt;sv_str&gt; IDENTIFIER VALUE_STRING AVG</div>
-<div class="sbs-row sbs-ctx">%token &lt;sv_int&gt; VALUE_INT</div>
-<div class="sbs-row sbs-ctx">%token &lt;sv_bigint&gt; VALUE_BIGINT</div>
-<div class="sbs-row sbs-ctx">%token &lt;sv_float&gt; VALUE_FLOAT</div>
-<div class="sbs-hunk">@@ -50,7 +50,7 @@</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_expr&gt; expr</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_val&gt; value</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_vals&gt; valueList</div>
-<div class="sbs-row sbs-add">%type &lt;sv_str&gt; tbName colName identifier</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_strs&gt; tableList colNameList</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_col&gt; col</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_cols&gt; colList selector</div>
-<div class="sbs-hunk">@@ -220,6 +220,7 @@</div>
-<div class="sbs-row sbs-ctx">    |   MIN { $$ = AggregateKind::Min; }</div>
-<div class="sbs-row sbs-ctx">    |   MAX { $$ = AggregateKind::Max; }</div>
-<div class="sbs-row sbs-ctx">    |   SUM { $$ = AggregateKind::Sum; }</div>
-<div class="sbs-row sbs-add">    |   AVG { $$ = AggregateKind::Avg; }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 聚合参数可以是列引用或星号。后续语义分析只允许 COUNT 使用星号。 */</div>
-<div class="sbs-hunk">@@ -231,7 +232,7 @@</div>
-<div class="sbs-row sbs-ctx">/* 识别 AS 后指定的输出列名，省略 AS 时返回空字符串。 */</div>
-<div class="sbs-row sbs-ctx">optAlias:</div>
-<div class="sbs-row sbs-ctx">        %empty { $$ = {}; }</div>
-<div class="sbs-row sbs-add">    |   AS identifier { $$ = $2; }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 按声明顺序收集 CREATE TABLE 的字段定义。 */</div>
-<div class="sbs-hunk">@@ -509,8 +510,10 @@</div>
-<div class="sbs-row sbs-ctx">    ;    </div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 把标识符的原始文本用作表名。 */</div>
-<div class="sbs-row sbs-add">tbName: identifier;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 把标识符的原始文本用作列名。 */</div>
-<div class="sbs-row sbs-add">colName: identifier;</div>
-<div class="sbs-row sbs-add">&nbsp;</div>
-<div class="sbs-row sbs-add">identifier: IDENTIFIER | AVG;</div>
-<div class="sbs-row sbs-ctx">%%</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -36,7 +36,7 @@
+ %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
+ 
+ // 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。
+-%token <sv_str> IDENTIFIER VALUE_STRING
++%token <sv_str> IDENTIFIER VALUE_STRING AVG
+ %token <sv_int> VALUE_INT
+ %token <sv_bigint> VALUE_BIGINT
+ %token <sv_float> VALUE_FLOAT
+@@ -50,7 +50,7 @@
+ %type <sv_expr> expr
+ %type <sv_val> value
+ %type <sv_vals> valueList
+-%type <sv_str> tbName colName
++%type <sv_str> tbName colName identifier
+ %type <sv_strs> tableList colNameList
+ %type <sv_col> col
+ %type <sv_cols> colList selector
+@@ -220,6 +220,7 @@
+     |   MIN { $$ = AggregateKind::Min; }
+     |   MAX { $$ = AggregateKind::Max; }
+     |   SUM { $$ = AggregateKind::Sum; }
++    |   AVG { $$ = AggregateKind::Avg; }
+     ;
+ 
+ /* 聚合参数可以是列引用或星号。后续语义分析只允许 COUNT 使用星号。 */
+@@ -231,7 +232,7 @@
+ /* 识别 AS 后指定的输出列名，省略 AS 时返回空字符串。 */
+ optAlias:
+         %empty { $$ = {}; }
+-    |   AS IDENTIFIER { $$ = $2; }
++    |   AS identifier { $$ = $2; }
+     ;
+ 
+ /* 按声明顺序收集 CREATE TABLE 的字段定义。 */
+@@ -509,8 +510,10 @@
+     ;    
+ 
+ /* 把标识符的原始文本用作表名。 */
+-tbName: IDENTIFIER;
++tbName: identifier;
+ 
+ /* 把标识符的原始文本用作列名。 */
+-colName: IDENTIFIER;
++colName: identifier;
++
++identifier: IDENTIFIER | AVG;
+ %%
+```
 
 ### `src/parser/ast.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -289,7 +289,7 @@</div>
-<div class="sbs-row sbs-ctx">    Count,  // COUNT，统计行数或列值的个数。</div>
-<div class="sbs-row sbs-ctx">    Min,  // MIN，取最小值。</div>
-<div class="sbs-row sbs-ctx">    Max,  // MAX，取最大值。</div>
-<div class="sbs-row sbs-del">    Sum  // SUM，对值求和。</div>
-<div class="sbs-row sbs-ctx">};</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// SELECT 列表中的一个聚合表达式，如 COUNT(*) AS total。</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -289,7 +289,7 @@</div>
-<div class="sbs-row sbs-ctx">    Count,  // COUNT，统计行数或列值的个数。</div>
-<div class="sbs-row sbs-ctx">    Min,  // MIN，取最小值。</div>
-<div class="sbs-row sbs-ctx">    Max,  // MAX，取最大值。</div>
-<div class="sbs-row sbs-add">    Sum, Avg  // SUM，对值求和。</div>
-<div class="sbs-row sbs-ctx">};</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// SELECT 列表中的一个聚合表达式，如 COUNT(*) AS total。</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -289,7 +289,7 @@
+     Count,  // COUNT，统计行数或列值的个数。
+     Min,  // MIN，取最小值。
+     Max,  // MAX，取最大值。
+-    Sum  // SUM，对值求和。
++    Sum, Avg  // SUM，对值求和。
+ };
+ 
+ // SELECT 列表中的一个聚合表达式，如 COUNT(*) AS total。
+```
 
 ### `src/analyze/analyze.cpp`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/analyze/analyze.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -47,7 +47,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                // 如果用户没写 AS 别名</div>
-<div class="sbs-row sbs-ctx">                if (spec.name.empty()) {</div>
-<div class="sbs-row sbs-del">                    const char* names[] = {"COUNT", "MIN", "MAX", "SUM"};</div>
-<div class="sbs-row sbs-ctx">                    const std::string argument = expr.column == nullptr ? "*" :</div>
-<div class="sbs-row sbs-ctx">                        (expr.column-&gt;tab_name.empty() ? expr.column-&gt;col_name :</div>
-<div class="sbs-row sbs-ctx">                         expr.column-&gt;tab_name + "." + expr.column-&gt;col_name);</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/analyze/analyze.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -47,7 +47,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                // 如果用户没写 AS 别名</div>
-<div class="sbs-row sbs-ctx">                if (spec.name.empty()) {</div>
-<div class="sbs-row sbs-add">                    const char* names[] = {"COUNT", "MIN", "MAX", "SUM", "AVG"};</div>
-<div class="sbs-row sbs-ctx">                    const std::string argument = expr.column == nullptr ? "*" :</div>
-<div class="sbs-row sbs-ctx">                        (expr.column-&gt;tab_name.empty() ? expr.column-&gt;col_name :</div>
-<div class="sbs-row sbs-ctx">                         expr.column-&gt;tab_name + "." + expr.column-&gt;col_name);</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -47,7 +47,7 @@
+ 
+                 // 如果用户没写 AS 别名
+                 if (spec.name.empty()) {
+-                    const char* names[] = {"COUNT", "MIN", "MAX", "SUM"};
++                    const char* names[] = {"COUNT", "MIN", "MAX", "SUM", "AVG"};
+                     const std::string argument = expr.column == nullptr ? "*" :
+                         (expr.column->tab_name.empty() ? expr.column->col_name :
+                          expr.column->tab_name + "." + expr.column->col_name);
+```
 
 ### `src/execution/executor_aggregate.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/execution/executor_aggregate.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -18,6 +18,7 @@</div>
-<div class="sbs-row sbs-ctx">    struct State {</div>
-<div class="sbs-row sbs-ctx">        std::int64_t integer = 0;</div>
-<div class="sbs-row sbs-ctx">        double real = 0;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        bool seen = false;</div>
-<div class="sbs-row sbs-ctx">    };</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -29,6 +30,11 @@</div>
-<div class="sbs-row sbs-ctx">    size_t length_ = 0;</div>
-<div class="sbs-row sbs-ctx">    std::unique_ptr&lt;RmRecord&gt; result_;</div>
-<div class="sbs-row sbs-ctx">    bool done_ = true;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">public:</div>
-<div class="sbs-row sbs-ctx">    // 聚合算子构造函数：</div>
-<div class="sbs-hunk">@@ -61,9 +67,14 @@</div>
-<div class="sbs-row sbs-ctx">                const auto&amp; input = inputs_.back().value();</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                // 3a. 类型合法性校验：SUM 只能作用于 INT 或 FLOAT，遇到字符串等类型直接报错</div>
-<div class="sbs-row sbs-del">                if (spec.kind == AggregateKind::Sum &amp;&amp; input.type != TYPE_INT &amp;&amp; input.type != TYPE_FLOAT) {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                    throw IncompatibleTypeError("SUM", coltype2str(input.type));</div>
-<div class="sbs-row sbs-del">                }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                // 3b. 确定最终输出类型和字节宽度：</div>
-<div class="sbs-row sbs-ctx">                //     - 如果是 MIN / MAX（即 != Sum）：输出类型和宽度与输入列完全一致</div>
-<div class="sbs-hunk">@@ -118,7 +129,10 @@</div>
-<div class="sbs-row sbs-ctx">                const char* data = row-&gt;data + input.offset;</div>
-<div class="sbs-row sbs-ctx">                char* dest = result_-&gt;data + outputs_[i].offset;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-del">                if (kind == AggregateKind::Sum &amp;&amp; input.type == TYPE_INT) {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                    // 2b. SUM(INT)：从原始字节安全拷贝出 4 字节 int，累加到 64 位整数 state.integer 中</div>
-<div class="sbs-row sbs-ctx">                    int value;</div>
-<div class="sbs-row sbs-ctx">                    std::memcpy(&amp;value, data, sizeof(value));</div>
-<div class="sbs-hunk">@@ -165,6 +179,10 @@</div>
-<div class="sbs-row sbs-ctx">                const float value = static_cast&lt;float&gt;(state.real);</div>
-<div class="sbs-row sbs-ctx">                std::memcpy(dest, &amp;value, sizeof(value));</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">            // （注：MIN / MAX 在阶段 2 已经直接原地更新到 dest 里了，这里不需要再拷贝）</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">            // 3c. 空表 NULL 判定：除了 COUNT（空表结果是 0）以外，只要一行都没扫到（!state.seen），结果就标为 NULL</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/execution/executor_aggregate.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -18,6 +18,7 @@</div>
-<div class="sbs-row sbs-ctx">    struct State {</div>
-<div class="sbs-row sbs-ctx">        std::int64_t integer = 0;</div>
-<div class="sbs-row sbs-ctx">        double real = 0;</div>
-<div class="sbs-row sbs-add">        long double avg_sum = 0;</div>
-<div class="sbs-row sbs-ctx">        bool seen = false;</div>
-<div class="sbs-row sbs-ctx">    };</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -29,6 +30,11 @@</div>
-<div class="sbs-row sbs-ctx">    size_t length_ = 0;</div>
-<div class="sbs-row sbs-ctx">    std::unique_ptr&lt;RmRecord&gt; result_;</div>
-<div class="sbs-row sbs-ctx">    bool done_ = true;</div>
-<div class="sbs-row sbs-add">    static long double numeric_value(const char* data, ColType type) {</div>
-<div class="sbs-row sbs-add">        if (type == TYPE_INT) { int v; std::memcpy(&amp;v, data, sizeof(v)); return v; }</div>
-<div class="sbs-row sbs-add">        if (type == TYPE_BIGINT) { std::int64_t v; std::memcpy(&amp;v, data, sizeof(v)); return v; }</div>
-<div class="sbs-row sbs-add">        float v; std::memcpy(&amp;v, data, sizeof(v)); return v;</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">public:</div>
-<div class="sbs-row sbs-ctx">    // 聚合算子构造函数：</div>
-<div class="sbs-hunk">@@ -61,9 +67,14 @@</div>
-<div class="sbs-row sbs-ctx">                const auto&amp; input = inputs_.back().value();</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                // 3a. 类型合法性校验：SUM 只能作用于 INT 或 FLOAT，遇到字符串等类型直接报错</div>
-<div class="sbs-row sbs-add">                if (spec.kind == AggregateKind::Avg) {</div>
-<div class="sbs-row sbs-add">                    if (!is_integer_type(input.type) &amp;&amp; input.type != TYPE_FLOAT)</div>
-<div class="sbs-row sbs-add">                        throw IncompatibleTypeError("AVG", coltype2str(input.type));</div>
-<div class="sbs-row sbs-add">                    type = TYPE_FLOAT;</div>
-<div class="sbs-row sbs-add">                    width = sizeof(float);</div>
-<div class="sbs-row sbs-add">                } else if (spec.kind == AggregateKind::Sum &amp;&amp; input.type != TYPE_INT &amp;&amp; input.type != TYPE_FLOAT) {</div>
-<div class="sbs-row sbs-ctx">                    throw IncompatibleTypeError("SUM", coltype2str(input.type));</div>
-<div class="sbs-row sbs-add">                } else </div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                // 3b. 确定最终输出类型和字节宽度：</div>
-<div class="sbs-row sbs-ctx">                //     - 如果是 MIN / MAX（即 != Sum）：输出类型和宽度与输入列完全一致</div>
-<div class="sbs-hunk">@@ -118,7 +129,10 @@</div>
-<div class="sbs-row sbs-ctx">                const char* data = row-&gt;data + input.offset;</div>
-<div class="sbs-row sbs-ctx">                char* dest = result_-&gt;data + outputs_[i].offset;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-add">                if (kind == AggregateKind::Avg) {</div>
-<div class="sbs-row sbs-add">                    state.avg_sum += numeric_value(data, input.type);</div>
-<div class="sbs-row sbs-add">                    ++state.integer;</div>
-<div class="sbs-row sbs-add">                } else                 if (kind == AggregateKind::Sum &amp;&amp; input.type == TYPE_INT) {</div>
-<div class="sbs-row sbs-ctx">                    // 2b. SUM(INT)：从原始字节安全拷贝出 4 字节 int，累加到 64 位整数 state.integer 中</div>
-<div class="sbs-row sbs-ctx">                    int value;</div>
-<div class="sbs-row sbs-ctx">                    std::memcpy(&amp;value, data, sizeof(value));</div>
-<div class="sbs-hunk">@@ -165,6 +179,10 @@</div>
-<div class="sbs-row sbs-ctx">                const float value = static_cast&lt;float&gt;(state.real);</div>
-<div class="sbs-row sbs-ctx">                std::memcpy(dest, &amp;value, sizeof(value));</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-add">            if (kind == AggregateKind::Avg &amp;&amp; state.seen) {</div>
-<div class="sbs-row sbs-add">                const float value = static_cast&lt;float&gt;(state.avg_sum / state.integer);</div>
-<div class="sbs-row sbs-add">                std::memcpy(dest, &amp;value, sizeof(value));</div>
-<div class="sbs-row sbs-add">            }</div>
-<div class="sbs-row sbs-ctx">            // （注：MIN / MAX 在阶段 2 已经直接原地更新到 dest 里了，这里不需要再拷贝）</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">            // 3c. 空表 NULL 判定：除了 COUNT（空表结果是 0）以外，只要一行都没扫到（!state.seen），结果就标为 NULL</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -18,6 +18,7 @@
+     struct State {
+         std::int64_t integer = 0;
+         double real = 0;
++        long double avg_sum = 0;
+         bool seen = false;
+     };
+ 
+@@ -29,6 +30,11 @@
+     size_t length_ = 0;
+     std::unique_ptr<RmRecord> result_;
+     bool done_ = true;
++    static long double numeric_value(const char* data, ColType type) {
++        if (type == TYPE_INT) { int v; std::memcpy(&v, data, sizeof(v)); return v; }
++        if (type == TYPE_BIGINT) { std::int64_t v; std::memcpy(&v, data, sizeof(v)); return v; }
++        float v; std::memcpy(&v, data, sizeof(v)); return v;
++    }
+ 
+ public:
+     // 聚合算子构造函数：
+@@ -61,9 +67,14 @@
+                 const auto& input = inputs_.back().value();
+ 
+                 // 3a. 类型合法性校验：SUM 只能作用于 INT 或 FLOAT，遇到字符串等类型直接报错
+-                if (spec.kind == AggregateKind::Sum && input.type != TYPE_INT && input.type != TYPE_FLOAT) {
++                if (spec.kind == AggregateKind::Avg) {
++                    if (!is_integer_type(input.type) && input.type != TYPE_FLOAT)
++                        throw IncompatibleTypeError("AVG", coltype2str(input.type));
++                    type = TYPE_FLOAT;
++                    width = sizeof(float);
++                } else if (spec.kind == AggregateKind::Sum && input.type != TYPE_INT && input.type != TYPE_FLOAT) {
+                     throw IncompatibleTypeError("SUM", coltype2str(input.type));
+-                }
++                } else 
+ 
+                 // 3b. 确定最终输出类型和字节宽度：
+                 //     - 如果是 MIN / MAX（即 != Sum）：输出类型和宽度与输入列完全一致
+@@ -118,7 +129,10 @@
+                 const char* data = row->data + input.offset;
+                 char* dest = result_->data + outputs_[i].offset;
+ 
+-                if (kind == AggregateKind::Sum && input.type == TYPE_INT) {
++                if (kind == AggregateKind::Avg) {
++                    state.avg_sum += numeric_value(data, input.type);
++                    ++state.integer;
++                } else                 if (kind == AggregateKind::Sum && input.type == TYPE_INT) {
+                     // 2b. SUM(INT)：从原始字节安全拷贝出 4 字节 int，累加到 64 位整数 state.integer 中
+                     int value;
+                     std::memcpy(&value, data, sizeof(value));
+@@ -165,6 +179,10 @@
+                 const float value = static_cast<float>(state.real);
+                 std::memcpy(dest, &value, sizeof(value));
+             }
++            if (kind == AggregateKind::Avg && state.seen) {
++                const float value = static_cast<float>(state.avg_sum / state.integer);
++                std::memcpy(dest, &value, sizeof(value));
++            }
+             // （注：MIN / MAX 在阶段 2 已经直接原地更新到 dest 里了，这里不需要再拷贝）
+ 
+             // 3c. 空表 NULL 判定：除了 COUNT（空表结果是 0）以外，只要一行都没扫到（!state.seen），结果就标为 NULL
+```
 
 ## 本地测试 SQL 与输出
 

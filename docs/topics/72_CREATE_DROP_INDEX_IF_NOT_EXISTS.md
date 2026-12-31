@@ -28,267 +28,122 @@
 
 ### `src/parser/lex.l`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -107,6 +107,9 @@</div>
-<div class="sbs-row sbs-ctx">"CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"FLOAT" { return FLOAT; /* 浮点列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"INDEX" { return INDEX; /* 指定操作对象是索引。 */ }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">"AND" { return AND; /* 连接多个比较条件。 */ }</div>
-<div class="sbs-row sbs-ctx">"JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}</div>
-<div class="sbs-row sbs-ctx">"EXIT" { return EXIT; /* 退出命令。 */ }</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -107,6 +107,9 @@</div>
-<div class="sbs-row sbs-ctx">"CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"FLOAT" { return FLOAT; /* 浮点列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"INDEX" { return INDEX; /* 指定操作对象是索引。 */ }</div>
-<div class="sbs-row sbs-add">"IF" { return IF; }</div>
-<div class="sbs-row sbs-add">"NOT" { return NOT; }</div>
-<div class="sbs-row sbs-add">"EXISTS" { return EXISTS; }</div>
-<div class="sbs-row sbs-ctx">"AND" { return AND; /* 连接多个比较条件。 */ }</div>
-<div class="sbs-row sbs-ctx">"JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}</div>
-<div class="sbs-row sbs-ctx">"EXIT" { return EXIT; /* 退出命令。 */ }</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -107,6 +107,9 @@
+ "CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }
+ "FLOAT" { return FLOAT; /* 浮点列类型。 */ }
+ "INDEX" { return INDEX; /* 指定操作对象是索引。 */ }
++"IF" { return IF; }
++"NOT" { return NOT; }
++"EXISTS" { return EXISTS; }
+ "AND" { return AND; /* 连接多个比较条件。 */ }
+ "JOIN" {return JOIN; /* 引入另一张参与查询的表。 */}
+ "EXIT" { return EXIT; /* 退出命令。 */ }
+```
 
 ### `src/parser/yacc.y`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
-<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -170,6 +171,14 @@</div>
-<div class="sbs-row sbs-ctx">        // 用表名和有序列名列表定位待删除的索引。</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;DropIndex&gt;($3, $5);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 解析增删改查，收集各语句的表名、值、赋值、筛选及查询子句。 */</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
-<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-add">%token IF NOT EXISTS</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -170,6 +171,14 @@</div>
-<div class="sbs-row sbs-ctx">        // 用表名和有序列名列表定位待删除的索引。</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;DropIndex&gt;($3, $5);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-add">    |   CREATE INDEX IF NOT EXISTS tbName '(' colNameList ')'</div>
-<div class="sbs-row sbs-add">    {</div>
-<div class="sbs-row sbs-add">        auto s = std::make_shared&lt;CreateIndex&gt;($6, $8); s-&gt;if_not_exists = true; $$ = std::move(s);</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-add">    |   DROP INDEX IF EXISTS tbName '(' colNameList ')'</div>
-<div class="sbs-row sbs-add">    {</div>
-<div class="sbs-row sbs-add">        auto s = std::make_shared&lt;DropIndex&gt;($5, $7); s-&gt;if_exists = true; $$ = std::move(s);</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 解析增删改查，收集各语句的表名、值、赋值、筛选及查询子句。 */</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -32,6 +32,7 @@
+ // 声明关键字记号。Flex 的规则返回这里定义的编号。
+ %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
+ WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
++%token IF NOT EXISTS
+ // 声明双字符比较符、输入状态以及其余关键字。
+ %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
+ 
+@@ -170,6 +171,14 @@
+         // 用表名和有序列名列表定位待删除的索引。
+         $$ = std::make_shared<DropIndex>($3, $5);
+     }
++    |   CREATE INDEX IF NOT EXISTS tbName '(' colNameList ')'
++    {
++        auto s = std::make_shared<CreateIndex>($6, $8); s->if_not_exists = true; $$ = std::move(s);
++    }
++    |   DROP INDEX IF EXISTS tbName '(' colNameList ')'
++    {
++        auto s = std::make_shared<DropIndex>($5, $7); s->if_exists = true; $$ = std::move(s);
++    }
+     ;
+ 
+ /* 解析增删改查，收集各语句的表名、值、赋值、筛选及查询子句。 */
+```
 
 ### `src/parser/ast.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -139,6 +139,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// CREATE INDEX 语句节点。</div>
-<div class="sbs-row sbs-ctx">struct CreateIndex : public TreeNode {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    std::string tab_name;  // 索引所在的表名。</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; col_names;  // 按 SQL 声明顺序组成索引键的列名。</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -149,6 +150,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// DROP INDEX 语句节点。</div>
-<div class="sbs-row sbs-ctx">struct DropIndex : public TreeNode {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    std::string tab_name;  // 索引所在的表名。</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; col_names;  // 按索引键顺序排列的列名，用于定位索引。</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -139,6 +139,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// CREATE INDEX 语句节点。</div>
-<div class="sbs-row sbs-ctx">struct CreateIndex : public TreeNode {</div>
-<div class="sbs-row sbs-add">    bool if_not_exists = false;</div>
-<div class="sbs-row sbs-ctx">    std::string tab_name;  // 索引所在的表名。</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; col_names;  // 按 SQL 声明顺序组成索引键的列名。</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -149,6 +150,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// DROP INDEX 语句节点。</div>
-<div class="sbs-row sbs-ctx">struct DropIndex : public TreeNode {</div>
-<div class="sbs-row sbs-add">    bool if_exists = false;</div>
-<div class="sbs-row sbs-ctx">    std::string tab_name;  // 索引所在的表名。</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::string&gt; col_names;  // 按索引键顺序排列的列名，用于定位索引。</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -139,6 +139,7 @@
+ 
+ // CREATE INDEX 语句节点。
+ struct CreateIndex : public TreeNode {
++    bool if_not_exists = false;
+     std::string tab_name;  // 索引所在的表名。
+     std::vector<std::string> col_names;  // 按 SQL 声明顺序组成索引键的列名。
+ 
+@@ -149,6 +150,7 @@
+ 
+ // DROP INDEX 语句节点。
+ struct DropIndex : public TreeNode {
++    bool if_exists = false;
+     std::string tab_name;  // 索引所在的表名。
+     std::vector<std::string> col_names;  // 按索引键顺序排列的列名，用于定位索引。
+```
 
 ### `src/optimizer/plan.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/optimizer/plan.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -196,6 +196,7 @@</div>
-<div class="sbs-row sbs-ctx">        ~DDLPlan(){}</div>
-<div class="sbs-row sbs-ctx">        std::string tab_name_;</div>
-<div class="sbs-row sbs-ctx">        std::vector&lt;std::string&gt; tab_col_names_;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        std::vector&lt;ColDef&gt; cols_;</div>
-<div class="sbs-row sbs-ctx">};</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/optimizer/plan.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -196,6 +196,7 @@</div>
-<div class="sbs-row sbs-ctx">        ~DDLPlan(){}</div>
-<div class="sbs-row sbs-ctx">        std::string tab_name_;</div>
-<div class="sbs-row sbs-ctx">        std::vector&lt;std::string&gt; tab_col_names_;</div>
-<div class="sbs-row sbs-add">        bool ignore_exists_error_ = false;</div>
-<div class="sbs-row sbs-ctx">        std::vector&lt;ColDef&gt; cols_;</div>
-<div class="sbs-row sbs-ctx">};</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -196,6 +196,7 @@
+         ~DDLPlan(){}
+         std::string tab_name_;
+         std::vector<std::string> tab_col_names_;
++        bool ignore_exists_error_ = false;
+         std::vector<ColDef> cols_;
+ };
+```
 
 ### `src/optimizer/planner.cpp`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/optimizer/planner.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -366,11 +366,13 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::CreateIndex&gt;(query-&gt;parse)) {</div>
-<div class="sbs-row sbs-ctx">        // CREATE INDEX：打包成建索引计划（传入表名和索引列列表）</div>
-<div class="sbs-row sbs-del">        plannerRoot = std::make_shared&lt;DDLPlan&gt;(T_CreateIndex, x-&gt;tab_name, x-&gt;col_names, std::vector&lt;ColDef&gt;());</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::DropIndex&gt;(query-&gt;parse)) {</div>
-<div class="sbs-row sbs-ctx">        // DROP INDEX：打包成删索引计划</div>
-<div class="sbs-row sbs-del">        plannerRoot = std::make_shared&lt;DDLPlan&gt;(T_DropIndex, x-&gt;tab_name, x-&gt;col_names, std::vector&lt;ColDef&gt;());</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // ==================== 2. DML 语句（数据的增删改查） ====================</div>
-<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::InsertStmt&gt;(query-&gt;parse)) {</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/optimizer/planner.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -366,11 +366,13 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::CreateIndex&gt;(query-&gt;parse)) {</div>
-<div class="sbs-row sbs-ctx">        // CREATE INDEX：打包成建索引计划（传入表名和索引列列表）</div>
-<div class="sbs-row sbs-add">        auto ip = std::make_shared&lt;DDLPlan&gt;(T_CreateIndex, x-&gt;tab_name, x-&gt;col_names, std::vector&lt;ColDef&gt;());</div>
-<div class="sbs-row sbs-add">        ip-&gt;ignore_exists_error_ = x-&gt;if_not_exists; plannerRoot = std::move(ip);</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::DropIndex&gt;(query-&gt;parse)) {</div>
-<div class="sbs-row sbs-ctx">        // DROP INDEX：打包成删索引计划</div>
-<div class="sbs-row sbs-add">        auto ip = std::make_shared&lt;DDLPlan&gt;(T_DropIndex, x-&gt;tab_name, x-&gt;col_names, std::vector&lt;ColDef&gt;());</div>
-<div class="sbs-row sbs-add">        ip-&gt;ignore_exists_error_ = x-&gt;if_exists; plannerRoot = std::move(ip);</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // ==================== 2. DML 语句（数据的增删改查） ====================</div>
-<div class="sbs-row sbs-ctx">    } else if (auto x = std::dynamic_pointer_cast&lt;ast::InsertStmt&gt;(query-&gt;parse)) {</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -366,11 +366,13 @@
+ 
+     } else if (auto x = std::dynamic_pointer_cast<ast::CreateIndex>(query->parse)) {
+         // CREATE INDEX：打包成建索引计划（传入表名和索引列列表）
+-        plannerRoot = std::make_shared<DDLPlan>(T_CreateIndex, x->tab_name, x->col_names, std::vector<ColDef>());
++        auto ip = std::make_shared<DDLPlan>(T_CreateIndex, x->tab_name, x->col_names, std::vector<ColDef>());
++        ip->ignore_exists_error_ = x->if_not_exists; plannerRoot = std::move(ip);
+ 
+     } else if (auto x = std::dynamic_pointer_cast<ast::DropIndex>(query->parse)) {
+         // DROP INDEX：打包成删索引计划
+-        plannerRoot = std::make_shared<DDLPlan>(T_DropIndex, x->tab_name, x->col_names, std::vector<ColDef>());
++        auto ip = std::make_shared<DDLPlan>(T_DropIndex, x->tab_name, x->col_names, std::vector<ColDef>());
++        ip->ignore_exists_error_ = x->if_exists; plannerRoot = std::move(ip);
+ 
+     // ==================== 2. DML 语句（数据的增删改查） ====================
+     } else if (auto x = std::dynamic_pointer_cast<ast::InsertStmt>(query->parse)) {
+```
 
 ### `src/execution/execution_manager.cpp`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/execution/execution_manager.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -62,12 +62,15 @@</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            case T_CreateIndex:</div>
-<div class="sbs-row sbs-ctx">            {</div>
-<div class="sbs-row sbs-del">                sm_manager_-&gt;create_index(x-&gt;tab_name_, x-&gt;tab_col_names_, context);</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                break;</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            case T_DropIndex:</div>
-<div class="sbs-row sbs-ctx">            {</div>
-<div class="sbs-row sbs-del">                sm_manager_-&gt;drop_index(x-&gt;tab_name_, x-&gt;tab_col_names_, context);</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">                break;</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            default:</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/execution/execution_manager.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -62,12 +62,15 @@</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            case T_CreateIndex:</div>
-<div class="sbs-row sbs-ctx">            {</div>
-<div class="sbs-row sbs-add">                if (!x-&gt;ignore_exists_error_ || !sm_manager_-&gt;db_.get_table(x-&gt;tab_name_).is_index(x-&gt;tab_col_names_))</div>
-<div class="sbs-row sbs-add">                    sm_manager_-&gt;create_index(x-&gt;tab_name_, x-&gt;tab_col_names_, context);</div>
-<div class="sbs-row sbs-ctx">                break;</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            case T_DropIndex:</div>
-<div class="sbs-row sbs-ctx">            {</div>
-<div class="sbs-row sbs-add">                if (!x-&gt;ignore_exists_error_ || (sm_manager_-&gt;db_.is_table(x-&gt;tab_name_) &amp;&amp;</div>
-<div class="sbs-row sbs-add">                    sm_manager_-&gt;db_.get_table(x-&gt;tab_name_).is_index(x-&gt;tab_col_names_)))</div>
-<div class="sbs-row sbs-add">                    sm_manager_-&gt;drop_index(x-&gt;tab_name_, x-&gt;tab_col_names_, context);</div>
-<div class="sbs-row sbs-ctx">                break;</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            default:</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -62,12 +62,15 @@
+             }
+             case T_CreateIndex:
+             {
+-                sm_manager_->create_index(x->tab_name_, x->tab_col_names_, context);
++                if (!x->ignore_exists_error_ || !sm_manager_->db_.get_table(x->tab_name_).is_index(x->tab_col_names_))
++                    sm_manager_->create_index(x->tab_name_, x->tab_col_names_, context);
+                 break;
+             }
+             case T_DropIndex:
+             {
+-                sm_manager_->drop_index(x->tab_name_, x->tab_col_names_, context);
++                if (!x->ignore_exists_error_ || (sm_manager_->db_.is_table(x->tab_name_) &&
++                    sm_manager_->db_.get_table(x->tab_name_).is_index(x->tab_col_names_)))
++                    sm_manager_->drop_index(x->tab_name_, x->tab_col_names_, context);
+                 break;
+             }
+             default:
+```
 
 ## 本地测试 SQL 与输出
 

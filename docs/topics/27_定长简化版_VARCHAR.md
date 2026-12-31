@@ -22,89 +22,41 @@
 
 ### `src/parser/lex.l`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -105,6 +105,7 @@</div>
-<div class="sbs-row sbs-ctx">"BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"DATETIME" { return DATETIME; /* 日期时间列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">"FLOAT" { return FLOAT; /* 浮点列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"INDEX" { return INDEX; /* 指定操作对象是索引。 */ }</div>
-<div class="sbs-row sbs-ctx">"AND" { return AND; /* 连接多个比较条件。 */ }</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -105,6 +105,7 @@</div>
-<div class="sbs-row sbs-ctx">"BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"DATETIME" { return DATETIME; /* 日期时间列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }</div>
-<div class="sbs-row sbs-add">"VARCHAR" { return VARCHAR; }</div>
-<div class="sbs-row sbs-ctx">"FLOAT" { return FLOAT; /* 浮点列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"INDEX" { return INDEX; /* 指定操作对象是索引。 */ }</div>
-<div class="sbs-row sbs-ctx">"AND" { return AND; /* 连接多个比较条件。 */ }</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -105,6 +105,7 @@
+ "BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }
+ "DATETIME" { return DATETIME; /* 日期时间列类型。 */ }
+ "CHAR" { return CHAR; /* 指定长度的字符列类型。 */ }
++"VARCHAR" { return VARCHAR; }
+ "FLOAT" { return FLOAT; /* 浮点列类型。 */ }
+ "INDEX" { return INDEX; /* 指定操作对象是索引。 */ }
+ "AND" { return AND; /* 连接多个比较条件。 */ }
+```
 
 ### `src/parser/yacc.y`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
-<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -286,6 +287,11 @@</div>
-<div class="sbs-row sbs-ctx">        // $3 是 CHAR 括号内的长度。</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_STRING, $3);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    |   FLOAT</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_FLOAT, sizeof(float));</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
-<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-add">%token VARCHAR</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -286,6 +287,11 @@</div>
-<div class="sbs-row sbs-ctx">        // $3 是 CHAR 括号内的长度。</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_STRING, $3);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-add">    |   VARCHAR '(' VALUE_INT ')'</div>
-<div class="sbs-row sbs-add">    {</div>
-<div class="sbs-row sbs-add">        if ($3 &lt;= 0) { YYERROR; }</div>
-<div class="sbs-row sbs-add">        $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_STRING, $3);</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-ctx">    |   FLOAT</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;TypeLen&gt;(SV_TYPE_FLOAT, sizeof(float));</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -32,6 +32,7 @@
+ // 声明关键字记号。Flex 的规则返回这里定义的编号。
+ %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
+ WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
++%token VARCHAR
+ // 声明双字符比较符、输入状态以及其余关键字。
+ %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
+ 
+@@ -286,6 +287,11 @@
+         // $3 是 CHAR 括号内的长度。
+         $$ = std::make_shared<TypeLen>(SV_TYPE_STRING, $3);
+     }
++    |   VARCHAR '(' VALUE_INT ')'
++    {
++        if ($3 <= 0) { YYERROR; }
++        $$ = std::make_shared<TypeLen>(SV_TYPE_STRING, $3);
++    }
+     |   FLOAT
+     {
+         $$ = std::make_shared<TypeLen>(SV_TYPE_FLOAT, sizeof(float));
+```
 
 ## 本地测试 SQL 与输出
 

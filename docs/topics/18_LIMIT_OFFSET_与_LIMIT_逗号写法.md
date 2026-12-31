@@ -27,446 +27,225 @@
 
 ### `src/parser/lex.l`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -101,6 +101,7 @@</div>
-<div class="sbs-row sbs-ctx">"SUM" { return SUM; /* 求和聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"AS" { return AS; /* 引出聚合结果的别名。 */ }</div>
-<div class="sbs-row sbs-ctx">"LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">"INT" { return INT; /* 整数列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"DATETIME" { return DATETIME; /* 日期时间列类型。 */ }</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -101,6 +101,7 @@</div>
-<div class="sbs-row sbs-ctx">"SUM" { return SUM; /* 求和聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"AS" { return AS; /* 引出聚合结果的别名。 */ }</div>
-<div class="sbs-row sbs-ctx">"LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }</div>
-<div class="sbs-row sbs-add">"OFFSET" { return OFFSET; }</div>
-<div class="sbs-row sbs-ctx">"INT" { return INT; /* 整数列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"DATETIME" { return DATETIME; /* 日期时间列类型。 */ }</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -101,6 +101,7 @@
+ "SUM" { return SUM; /* 求和聚合函数。 */ }
+ "AS" { return AS; /* 引出聚合结果的别名。 */ }
+ "LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }
++"OFFSET" { return OFFSET; }
+ "INT" { return INT; /* 整数列类型。 */ }
+ "BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }
+ "DATETIME" { return DATETIME; /* 日期时间列类型。 */ }
+```
 
 ### `src/parser/yacc.y`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
-<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -61,6 +62,7 @@</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby&gt; order_clause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_list&gt; order_list opt_order_clause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_limit&gt; opt_limit</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_dir&gt; opt_asc_desc</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate_kind&gt; aggregateFunction</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate&gt; aggregateExpr</div>
-<div class="sbs-hunk">@@ -192,12 +194,15 @@</div>
-<div class="sbs-row sbs-ctx">    |   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。</div>
-<div class="sbs-row sbs-del">        $$ = std::make_shared&lt;SelectStmt&gt;($2, $4, $5, $6, $7);</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">    |   SELECT aggregates FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        // 聚合 SELECT 将结果项存入 aggregates，普通输出列列表留空。</div>
-<div class="sbs-row sbs-del">        auto stmt = std::make_shared&lt;SelectStmt&gt;(std::vector&lt;std::shared_ptr&lt;Col&gt;&gt;{}, $4, $5, $6, $7);</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        stmt-&gt;aggregates = $2;</div>
-<div class="sbs-row sbs-ctx">        $$ = std::move(stmt);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-hunk">@@ -478,18 +483,23 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 解析可选的行数上限，接受能表示为 INT 或 BIGINT 的非负整数。 */</div>
-<div class="sbs-row sbs-ctx">opt_limit:</div>
-<div class="sbs-row sbs-del">        %empty { $$ = std::nullopt; /* 无值表示未指定上限。 */ }</div>
-<div class="sbs-row sbs-del">    |   LIMIT VALUE_INT</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        {</div>
-<div class="sbs-row sbs-ctx">            // 负数走语法错误路径，避免把它转换成无符号行数。</div>
-<div class="sbs-row sbs-del">            if ($2 &lt; 0) { YYERROR; }</div>
-<div class="sbs-row sbs-del">            $$ = static_cast&lt;size_t&gt;($2);</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-del">    |   LIMIT VALUE_BIGINT</div>
-<div class="sbs-row sbs-ctx">        {</div>
-<div class="sbs-row sbs-ctx">            // 拒绝越界的 BIGINT 或负值，然后再读取并转换行数。</div>
-<div class="sbs-row sbs-del">            if (!$2 || *$2 &lt; 0) { YYERROR; }</div>
-<div class="sbs-row sbs-del">            $$ = static_cast&lt;size_t&gt;(*$2);</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
-<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-add">%token OFFSET</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -61,6 +62,7 @@</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby&gt; order_clause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_list&gt; order_list opt_order_clause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_limit&gt; opt_limit</div>
-<div class="sbs-row sbs-add">%type &lt;sv_bigint&gt; non_negative</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_dir&gt; opt_asc_desc</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate_kind&gt; aggregateFunction</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate&gt; aggregateExpr</div>
-<div class="sbs-hunk">@@ -192,12 +194,15 @@</div>
-<div class="sbs-row sbs-ctx">    |   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。</div>
-<div class="sbs-row sbs-add">        auto stmt = std::make_shared&lt;SelectStmt&gt;($2, $4, $5, $6, $7.first);</div>
-<div class="sbs-row sbs-add">        stmt-&gt;offset = $7.second;</div>
-<div class="sbs-row sbs-add">        $$ = std::move(stmt);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">    |   SELECT aggregates FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        // 聚合 SELECT 将结果项存入 aggregates，普通输出列列表留空。</div>
-<div class="sbs-row sbs-add">        auto stmt = std::make_shared&lt;SelectStmt&gt;(std::vector&lt;std::shared_ptr&lt;Col&gt;&gt;{}, $4, $5, $6, $7.first);</div>
-<div class="sbs-row sbs-add">        stmt-&gt;offset = $7.second;</div>
-<div class="sbs-row sbs-ctx">        stmt-&gt;aggregates = $2;</div>
-<div class="sbs-row sbs-ctx">        $$ = std::move(stmt);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-hunk">@@ -478,18 +483,23 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 解析可选的行数上限，接受能表示为 INT 或 BIGINT 的非负整数。 */</div>
-<div class="sbs-row sbs-ctx">opt_limit:</div>
-<div class="sbs-row sbs-add">        %empty { $$ = { std::nullopt, 0}; /* 无值表示未指定上限。 */ }</div>
-<div class="sbs-row sbs-add">    |   LIMIT non_negative { $$ = {static_cast&lt;size_t&gt;(*$2), 0}; }</div>
-<div class="sbs-row sbs-add">    |   LIMIT non_negative OFFSET non_negative { $$ = {static_cast&lt;size_t&gt;(*$2), static_cast&lt;size_t&gt;(*$4)}; }</div>
-<div class="sbs-row sbs-add">    |   LIMIT non_negative ',' non_negative { $$ = {static_cast&lt;size_t&gt;(*$4), static_cast&lt;size_t&gt;(*$2)}; }</div>
-<div class="sbs-row sbs-add">    ;</div>
-<div class="sbs-row sbs-add">&nbsp;</div>
-<div class="sbs-row sbs-add">non_negative: VALUE_INT</div>
-<div class="sbs-row sbs-ctx">        {</div>
-<div class="sbs-row sbs-ctx">            // 负数走语法错误路径，避免把它转换成无符号行数。</div>
-<div class="sbs-row sbs-add">            if ($1 &lt; 0) { YYERROR; }</div>
-<div class="sbs-row sbs-add">            $$ = $1;</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-add">    |    VALUE_BIGINT</div>
-<div class="sbs-row sbs-ctx">        {</div>
-<div class="sbs-row sbs-ctx">            // 拒绝越界的 BIGINT 或负值，然后再读取并转换行数。</div>
-<div class="sbs-row sbs-add">            if (!$1 || *$1 &lt; 0) { YYERROR; }</div>
-<div class="sbs-row sbs-add">            $$ = $1;</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -32,6 +32,7 @@
+ // 声明关键字记号。Flex 的规则返回这里定义的编号。
+ %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
+ WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
++%token OFFSET
+ // 声明双字符比较符、输入状态以及其余关键字。
+ %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
+ 
+@@ -61,6 +62,7 @@
+ %type <sv_orderby> order_clause
+ %type <sv_orderby_list> order_list opt_order_clause
+ %type <sv_limit> opt_limit
++%type <sv_bigint> non_negative
+ %type <sv_orderby_dir> opt_asc_desc
+ %type <sv_aggregate_kind> aggregateFunction
+ %type <sv_aggregate> aggregateExpr
+@@ -192,12 +194,15 @@
+     |   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit
+     {
+         // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。
+-        $$ = std::make_shared<SelectStmt>($2, $4, $5, $6, $7);
++        auto stmt = std::make_shared<SelectStmt>($2, $4, $5, $6, $7.first);
++        stmt->offset = $7.second;
++        $$ = std::move(stmt);
+     }
+     |   SELECT aggregates FROM tableList optWhereClause opt_order_clause opt_limit
+     {
+         // 聚合 SELECT 将结果项存入 aggregates，普通输出列列表留空。
+-        auto stmt = std::make_shared<SelectStmt>(std::vector<std::shared_ptr<Col>>{}, $4, $5, $6, $7);
++        auto stmt = std::make_shared<SelectStmt>(std::vector<std::shared_ptr<Col>>{}, $4, $5, $6, $7.first);
++        stmt->offset = $7.second;
+         stmt->aggregates = $2;
+         $$ = std::move(stmt);
+     }
+@@ -478,18 +483,23 @@
+ 
+ /* 解析可选的行数上限，接受能表示为 INT 或 BIGINT 的非负整数。 */
+ opt_limit:
+-        %empty { $$ = std::nullopt; /* 无值表示未指定上限。 */ }
+-    |   LIMIT VALUE_INT
++        %empty { $$ = { std::nullopt, 0}; /* 无值表示未指定上限。 */ }
++    |   LIMIT non_negative { $$ = {static_cast<size_t>(*$2), 0}; }
++    |   LIMIT non_negative OFFSET non_negative { $$ = {static_cast<size_t>(*$2), static_cast<size_t>(*$4)}; }
++    |   LIMIT non_negative ',' non_negative { $$ = {static_cast<size_t>(*$4), static_cast<size_t>(*$2)}; }
++    ;
++
++non_negative: VALUE_INT
+         {
+             // 负数走语法错误路径，避免把它转换成无符号行数。
+-            if ($2 < 0) { YYERROR; }
+-            $$ = static_cast<size_t>($2);
++            if ($1 < 0) { YYERROR; }
++            $$ = $1;
+         }
+-    |   LIMIT VALUE_BIGINT
++    |    VALUE_BIGINT
+         {
+             // 拒绝越界的 BIGINT 或负值，然后再读取并转换行数。
+-            if (!$2 || *$2 < 0) { YYERROR; }
+-            $$ = static_cast<size_t>(*$2);
++            if (!$1 || *$1 < 0) { YYERROR; }
++            $$ = $1;
+         }
+     ;
+```
 
 ### `src/parser/ast.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -310,6 +310,7 @@</div>
-<div class="sbs-row sbs-ctx">    </div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;OrderBy&gt;&gt; order;  // 按优先级排列的排序键，无 ORDER BY 时为空。</div>
-<div class="sbs-row sbs-ctx">    std::optional&lt;size_t&gt; limit;  // 最多返回的行数。无值表示省略 LIMIT，0 表示最多返回零行。</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 初始化输出列、来源表、筛选条件、排序和行数上限。聚合项由对应语法规则填入。</div>
-<div class="sbs-hunk">@@ -355,7 +356,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    std::shared_ptr&lt;OrderBy&gt; sv_orderby;  // 单个 ORDER BY 排序键。</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;OrderBy&gt;&gt; sv_orderby_list;  // ORDER BY 的排序键列表。</div>
-<div class="sbs-row sbs-del">    std::optional&lt;size_t&gt; sv_limit;  // LIMIT 的行数上限，无值表示省略。</div>
-<div class="sbs-row sbs-ctx">    AggregateKind sv_aggregate_kind;  // 聚合函数种类。</div>
-<div class="sbs-row sbs-ctx">    AggregateExpr sv_aggregate;  // 一个完整的聚合表达式，包含函数、参数和别名。</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateExpr&gt; sv_aggregates;  // SELECT 的聚合表达式列表。</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -310,6 +310,7 @@</div>
-<div class="sbs-row sbs-ctx">    </div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;OrderBy&gt;&gt; order;  // 按优先级排列的排序键，无 ORDER BY 时为空。</div>
-<div class="sbs-row sbs-ctx">    std::optional&lt;size_t&gt; limit;  // 最多返回的行数。无值表示省略 LIMIT，0 表示最多返回零行。</div>
-<div class="sbs-row sbs-add">    size_t offset = 0;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 初始化输出列、来源表、筛选条件、排序和行数上限。聚合项由对应语法规则填入。</div>
-<div class="sbs-hunk">@@ -355,7 +356,7 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    std::shared_ptr&lt;OrderBy&gt; sv_orderby;  // 单个 ORDER BY 排序键。</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;OrderBy&gt;&gt; sv_orderby_list;  // ORDER BY 的排序键列表。</div>
-<div class="sbs-row sbs-add">    std::pair&lt;std::optional&lt;size_t&gt;, size_t&gt; sv_limit;  // LIMIT 的行数上限，无值表示省略。</div>
-<div class="sbs-row sbs-ctx">    AggregateKind sv_aggregate_kind;  // 聚合函数种类。</div>
-<div class="sbs-row sbs-ctx">    AggregateExpr sv_aggregate;  // 一个完整的聚合表达式，包含函数、参数和别名。</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;AggregateExpr&gt; sv_aggregates;  // SELECT 的聚合表达式列表。</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -310,6 +310,7 @@
+     
+     std::vector<std::shared_ptr<OrderBy>> order;  // 按优先级排列的排序键，无 ORDER BY 时为空。
+     std::optional<size_t> limit;  // 最多返回的行数。无值表示省略 LIMIT，0 表示最多返回零行。
++    size_t offset = 0;
+ 
+ 
+     // 初始化输出列、来源表、筛选条件、排序和行数上限。聚合项由对应语法规则填入。
+@@ -355,7 +356,7 @@
+ 
+     std::shared_ptr<OrderBy> sv_orderby;  // 单个 ORDER BY 排序键。
+     std::vector<std::shared_ptr<OrderBy>> sv_orderby_list;  // ORDER BY 的排序键列表。
+-    std::optional<size_t> sv_limit;  // LIMIT 的行数上限，无值表示省略。
++    std::pair<std::optional<size_t>, size_t> sv_limit;  // LIMIT 的行数上限，无值表示省略。
+     AggregateKind sv_aggregate_kind;  // 聚合函数种类。
+     AggregateExpr sv_aggregate;  // 一个完整的聚合表达式，包含函数、参数和别名。
+     std::vector<AggregateExpr> sv_aggregates;  // SELECT 的聚合表达式列表。
+```
 
 ### `src/optimizer/plan.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/optimizer/plan.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -146,9 +146,10 @@</div>
-<div class="sbs-row sbs-ctx">    std::shared_ptr&lt;Plan&gt; subplan_;</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;SortKey&gt; keys_;</div>
-<div class="sbs-row sbs-ctx">    std::optional&lt;size_t&gt; limit_;</div>
-<div class="sbs-row sbs-del">&nbsp;</div>
-<div class="sbs-row sbs-del">    SortPlan(std::shared_ptr&lt;Plan&gt; subplan, std::vector&lt;SortKey&gt; keys, std::optional&lt;size_t&gt; limit)</div>
-<div class="sbs-row sbs-del">        : subplan_(std::move(subplan)), keys_(std::move(keys)), limit_(limit) {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        tag = T_Sort;</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">};</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/optimizer/plan.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -146,9 +146,10 @@</div>
-<div class="sbs-row sbs-ctx">    std::shared_ptr&lt;Plan&gt; subplan_;</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;SortKey&gt; keys_;</div>
-<div class="sbs-row sbs-ctx">    std::optional&lt;size_t&gt; limit_;</div>
-<div class="sbs-row sbs-add">    size_t offset_;</div>
-<div class="sbs-row sbs-add">&nbsp;</div>
-<div class="sbs-row sbs-add">    SortPlan(std::shared_ptr&lt;Plan&gt; subplan, std::vector&lt;SortKey&gt; keys, std::optional&lt;size_t&gt; limit, size_t offset = 0)</div>
-<div class="sbs-row sbs-add">        : subplan_(std::move(subplan)), keys_(std::move(keys)), limit_(limit), offset_(offset) {</div>
-<div class="sbs-row sbs-ctx">        tag = T_Sort;</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">};</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -146,9 +146,10 @@
+     std::shared_ptr<Plan> subplan_;
+     std::vector<SortKey> keys_;
+     std::optional<size_t> limit_;
+-
+-    SortPlan(std::shared_ptr<Plan> subplan, std::vector<SortKey> keys, std::optional<size_t> limit)
+-        : subplan_(std::move(subplan)), keys_(std::move(keys)), limit_(limit) {
++    size_t offset_;
++
++    SortPlan(std::shared_ptr<Plan> subplan, std::vector<SortKey> keys, std::optional<size_t> limit, size_t offset = 0)
++        : subplan_(std::move(subplan)), keys_(std::move(keys)), limit_(limit), offset_(offset) {
+         tag = T_Sort;
+     }
+ };
+```
 
 ### `src/optimizer/planner.cpp`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/optimizer/planner.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -284,7 +284,7 @@</div>
-<div class="sbs-row sbs-ctx">// 查询带 ORDER BY 时解析排序列和方向，并创建排序计划节点。</div>
-<div class="sbs-row sbs-ctx">std::shared_ptr&lt;Plan&gt; Planner::generate_sort_plan(std::shared_ptr&lt;Query&gt; query, std::shared_ptr&lt;Plan&gt; plan) {</div>
-<div class="sbs-row sbs-ctx">    const auto stmt = std::dynamic_pointer_cast&lt;ast::SelectStmt&gt;(query-&gt;parse);</div>
-<div class="sbs-row sbs-del">    if (stmt-&gt;order.empty() &amp;&amp; !stmt-&gt;limit) {</div>
-<div class="sbs-row sbs-ctx">        return plan;</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;SortKey&gt; keys;</div>
-<div class="sbs-hunk">@@ -307,7 +307,7 @@</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">        keys.emplace_back(std::move(*match), order-&gt;orderby_dir == ast::OrderBy_DESC);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-del">    return std::make_shared&lt;SortPlan&gt;(std::move(plan), std::move(keys), stmt-&gt;limit);</div>
-<div class="sbs-row sbs-ctx">}</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -328,13 +328,17 @@</div>
-<div class="sbs-row sbs-ctx">    if (!query-&gt;aggregates.empty()) {</div>
-<div class="sbs-row sbs-ctx">        auto aggregate = std::make_shared&lt;AggregatePlan&gt;(std::move(plannerRoot), std::move(query-&gt;aggregates));</div>
-<div class="sbs-row sbs-ctx">        const auto stmt = std::dynamic_pointer_cast&lt;ast::SelectStmt&gt;(query-&gt;parse);</div>
-<div class="sbs-row sbs-del">        if (stmt-&gt;limit &amp;&amp; *stmt-&gt;limit == 0) {</div>
-<div class="sbs-row sbs-del">            return std::make_shared&lt;SortPlan&gt;(std::move(aggregate), std::vector&lt;SortKey&gt;{}, stmt-&gt;limit);</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">        return aggregate;</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">    plannerRoot = std::make_shared&lt;ProjectionPlan&gt;(T_Projection, std::move(plannerRoot), </div>
-<div class="sbs-row sbs-ctx">                                                        std::move(sel_cols));</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    return plannerRoot;</div>
-<div class="sbs-row sbs-ctx">}</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/optimizer/planner.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -284,7 +284,7 @@</div>
-<div class="sbs-row sbs-ctx">// 查询带 ORDER BY 时解析排序列和方向，并创建排序计划节点。</div>
-<div class="sbs-row sbs-ctx">std::shared_ptr&lt;Plan&gt; Planner::generate_sort_plan(std::shared_ptr&lt;Query&gt; query, std::shared_ptr&lt;Plan&gt; plan) {</div>
-<div class="sbs-row sbs-ctx">    const auto stmt = std::dynamic_pointer_cast&lt;ast::SelectStmt&gt;(query-&gt;parse);</div>
-<div class="sbs-row sbs-add">    if (stmt-&gt;order.empty() ) {</div>
-<div class="sbs-row sbs-ctx">        return plan;</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;SortKey&gt; keys;</div>
-<div class="sbs-hunk">@@ -307,7 +307,7 @@</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">        keys.emplace_back(std::move(*match), order-&gt;orderby_dir == ast::OrderBy_DESC);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-add">    return std::make_shared&lt;SortPlan&gt;(std::move(plan), std::move(keys), std::nullopt);</div>
-<div class="sbs-row sbs-ctx">}</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -328,13 +328,17 @@</div>
-<div class="sbs-row sbs-ctx">    if (!query-&gt;aggregates.empty()) {</div>
-<div class="sbs-row sbs-ctx">        auto aggregate = std::make_shared&lt;AggregatePlan&gt;(std::move(plannerRoot), std::move(query-&gt;aggregates));</div>
-<div class="sbs-row sbs-ctx">        const auto stmt = std::dynamic_pointer_cast&lt;ast::SelectStmt&gt;(query-&gt;parse);</div>
-<div class="sbs-row sbs-add">        if (stmt-&gt;limit ) {</div>
-<div class="sbs-row sbs-add">            return std::make_shared&lt;SortPlan&gt;(std::move(aggregate), std::vector&lt;SortKey&gt;{}, stmt-&gt;limit, stmt-&gt;offset);</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">        return aggregate;</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">    plannerRoot = std::make_shared&lt;ProjectionPlan&gt;(T_Projection, std::move(plannerRoot), </div>
-<div class="sbs-row sbs-ctx">                                                        std::move(sel_cols));</div>
-<div class="sbs-row sbs-add">    const auto stmt = std::dynamic_pointer_cast&lt;ast::SelectStmt&gt;(query-&gt;parse);</div>
-<div class="sbs-row sbs-add">    if (stmt-&gt;limit) {</div>
-<div class="sbs-row sbs-add">        return std::make_shared&lt;SortPlan&gt;(std::move(plannerRoot), std::vector&lt;SortKey&gt;{}, stmt-&gt;limit, stmt-&gt;offset);</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    return plannerRoot;</div>
-<div class="sbs-row sbs-ctx">}</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -284,7 +284,7 @@
+ // 查询带 ORDER BY 时解析排序列和方向，并创建排序计划节点。
+ std::shared_ptr<Plan> Planner::generate_sort_plan(std::shared_ptr<Query> query, std::shared_ptr<Plan> plan) {
+     const auto stmt = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse);
+-    if (stmt->order.empty() && !stmt->limit) {
++    if (stmt->order.empty() ) {
+         return plan;
+     }
+     std::vector<SortKey> keys;
+@@ -307,7 +307,7 @@
+         }
+         keys.emplace_back(std::move(*match), order->orderby_dir == ast::OrderBy_DESC);
+     }
+-    return std::make_shared<SortPlan>(std::move(plan), std::move(keys), stmt->limit);
++    return std::make_shared<SortPlan>(std::move(plan), std::move(keys), std::nullopt);
+ }
+ 
+ 
+@@ -328,13 +328,17 @@
+     if (!query->aggregates.empty()) {
+         auto aggregate = std::make_shared<AggregatePlan>(std::move(plannerRoot), std::move(query->aggregates));
+         const auto stmt = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse);
+-        if (stmt->limit && *stmt->limit == 0) {
+-            return std::make_shared<SortPlan>(std::move(aggregate), std::vector<SortKey>{}, stmt->limit);
++        if (stmt->limit ) {
++            return std::make_shared<SortPlan>(std::move(aggregate), std::vector<SortKey>{}, stmt->limit, stmt->offset);
+         }
+         return aggregate;
+     }
+     plannerRoot = std::make_shared<ProjectionPlan>(T_Projection, std::move(plannerRoot), 
+                                                         std::move(sel_cols));
++    const auto stmt = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse);
++    if (stmt->limit) {
++        return std::make_shared<SortPlan>(std::move(plannerRoot), std::vector<SortKey>{}, stmt->limit, stmt->offset);
++    }
+ 
+     return plannerRoot;
+ }
+```
 
 ### `src/portal.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/portal.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -205,7 +205,7 @@</div>
-<div class="sbs-row sbs-ctx">            // 5. 排序计划 -&gt; 排序算子：先递归造出子算子，再按排序键 keys_ 和 limit_ 排序截断</div>
-<div class="sbs-row sbs-ctx">            return std::make_unique&lt;SortExecutor&gt;(</div>
-<div class="sbs-row sbs-ctx">                convert_plan_executor(x-&gt;subplan_, context),</div>
-<div class="sbs-row sbs-del">                x-&gt;keys_, x-&gt;limit_);</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        // 未匹配到任何已知计划类型时返回空指针</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/portal.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -205,7 +205,7 @@</div>
-<div class="sbs-row sbs-ctx">            // 5. 排序计划 -&gt; 排序算子：先递归造出子算子，再按排序键 keys_ 和 limit_ 排序截断</div>
-<div class="sbs-row sbs-ctx">            return std::make_unique&lt;SortExecutor&gt;(</div>
-<div class="sbs-row sbs-ctx">                convert_plan_executor(x-&gt;subplan_, context),</div>
-<div class="sbs-row sbs-add">                x-&gt;keys_, x-&gt;limit_, x-&gt;offset_);</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        // 未匹配到任何已知计划类型时返回空指针</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -205,7 +205,7 @@
+             // 5. 排序计划 -> 排序算子：先递归造出子算子，再按排序键 keys_ 和 limit_ 排序截断
+             return std::make_unique<SortExecutor>(
+                 convert_plan_executor(x->subplan_, context),
+-                x->keys_, x->limit_);
++                x->keys_, x->limit_, x->offset_);
+         }
+ 
+         // 未匹配到任何已知计划类型时返回空指针
+```
 
 ### `src/execution/execution_sort.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/execution/execution_sort.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -35,6 +35,7 @@</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::pair&lt;ColMeta, bool&gt;&gt; keys_;</div>
-<div class="sbs-row sbs-ctx">    std::optional&lt;size_t&gt; limit_;</div>
-<div class="sbs-row sbs-ctx">    size_t emitted_ = 0;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::unique_ptr&lt;RmRecord&gt;&gt; memory_;</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;File&gt; runs_;</div>
-<div class="sbs-row sbs-ctx">    std::priority_queue&lt;RunRow, std::vector&lt;RunRow&gt;, MergeOrder&gt; merge_{MergeOrder{this}};</div>
-<div class="sbs-hunk">@@ -116,7 +117,8 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">public:</div>
-<div class="sbs-row sbs-ctx">    SortExecutor(std::unique_ptr&lt;AbstractExecutor&gt; child, const std::vector&lt;SortKey&gt;&amp; keys,</div>
-<div class="sbs-row sbs-del">                 std::optional&lt;size_t&gt; limit) : child_(std::move(child)), limit_(limit) {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        for (const auto&amp; [column, descending] : keys) {</div>
-<div class="sbs-row sbs-ctx">            keys_.emplace_back(*get_col(child_-&gt;cols(), column), descending);</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-hunk">@@ -134,6 +136,7 @@</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">        child_-&gt;beginTuple();</div>
-<div class="sbs-row sbs-ctx">        if (keys_.empty()) {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">            return;</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">        // 结果超过内存预算时生成磁盘归并段，输出时每段只保留一行。</div>
-<div class="sbs-hunk">@@ -152,6 +155,10 @@</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            initialize_merge();</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    bool is_end() const override {</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/execution/execution_sort.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -35,6 +35,7 @@</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::pair&lt;ColMeta, bool&gt;&gt; keys_;</div>
-<div class="sbs-row sbs-ctx">    std::optional&lt;size_t&gt; limit_;</div>
-<div class="sbs-row sbs-ctx">    size_t emitted_ = 0;</div>
-<div class="sbs-row sbs-add">    size_t offset_;</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::unique_ptr&lt;RmRecord&gt;&gt; memory_;</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;File&gt; runs_;</div>
-<div class="sbs-row sbs-ctx">    std::priority_queue&lt;RunRow, std::vector&lt;RunRow&gt;, MergeOrder&gt; merge_{MergeOrder{this}};</div>
-<div class="sbs-hunk">@@ -116,7 +117,8 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">public:</div>
-<div class="sbs-row sbs-ctx">    SortExecutor(std::unique_ptr&lt;AbstractExecutor&gt; child, const std::vector&lt;SortKey&gt;&amp; keys,</div>
-<div class="sbs-row sbs-add">                 std::optional&lt;size_t&gt; limit, size_t offset = 0)</div>
-<div class="sbs-row sbs-add">        : child_(std::move(child)), limit_(limit), offset_(offset) {</div>
-<div class="sbs-row sbs-ctx">        for (const auto&amp; [column, descending] : keys) {</div>
-<div class="sbs-row sbs-ctx">            keys_.emplace_back(*get_col(child_-&gt;cols(), column), descending);</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-hunk">@@ -134,6 +136,7 @@</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">        child_-&gt;beginTuple();</div>
-<div class="sbs-row sbs-ctx">        if (keys_.empty()) {</div>
-<div class="sbs-row sbs-add">            for (size_t i = 0; i &lt; offset_ &amp;&amp; !child_-&gt;is_end(); ++i) child_-&gt;nextTuple();</div>
-<div class="sbs-row sbs-ctx">            return;</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">        // 结果超过内存预算时生成磁盘归并段，输出时每段只保留一行。</div>
-<div class="sbs-hunk">@@ -152,6 +155,10 @@</div>
-<div class="sbs-row sbs-ctx">            }</div>
-<div class="sbs-row sbs-ctx">            initialize_merge();</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-add">        for (size_t i = 0; i &lt; offset_ &amp;&amp; !is_end(); ++i) {</div>
-<div class="sbs-row sbs-add">            nextTuple();</div>
-<div class="sbs-row sbs-add">            emitted_ = 0;</div>
-<div class="sbs-row sbs-add">        }</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    bool is_end() const override {</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -35,6 +35,7 @@
+     std::vector<std::pair<ColMeta, bool>> keys_;
+     std::optional<size_t> limit_;
+     size_t emitted_ = 0;
++    size_t offset_;
+     std::vector<std::unique_ptr<RmRecord>> memory_;
+     std::vector<File> runs_;
+     std::priority_queue<RunRow, std::vector<RunRow>, MergeOrder> merge_{MergeOrder{this}};
+@@ -116,7 +117,8 @@
+ 
+ public:
+     SortExecutor(std::unique_ptr<AbstractExecutor> child, const std::vector<SortKey>& keys,
+-                 std::optional<size_t> limit) : child_(std::move(child)), limit_(limit) {
++                 std::optional<size_t> limit, size_t offset = 0)
++        : child_(std::move(child)), limit_(limit), offset_(offset) {
+         for (const auto& [column, descending] : keys) {
+             keys_.emplace_back(*get_col(child_->cols(), column), descending);
+         }
+@@ -134,6 +136,7 @@
+         }
+         child_->beginTuple();
+         if (keys_.empty()) {
++            for (size_t i = 0; i < offset_ && !child_->is_end(); ++i) child_->nextTuple();
+             return;
+         }
+         // 结果超过内存预算时生成磁盘归并段，输出时每段只保留一行。
+@@ -152,6 +155,10 @@
+             }
+             initialize_merge();
+         }
++        for (size_t i = 0; i < offset_ && !is_end(); ++i) {
++            nextTuple();
++            emitted_ = 0;
++        }
+     }
+ 
+     bool is_end() const override {
+```
 
 ## 本地测试 SQL 与输出
 

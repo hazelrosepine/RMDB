@@ -27,454 +27,227 @@
 
 ### `src/parser/lex.l`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -95,6 +95,7 @@</div>
-<div class="sbs-row sbs-ctx">"UPDATE" { return UPDATE; /* 更新记录。 */ }</div>
-<div class="sbs-row sbs-ctx">"SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }</div>
-<div class="sbs-row sbs-ctx">"SELECT" { return SELECT; /* 查询数据。 */ }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">"COUNT" { return COUNT; /* 计数聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"MIN" { return MIN; /* 最小值聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"MAX" { return MAX; /* 最大值聚合函数。 */ }</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -95,6 +95,7 @@</div>
-<div class="sbs-row sbs-ctx">"UPDATE" { return UPDATE; /* 更新记录。 */ }</div>
-<div class="sbs-row sbs-ctx">"SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }</div>
-<div class="sbs-row sbs-ctx">"SELECT" { return SELECT; /* 查询数据。 */ }</div>
-<div class="sbs-row sbs-add">"DISTINCT" { return DISTINCT; }</div>
-<div class="sbs-row sbs-ctx">"COUNT" { return COUNT; /* 计数聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"MIN" { return MIN; /* 最小值聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"MAX" { return MAX; /* 最大值聚合函数。 */ }</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -95,6 +95,7 @@
+ "UPDATE" { return UPDATE; /* 更新记录。 */ }
+ "SET" { return SET; /* 引出 UPDATE 的赋值项。 */ }
+ "SELECT" { return SELECT; /* 查询数据。 */ }
++"DISTINCT" { return DISTINCT; }
+ "COUNT" { return COUNT; /* 计数聚合函数。 */ }
+ "MIN" { return MIN; /* 最小值聚合函数。 */ }
+ "MAX" { return MAX; /* 最大值聚合函数。 */ }
+```
 
 ### `src/parser/yacc.y`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
-<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -61,6 +62,7 @@</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby&gt; order_clause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_list&gt; order_list opt_order_clause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_limit&gt; opt_limit</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_dir&gt; opt_asc_desc</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate_kind&gt; aggregateFunction</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate&gt; aggregateExpr</div>
-<div class="sbs-hunk">@@ -189,16 +191,18 @@</div>
-<div class="sbs-row sbs-ctx">        // 保留目标表、SET 赋值列表及可选的筛选条件。</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;UpdateStmt&gt;($2, $4, $5);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-del">    |   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。</div>
-<div class="sbs-row sbs-del">        $$ = std::make_shared&lt;SelectStmt&gt;($2, $4, $5, $6, $7);</div>
-<div class="sbs-row sbs-del">    }</div>
-<div class="sbs-row sbs-del">    |   SELECT aggregates FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        // 聚合 SELECT 将结果项存入 aggregates，普通输出列列表留空。</div>
-<div class="sbs-row sbs-del">        auto stmt = std::make_shared&lt;SelectStmt&gt;(std::vector&lt;std::shared_ptr&lt;Col&gt;&gt;{}, $4, $5, $6, $7);</div>
-<div class="sbs-row sbs-del">        stmt-&gt;aggregates = $2;</div>
-<div class="sbs-row sbs-ctx">        $$ = std::move(stmt);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-hunk">@@ -437,6 +441,10 @@</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;SetClause&gt;($1, $3);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 普通 SELECT 可以选择星号或列列表。空列列表代表星号，Analyze 会展开它。 */</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -32,6 +32,7 @@</div>
-<div class="sbs-row sbs-ctx">// 声明关键字记号。Flex 的规则返回这里定义的编号。</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-add">%token DISTINCT</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-ctx">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-hunk">@@ -61,6 +62,7 @@</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby&gt; order_clause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_list&gt; order_list opt_order_clause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_limit&gt; opt_limit</div>
-<div class="sbs-row sbs-add">%type &lt;sv_distinct&gt; opt_distinct</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_dir&gt; opt_asc_desc</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate_kind&gt; aggregateFunction</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate&gt; aggregateExpr</div>
-<div class="sbs-hunk">@@ -189,16 +191,18 @@</div>
-<div class="sbs-row sbs-ctx">        // 保留目标表、SET 赋值列表及可选的筛选条件。</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;UpdateStmt&gt;($2, $4, $5);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-add">    |   SELECT opt_distinct selector FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。</div>
-<div class="sbs-row sbs-add">        auto stmt = std::make_shared&lt;SelectStmt&gt;($3, $5, $6, $7, $8);</div>
-<div class="sbs-row sbs-add">        stmt-&gt;distinct = $2;</div>
-<div class="sbs-row sbs-add">        $$ = std::move(stmt);</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-add">    |   SELECT opt_distinct aggregates FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        // 聚合 SELECT 将结果项存入 aggregates，普通输出列列表留空。</div>
-<div class="sbs-row sbs-add">        auto stmt = std::make_shared&lt;SelectStmt&gt;(std::vector&lt;std::shared_ptr&lt;Col&gt;&gt;{}, $5, $6, $7, $8);</div>
-<div class="sbs-row sbs-add">        stmt-&gt;aggregates = $3;</div>
-<div class="sbs-row sbs-ctx">        $$ = std::move(stmt);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-hunk">@@ -437,6 +441,10 @@</div>
-<div class="sbs-row sbs-ctx">    {</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;SetClause&gt;($1, $3);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-add">    ;</div>
-<div class="sbs-row sbs-add">opt_distinct:</div>
-<div class="sbs-row sbs-add">        %empty { $$ = false; }</div>
-<div class="sbs-row sbs-add">    |   DISTINCT { $$ = true; }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 普通 SELECT 可以选择星号或列列表。空列列表代表星号，Analyze 会展开它。 */</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -32,6 +32,7 @@
+ // 声明关键字记号。Flex 的规则返回这里定义的编号。
+ %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
+ WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
++%token DISTINCT
+ // 声明双字符比较符、输入状态以及其余关键字。
+ %token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
+ 
+@@ -61,6 +62,7 @@
+ %type <sv_orderby> order_clause
+ %type <sv_orderby_list> order_list opt_order_clause
+ %type <sv_limit> opt_limit
++%type <sv_distinct> opt_distinct
+ %type <sv_orderby_dir> opt_asc_desc
+ %type <sv_aggregate_kind> aggregateFunction
+ %type <sv_aggregate> aggregateExpr
+@@ -189,16 +191,18 @@
+         // 保留目标表、SET 赋值列表及可选的筛选条件。
+         $$ = std::make_shared<UpdateStmt>($2, $4, $5);
+     }
+-    |   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit
++    |   SELECT opt_distinct selector FROM tableList optWhereClause opt_order_clause opt_limit
+     {
+         // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。
+-        $$ = std::make_shared<SelectStmt>($2, $4, $5, $6, $7);
+-    }
+-    |   SELECT aggregates FROM tableList optWhereClause opt_order_clause opt_limit
++        auto stmt = std::make_shared<SelectStmt>($3, $5, $6, $7, $8);
++        stmt->distinct = $2;
++        $$ = std::move(stmt);
++    }
++    |   SELECT opt_distinct aggregates FROM tableList optWhereClause opt_order_clause opt_limit
+     {
+         // 聚合 SELECT 将结果项存入 aggregates，普通输出列列表留空。
+-        auto stmt = std::make_shared<SelectStmt>(std::vector<std::shared_ptr<Col>>{}, $4, $5, $6, $7);
+-        stmt->aggregates = $2;
++        auto stmt = std::make_shared<SelectStmt>(std::vector<std::shared_ptr<Col>>{}, $5, $6, $7, $8);
++        stmt->aggregates = $3;
+         $$ = std::move(stmt);
+     }
+     ;
+@@ -437,6 +441,10 @@
+     {
+         $$ = std::make_shared<SetClause>($1, $3);
+     }
++    ;
++opt_distinct:
++        %empty { $$ = false; }
++    |   DISTINCT { $$ = true; }
+     ;
+ 
+ /* 普通 SELECT 可以选择星号或列列表。空列列表代表星号，Analyze 会展开它。 */
+```
 
 ### `src/parser/ast.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/ast.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -310,6 +310,7 @@</div>
-<div class="sbs-row sbs-ctx">    </div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;OrderBy&gt;&gt; order;  // 按优先级排列的排序键，无 ORDER BY 时为空。</div>
-<div class="sbs-row sbs-ctx">    std::optional&lt;size_t&gt; limit;  // 最多返回的行数。无值表示省略 LIMIT，0 表示最多返回零行。</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 初始化输出列、来源表、筛选条件、排序和行数上限。聚合项由对应语法规则填入。</div>
-<div class="sbs-hunk">@@ -323,7 +324,8 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// Flex 与 Bison 共用的语义值类型。每个记号或语法规则使用与其声明对应的字段。</div>
-<div class="sbs-row sbs-ctx">struct SemValue {</div>
-<div class="sbs-row sbs-del">    int sv_int;  // VALUE_INT 记号的整数值。</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    std::optional&lt;std::int64_t&gt; sv_bigint;  // VALUE_BIGINT 记号的 64 位整数，无值表示越界。</div>
-<div class="sbs-row sbs-ctx">    float sv_float;  // VALUE_FLOAT 记号的浮点值。</div>
-<div class="sbs-row sbs-ctx">    std::string sv_str;  // 标识符和字符串字面量的文本，也用于表名、列名或别名。</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/ast.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -310,6 +310,7 @@</div>
-<div class="sbs-row sbs-ctx">    </div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;std::shared_ptr&lt;OrderBy&gt;&gt; order;  // 按优先级排列的排序键，无 ORDER BY 时为空。</div>
-<div class="sbs-row sbs-ctx">    std::optional&lt;size_t&gt; limit;  // 最多返回的行数。无值表示省略 LIMIT，0 表示最多返回零行。</div>
-<div class="sbs-row sbs-add">    bool distinct = false;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 初始化输出列、来源表、筛选条件、排序和行数上限。聚合项由对应语法规则填入。</div>
-<div class="sbs-hunk">@@ -323,7 +324,8 @@</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// Flex 与 Bison 共用的语义值类型。每个记号或语法规则使用与其声明对应的字段。</div>
-<div class="sbs-row sbs-ctx">struct SemValue {</div>
-<div class="sbs-row sbs-add">    int sv_int;</div>
-<div class="sbs-row sbs-add">    bool sv_distinct = false;  // VALUE_INT 记号的整数值。</div>
-<div class="sbs-row sbs-ctx">    std::optional&lt;std::int64_t&gt; sv_bigint;  // VALUE_BIGINT 记号的 64 位整数，无值表示越界。</div>
-<div class="sbs-row sbs-ctx">    float sv_float;  // VALUE_FLOAT 记号的浮点值。</div>
-<div class="sbs-row sbs-ctx">    std::string sv_str;  // 标识符和字符串字面量的文本，也用于表名、列名或别名。</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -310,6 +310,7 @@
+     
+     std::vector<std::shared_ptr<OrderBy>> order;  // 按优先级排列的排序键，无 ORDER BY 时为空。
+     std::optional<size_t> limit;  // 最多返回的行数。无值表示省略 LIMIT，0 表示最多返回零行。
++    bool distinct = false;
+ 
+ 
+     // 初始化输出列、来源表、筛选条件、排序和行数上限。聚合项由对应语法规则填入。
+@@ -323,7 +324,8 @@
+ 
+ // Flex 与 Bison 共用的语义值类型。每个记号或语法规则使用与其声明对应的字段。
+ struct SemValue {
+-    int sv_int;  // VALUE_INT 记号的整数值。
++    int sv_int;
++    bool sv_distinct = false;  // VALUE_INT 记号的整数值。
+     std::optional<std::int64_t> sv_bigint;  // VALUE_BIGINT 记号的 64 位整数，无值表示越界。
+     float sv_float;  // VALUE_FLOAT 记号的浮点值。
+     std::string sv_str;  // 标识符和字符串字面量的文本，也用于表名、列名或别名。
+```
 
 ### `src/optimizer/plan.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/optimizer/plan.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -125,6 +125,7 @@</div>
-<div class="sbs-row sbs-ctx">        ~ProjectionPlan(){}</div>
-<div class="sbs-row sbs-ctx">        std::shared_ptr&lt;Plan&gt; subplan_;</div>
-<div class="sbs-row sbs-ctx">        std::vector&lt;TabCol&gt; sel_cols_;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        </div>
-<div class="sbs-row sbs-ctx">};</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/optimizer/plan.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -125,6 +125,7 @@</div>
-<div class="sbs-row sbs-ctx">        ~ProjectionPlan(){}</div>
-<div class="sbs-row sbs-ctx">        std::shared_ptr&lt;Plan&gt; subplan_;</div>
-<div class="sbs-row sbs-ctx">        std::vector&lt;TabCol&gt; sel_cols_;</div>
-<div class="sbs-row sbs-add">        bool distinct_ = false;</div>
-<div class="sbs-row sbs-ctx">        </div>
-<div class="sbs-row sbs-ctx">};</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -125,6 +125,7 @@
+         ~ProjectionPlan(){}
+         std::shared_ptr<Plan> subplan_;
+         std::vector<TabCol> sel_cols_;
++        bool distinct_ = false;
+         
+ };
+```
 
 ### `src/optimizer/planner.cpp`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/optimizer/planner.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -333,10 +333,11 @@</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">        return aggregate;</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-del">    plannerRoot = std::make_shared&lt;ProjectionPlan&gt;(T_Projection, std::move(plannerRoot), </div>
-<div class="sbs-row sbs-ctx">                                                        std::move(sel_cols));</div>
-<div class="sbs-row sbs-del">&nbsp;</div>
-<div class="sbs-row sbs-del">    return plannerRoot;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">}</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 查询规划总入口：根据 AST 语句类型，将语义分析生成的 Query 转换成对应的执行计划（Plan）</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/optimizer/planner.cpp</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -333,10 +333,11 @@</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-ctx">        return aggregate;</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-add">    auto proj = std::make_shared&lt;ProjectionPlan&gt;(T_Projection, std::move(plannerRoot), </div>
-<div class="sbs-row sbs-ctx">                                                        std::move(sel_cols));</div>
-<div class="sbs-row sbs-add">    proj-&gt;distinct_ = std::dynamic_pointer_cast&lt;ast::SelectStmt&gt;(query-&gt;parse)-&gt;distinct;</div>
-<div class="sbs-row sbs-add">&nbsp;</div>
-<div class="sbs-row sbs-add">    return proj;</div>
-<div class="sbs-row sbs-ctx">}</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 查询规划总入口：根据 AST 语句类型，将语义分析生成的 Query 转换成对应的执行计划（Plan）</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -333,10 +333,11 @@
+         }
+         return aggregate;
+     }
+-    plannerRoot = std::make_shared<ProjectionPlan>(T_Projection, std::move(plannerRoot), 
++    auto proj = std::make_shared<ProjectionPlan>(T_Projection, std::move(plannerRoot), 
+                                                         std::move(sel_cols));
+-
+-    return plannerRoot;
++    proj->distinct_ = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse)->distinct;
++
++    return proj;
+ }
+ 
+ // 查询规划总入口：根据 AST 语句类型，将语义分析生成的 Query 转换成对应的执行计划（Plan）
+```
 
 ### `src/portal.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/portal.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -170,7 +170,7 @@</div>
-<div class="sbs-row sbs-ctx">            // 1. 投影计划 -&gt; 投影算子：先递归造出子算子，再套一层投影（只保留 sel_cols_ 指定的列）</div>
-<div class="sbs-row sbs-ctx">            return std::make_unique&lt;ProjectionExecutor&gt;(</div>
-<div class="sbs-row sbs-ctx">                convert_plan_executor(x-&gt;subplan_, context),</div>
-<div class="sbs-row sbs-del">                x-&gt;sel_cols_);</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        } else if (auto x = std::dynamic_pointer_cast&lt;AggregatePlan&gt;(plan)) {</div>
-<div class="sbs-row sbs-ctx">            // 2. 聚合计划 -&gt; 聚合算子（COUNT / MIN / MAX / SUM / AVG 最终都落在这里）：</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/portal.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -170,7 +170,7 @@</div>
-<div class="sbs-row sbs-ctx">            // 1. 投影计划 -&gt; 投影算子：先递归造出子算子，再套一层投影（只保留 sel_cols_ 指定的列）</div>
-<div class="sbs-row sbs-ctx">            return std::make_unique&lt;ProjectionExecutor&gt;(</div>
-<div class="sbs-row sbs-ctx">                convert_plan_executor(x-&gt;subplan_, context),</div>
-<div class="sbs-row sbs-add">                x-&gt;sel_cols_, x-&gt;distinct_);</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        } else if (auto x = std::dynamic_pointer_cast&lt;AggregatePlan&gt;(plan)) {</div>
-<div class="sbs-row sbs-ctx">            // 2. 聚合计划 -&gt; 聚合算子（COUNT / MIN / MAX / SUM / AVG 最终都落在这里）：</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -170,7 +170,7 @@
+             // 1. 投影计划 -> 投影算子：先递归造出子算子，再套一层投影（只保留 sel_cols_ 指定的列）
+             return std::make_unique<ProjectionExecutor>(
+                 convert_plan_executor(x->subplan_, context),
+-                x->sel_cols_);
++                x->sel_cols_, x->distinct_);
+ 
+         } else if (auto x = std::dynamic_pointer_cast<AggregatePlan>(plan)) {
+             // 2. 聚合计划 -> 聚合算子（COUNT / MIN / MAX / SUM / AVG 最终都落在这里）：
+```
 
 ### `src/execution/executor_projection.h`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/execution/executor_projection.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -11,6 +11,7 @@</div>
-<div class="sbs-row sbs-ctx">#pragma once</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">#include &lt;cstring&gt;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">#include "execution_defs.h"</div>
-<div class="sbs-row sbs-ctx">#include "execution_manager.h"</div>
-<div class="sbs-hunk">@@ -23,11 +24,30 @@</div>
-<div class="sbs-row sbs-ctx">    std::unique_ptr&lt;AbstractExecutor&gt; prev_;        // 投影节点的儿子节点</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;ColMeta&gt; cols_;                     // 需要投影的字段</div>
-<div class="sbs-row sbs-ctx">    size_t len_;                                    // 字段总长度</div>
-<div class="sbs-row sbs-del">    std::vector&lt;size_t&gt; sel_idxs_;                  </div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">   public:</div>
-<div class="sbs-row sbs-ctx">    // 接收子算子，解析所选列的输入下标并计算投影结果的偏移及长度。</div>
-<div class="sbs-row sbs-del">    ProjectionExecutor(std::unique_ptr&lt;AbstractExecutor&gt; prev, const std::vector&lt;TabCol&gt; &amp;sel_cols) {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        prev_ = std::move(prev);</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        // 按 SELECT 列表保存子记录的列下标，并为输出记录重新计算字段偏移。</div>
-<div class="sbs-hunk">@@ -45,13 +65,24 @@</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 投影跟随子算子的游标，当前行是否有效也由子算子决定。</div>
-<div class="sbs-row sbs-del">    void beginTuple() override { prev_-&gt;beginTuple(); }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-del">    // 让子算子游标前进到下一条输入，以更新当前投影行。</div>
-<div class="sbs-row sbs-del">    void nextTuple() override { prev_-&gt;nextTuple(); }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-del">    // 从当前输入记录中按 SELECT 的列顺序复制字段，生成投影记录。</div>
-<div class="sbs-row sbs-ctx">    std::unique_ptr&lt;RmRecord&gt; Next() override {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        auto input = prev_-&gt;Next();</div>
-<div class="sbs-row sbs-ctx">        if (input == nullptr) {</div>
-<div class="sbs-row sbs-ctx">            return nullptr;</div>
-<div class="sbs-hunk">@@ -69,7 +100,8 @@</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 根据子算子的游标状态判断投影结果是否结束。</div>
-<div class="sbs-row sbs-del">    bool is_end() const override { return prev_-&gt;is_end(); }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 返回所选字段组成的输出记录长度。</div>
-<div class="sbs-row sbs-ctx">    size_t tupleLen() const override { return len_; }</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/execution/executor_projection.h</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -11,6 +11,7 @@</div>
-<div class="sbs-row sbs-ctx">#pragma once</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">#include &lt;cstring&gt;</div>
-<div class="sbs-row sbs-add">#include &lt;unordered_set&gt;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">#include "execution_defs.h"</div>
-<div class="sbs-row sbs-ctx">#include "execution_manager.h"</div>
-<div class="sbs-hunk">@@ -23,11 +24,30 @@</div>
-<div class="sbs-row sbs-ctx">    std::unique_ptr&lt;AbstractExecutor&gt; prev_;        // 投影节点的儿子节点</div>
-<div class="sbs-row sbs-ctx">    std::vector&lt;ColMeta&gt; cols_;                     // 需要投影的字段</div>
-<div class="sbs-row sbs-ctx">    size_t len_;                                    // 字段总长度</div>
-<div class="sbs-row sbs-add">    std::vector&lt;size_t&gt; sel_idxs_;</div>
-<div class="sbs-row sbs-add">    bool distinct_;</div>
-<div class="sbs-row sbs-add">    std::unordered_set&lt;std::string&gt; seen_;</div>
-<div class="sbs-row sbs-add">    std::unique_ptr&lt;RmRecord&gt; current_;</div>
-<div class="sbs-row sbs-add">&nbsp;</div>
-<div class="sbs-row sbs-add">    void advance_distinct() {</div>
-<div class="sbs-row sbs-add">        current_.reset();</div>
-<div class="sbs-row sbs-add">        while (!prev_-&gt;is_end()) {</div>
-<div class="sbs-row sbs-add">            auto row = project_current();</div>
-<div class="sbs-row sbs-add">            std::string key(row-&gt;data, len_);</div>
-<div class="sbs-row sbs-add">            for (const auto&amp; col : cols_) {</div>
-<div class="sbs-row sbs-add">                if (col.type != TYPE_FLOAT) continue;</div>
-<div class="sbs-row sbs-add">                float value; std::memcpy(&amp;value, row-&gt;data + col.offset, sizeof(value));</div>
-<div class="sbs-row sbs-add">                if (value == 0.f) { float z = 0.f; std::memcpy(&amp;key[col.offset], &amp;z, sizeof(z)); }</div>
-<div class="sbs-row sbs-add">            }</div>
-<div class="sbs-row sbs-add">            if (seen_.insert(std::move(key)).second) { current_ = std::move(row); return; }</div>
-<div class="sbs-row sbs-add">            prev_-&gt;nextTuple();</div>
-<div class="sbs-row sbs-add">        }</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">   public:</div>
-<div class="sbs-row sbs-ctx">    // 接收子算子，解析所选列的输入下标并计算投影结果的偏移及长度。</div>
-<div class="sbs-row sbs-add">    ProjectionExecutor(std::unique_ptr&lt;AbstractExecutor&gt; prev, const std::vector&lt;TabCol&gt; &amp;sel_cols,</div>
-<div class="sbs-row sbs-add">                       bool distinct = false) : distinct_(distinct) {</div>
-<div class="sbs-row sbs-ctx">        prev_ = std::move(prev);</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        // 按 SELECT 列表保存子记录的列下标，并为输出记录重新计算字段偏移。</div>
-<div class="sbs-hunk">@@ -45,13 +65,24 @@</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 投影跟随子算子的游标，当前行是否有效也由子算子决定。</div>
-<div class="sbs-row sbs-add">    void beginTuple() override {</div>
-<div class="sbs-row sbs-add">        prev_-&gt;beginTuple();</div>
-<div class="sbs-row sbs-add">        if (distinct_) { seen_.clear(); advance_distinct(); }</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-add">    void nextTuple() override {</div>
-<div class="sbs-row sbs-add">        if (is_end()) return;</div>
-<div class="sbs-row sbs-add">        prev_-&gt;nextTuple();</div>
-<div class="sbs-row sbs-add">        if (distinct_) advance_distinct();</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    std::unique_ptr&lt;RmRecord&gt; Next() override {</div>
-<div class="sbs-row sbs-add">        if (!distinct_) return project_current();</div>
-<div class="sbs-row sbs-add">        return current_ ? std::make_unique&lt;RmRecord&gt;(*current_) : nullptr;</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-add">&nbsp;</div>
-<div class="sbs-row sbs-add">   private:</div>
-<div class="sbs-row sbs-add">    std::unique_ptr&lt;RmRecord&gt; project_current() {</div>
-<div class="sbs-row sbs-ctx">        auto input = prev_-&gt;Next();</div>
-<div class="sbs-row sbs-ctx">        if (input == nullptr) {</div>
-<div class="sbs-row sbs-ctx">            return nullptr;</div>
-<div class="sbs-hunk">@@ -69,7 +100,8 @@</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 根据子算子的游标状态判断投影结果是否结束。</div>
-<div class="sbs-row sbs-add">   public:</div>
-<div class="sbs-row sbs-add">    bool is_end() const override { return distinct_ ? !current_ : prev_-&gt;is_end(); }</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    // 返回所选字段组成的输出记录长度。</div>
-<div class="sbs-row sbs-ctx">    size_t tupleLen() const override { return len_; }</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -11,6 +11,7 @@
+ #pragma once
+ 
+ #include <cstring>
++#include <unordered_set>
+ 
+ #include "execution_defs.h"
+ #include "execution_manager.h"
+@@ -23,11 +24,30 @@
+     std::unique_ptr<AbstractExecutor> prev_;        // 投影节点的儿子节点
+     std::vector<ColMeta> cols_;                     // 需要投影的字段
+     size_t len_;                                    // 字段总长度
+-    std::vector<size_t> sel_idxs_;                  
++    std::vector<size_t> sel_idxs_;
++    bool distinct_;
++    std::unordered_set<std::string> seen_;
++    std::unique_ptr<RmRecord> current_;
++
++    void advance_distinct() {
++        current_.reset();
++        while (!prev_->is_end()) {
++            auto row = project_current();
++            std::string key(row->data, len_);
++            for (const auto& col : cols_) {
++                if (col.type != TYPE_FLOAT) continue;
++                float value; std::memcpy(&value, row->data + col.offset, sizeof(value));
++                if (value == 0.f) { float z = 0.f; std::memcpy(&key[col.offset], &z, sizeof(z)); }
++            }
++            if (seen_.insert(std::move(key)).second) { current_ = std::move(row); return; }
++            prev_->nextTuple();
++        }
++    }
+ 
+    public:
+     // 接收子算子，解析所选列的输入下标并计算投影结果的偏移及长度。
+-    ProjectionExecutor(std::unique_ptr<AbstractExecutor> prev, const std::vector<TabCol> &sel_cols) {
++    ProjectionExecutor(std::unique_ptr<AbstractExecutor> prev, const std::vector<TabCol> &sel_cols,
++                       bool distinct = false) : distinct_(distinct) {
+         prev_ = std::move(prev);
+ 
+         // 按 SELECT 列表保存子记录的列下标，并为输出记录重新计算字段偏移。
+@@ -45,13 +65,24 @@
+     }
+ 
+     // 投影跟随子算子的游标，当前行是否有效也由子算子决定。
+-    void beginTuple() override { prev_->beginTuple(); }
++    void beginTuple() override {
++        prev_->beginTuple();
++        if (distinct_) { seen_.clear(); advance_distinct(); }
++    }
+ 
+-    // 让子算子游标前进到下一条输入，以更新当前投影行。
+-    void nextTuple() override { prev_->nextTuple(); }
++    void nextTuple() override {
++        if (is_end()) return;
++        prev_->nextTuple();
++        if (distinct_) advance_distinct();
++    }
+ 
+-    // 从当前输入记录中按 SELECT 的列顺序复制字段，生成投影记录。
+     std::unique_ptr<RmRecord> Next() override {
++        if (!distinct_) return project_current();
++        return current_ ? std::make_unique<RmRecord>(*current_) : nullptr;
++    }
++
++   private:
++    std::unique_ptr<RmRecord> project_current() {
+         auto input = prev_->Next();
+         if (input == nullptr) {
+             return nullptr;
+@@ -69,7 +100,8 @@
+     }
+ 
+     // 根据子算子的游标状态判断投影结果是否结束。
+-    bool is_end() const override { return prev_->is_end(); }
++   public:
++    bool is_end() const override { return distinct_ ? !current_ : prev_->is_end(); }
+ 
+     // 返回所选字段组成的输出记录长度。
+     size_t tupleLen() const override { return len_; }
+```
 
 ## 本地测试 SQL 与输出
 

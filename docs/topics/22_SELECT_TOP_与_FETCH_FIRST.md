@@ -24,195 +24,104 @@
 
 ### `src/parser/lex.l`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -101,6 +101,13 @@</div>
-<div class="sbs-row sbs-ctx">"SUM" { return SUM; /* 求和聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"AS" { return AS; /* 引出聚合结果的别名。 */ }</div>
-<div class="sbs-row sbs-ctx">"LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">"INT" { return INT; /* 整数列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"DATETIME" { return DATETIME; /* 日期时间列类型。 */ }</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/lex.l</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -101,6 +101,13 @@</div>
-<div class="sbs-row sbs-ctx">"SUM" { return SUM; /* 求和聚合函数。 */ }</div>
-<div class="sbs-row sbs-ctx">"AS" { return AS; /* 引出聚合结果的别名。 */ }</div>
-<div class="sbs-row sbs-ctx">"LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }</div>
-<div class="sbs-row sbs-add">"TOP" { return TOP; }</div>
-<div class="sbs-row sbs-add">"FETCH" { return FETCH; }</div>
-<div class="sbs-row sbs-add">"FIRST" { return FIRST; }</div>
-<div class="sbs-row sbs-add">"NEXT" { return NEXT; }</div>
-<div class="sbs-row sbs-add">"ROW" { return ROW; }</div>
-<div class="sbs-row sbs-add">"ROWS" { return ROWS; }</div>
-<div class="sbs-row sbs-add">"ONLY" { return ONLY; }</div>
-<div class="sbs-row sbs-ctx">"INT" { return INT; /* 整数列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }</div>
-<div class="sbs-row sbs-ctx">"DATETIME" { return DATETIME; /* 日期时间列类型。 */ }</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -101,6 +101,13 @@
+ "SUM" { return SUM; /* 求和聚合函数。 */ }
+ "AS" { return AS; /* 引出聚合结果的别名。 */ }
+ "LIMIT" { return LIMIT; /* 引出查询返回行数的上限。 */ }
++"TOP" { return TOP; }
++"FETCH" { return FETCH; }
++"FIRST" { return FIRST; }
++"NEXT" { return NEXT; }
++"ROW" { return ROW; }
++"ROWS" { return ROWS; }
++"ONLY" { return ONLY; }
+ "INT" { return INT; /* 整数列类型。 */ }
+ "BIGINT" { return BIGINT; /* 64 位整数列类型。 */ }
+ "DATETIME" { return DATETIME; /* 日期时间列类型。 */ }
+```
 
 ### `src/parser/yacc.y`
 
-<div class="sbs-diff">
-<div class="sbs-pane sbs-left">
-<div class="sbs-head">修改前 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -33,7 +33,7 @@</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-del">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。</div>
-<div class="sbs-row sbs-ctx">%token &lt;sv_str&gt; IDENTIFIER VALUE_STRING</div>
-<div class="sbs-hunk">@@ -60,7 +60,7 @@</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_conds&gt; whereClause optWhereClause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby&gt; order_clause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_list&gt; order_list opt_order_clause</div>
-<div class="sbs-row sbs-del">%type &lt;sv_limit&gt; opt_limit</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_dir&gt; opt_asc_desc</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate_kind&gt; aggregateFunction</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate&gt; aggregateExpr</div>
-<div class="sbs-hunk">@@ -189,16 +189,20 @@</div>
-<div class="sbs-row sbs-ctx">        // 保留目标表、SET 赋值列表及可选的筛选条件。</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;UpdateStmt&gt;($2, $4, $5);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-del">    |   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-del">    {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。</div>
-<div class="sbs-row sbs-del">        $$ = std::make_shared&lt;SelectStmt&gt;($2, $4, $5, $6, $7);</div>
-<div class="sbs-row sbs-del">    }</div>
-<div class="sbs-row sbs-del">    |   SELECT aggregates FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-del">    {</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">        // 聚合 SELECT 将结果项存入 aggregates，普通输出列列表留空。</div>
-<div class="sbs-row sbs-del">        auto stmt = std::make_shared&lt;SelectStmt&gt;(std::vector&lt;std::shared_ptr&lt;Col&gt;&gt;{}, $4, $5, $6, $7);</div>
-<div class="sbs-row sbs-del">        stmt-&gt;aggregates = $2;</div>
-<div class="sbs-row sbs-ctx">        $$ = std::move(stmt);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-hunk">@@ -475,6 +479,17 @@</div>
-<div class="sbs-row sbs-ctx">        order_clause { $$ = {$1}; }</div>
-<div class="sbs-row sbs-ctx">    |   order_list ',' order_clause { $$.push_back($3); }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 解析可选的行数上限，接受能表示为 INT 或 BIGINT 的非负整数。 */</div>
-<div class="sbs-row sbs-ctx">opt_limit:</div>
-<div class="sbs-hunk">@@ -491,6 +506,11 @@</div>
-<div class="sbs-row sbs-ctx">            if (!$2 || *$2 &lt; 0) { YYERROR; }</div>
-<div class="sbs-row sbs-ctx">            $$ = static_cast&lt;size_t&gt;(*$2);</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-empty">&nbsp;</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 为单列及其可选的排序方向构造一个 OrderBy 节点。 */</div>
-</div></div>
-</div>
-<div class="sbs-pane sbs-right">
-<div class="sbs-head">修改后 <code>src/parser/yacc.y</code></div>
-<div class="sbs-body"><div class="sbs-lines">
-<div class="sbs-hunk">@@ -33,7 +33,7 @@</div>
-<div class="sbs-row sbs-ctx">%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY</div>
-<div class="sbs-row sbs-ctx">WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY</div>
-<div class="sbs-row sbs-ctx">// 声明双字符比较符、输入状态以及其余关键字。</div>
-<div class="sbs-row sbs-add">%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT TOP FETCH FIRST NEXT ROW ROWS ONLY</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">// 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。</div>
-<div class="sbs-row sbs-ctx">%token &lt;sv_str&gt; IDENTIFIER VALUE_STRING</div>
-<div class="sbs-hunk">@@ -60,7 +60,7 @@</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_conds&gt; whereClause optWhereClause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby&gt; order_clause</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_list&gt; order_list opt_order_clause</div>
-<div class="sbs-row sbs-add">%type &lt;sv_limit&gt; opt_limit opt_top</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_orderby_dir&gt; opt_asc_desc</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate_kind&gt; aggregateFunction</div>
-<div class="sbs-row sbs-ctx">%type &lt;sv_aggregate&gt; aggregateExpr</div>
-<div class="sbs-hunk">@@ -189,16 +189,20 @@</div>
-<div class="sbs-row sbs-ctx">        // 保留目标表、SET 赋值列表及可选的筛选条件。</div>
-<div class="sbs-row sbs-ctx">        $$ = std::make_shared&lt;UpdateStmt&gt;($2, $4, $5);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-add">    |   SELECT opt_top selector FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-add">    {</div>
-<div class="sbs-row sbs-add">        std::optional&lt;size_t&gt; lim = $8;</div>
-<div class="sbs-row sbs-add">        if ($2) lim = lim ? std::optional&lt;size_t&gt;(std::min(*$2, *lim)) : $2;</div>
-<div class="sbs-row sbs-ctx">        // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。</div>
-<div class="sbs-row sbs-add">        $$ = std::make_shared&lt;SelectStmt&gt;($3, $5, $6, $7, lim);</div>
-<div class="sbs-row sbs-add">    }</div>
-<div class="sbs-row sbs-add">    |   SELECT opt_top aggregates FROM tableList optWhereClause opt_order_clause opt_limit</div>
-<div class="sbs-row sbs-add">    {</div>
-<div class="sbs-row sbs-add">        std::optional&lt;size_t&gt; lim = $8;</div>
-<div class="sbs-row sbs-add">        if ($2) lim = lim ? std::optional&lt;size_t&gt;(std::min(*$2, *lim)) : $2;</div>
-<div class="sbs-row sbs-ctx">        // 聚合 SELECT 将结果项存入 aggregates，普通输出列列表留空。</div>
-<div class="sbs-row sbs-add">        auto stmt = std::make_shared&lt;SelectStmt&gt;(std::vector&lt;std::shared_ptr&lt;Col&gt;&gt;{}, $5, $6, $7, lim);</div>
-<div class="sbs-row sbs-add">        stmt-&gt;aggregates = $3;</div>
-<div class="sbs-row sbs-ctx">        $$ = std::move(stmt);</div>
-<div class="sbs-row sbs-ctx">    }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-hunk">@@ -475,6 +479,17 @@</div>
-<div class="sbs-row sbs-ctx">        order_clause { $$ = {$1}; }</div>
-<div class="sbs-row sbs-ctx">    |   order_list ',' order_clause { $$.push_back($3); }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-add">opt_top:</div>
-<div class="sbs-row sbs-add">        %empty { $$ = std::nullopt; }</div>
-<div class="sbs-row sbs-add">    |   TOP VALUE_INT</div>
-<div class="sbs-row sbs-add">        {</div>
-<div class="sbs-row sbs-add">            if ($2 &lt; 0) { YYERROR; }</div>
-<div class="sbs-row sbs-add">            $$ = static_cast&lt;size_t&gt;($2);</div>
-<div class="sbs-row sbs-add">        }</div>
-<div class="sbs-row sbs-add">    ;</div>
-<div class="sbs-row sbs-add">&nbsp;</div>
-<div class="sbs-row sbs-add">first_or_next: FIRST | NEXT ;</div>
-<div class="sbs-row sbs-add">row_or_rows: ROW | ROWS ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 解析可选的行数上限，接受能表示为 INT 或 BIGINT 的非负整数。 */</div>
-<div class="sbs-row sbs-ctx">opt_limit:</div>
-<div class="sbs-hunk">@@ -491,6 +506,11 @@</div>
-<div class="sbs-row sbs-ctx">            if (!$2 || *$2 &lt; 0) { YYERROR; }</div>
-<div class="sbs-row sbs-ctx">            $$ = static_cast&lt;size_t&gt;(*$2);</div>
-<div class="sbs-row sbs-ctx">        }</div>
-<div class="sbs-row sbs-add">    |   FETCH first_or_next VALUE_INT row_or_rows ONLY</div>
-<div class="sbs-row sbs-add">        {</div>
-<div class="sbs-row sbs-add">            if ($3 &lt; 0) { YYERROR; }</div>
-<div class="sbs-row sbs-add">            $$ = static_cast&lt;size_t&gt;($3);</div>
-<div class="sbs-row sbs-add">        }</div>
-<div class="sbs-row sbs-ctx">    ;</div>
-<div class="sbs-row sbs-ctx">&nbsp;</div>
-<div class="sbs-row sbs-ctx">/* 为单列及其可选的排序方向构造一个 OrderBy 节点。 */</div>
-</div></div>
-</div>
-</div>
+```diff
+@@ -33,7 +33,7 @@
+ %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
+ WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY
+ // 声明双字符比较符、输入状态以及其余关键字。
+-%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT
++%token LEQ NEQ GEQ T_EOF INVALID_INPUT BIGINT DATETIME COUNT MIN MAX SUM AS LIMIT TOP FETCH FIRST NEXT ROW ROWS ONLY
+ 
+ // 尖括号内是 ast::SemValue 的字段名，给带有实际值的记号指定存放位置。
+ %token <sv_str> IDENTIFIER VALUE_STRING
+@@ -60,7 +60,7 @@
+ %type <sv_conds> whereClause optWhereClause
+ %type <sv_orderby> order_clause
+ %type <sv_orderby_list> order_list opt_order_clause
+-%type <sv_limit> opt_limit
++%type <sv_limit> opt_limit opt_top
+ %type <sv_orderby_dir> opt_asc_desc
+ %type <sv_aggregate_kind> aggregateFunction
+ %type <sv_aggregate> aggregateExpr
+@@ -189,16 +189,20 @@
+         // 保留目标表、SET 赋值列表及可选的筛选条件。
+         $$ = std::make_shared<UpdateStmt>($2, $4, $5);
+     }
+-    |   SELECT selector FROM tableList optWhereClause opt_order_clause opt_limit
+-    {
++    |   SELECT opt_top selector FROM tableList optWhereClause opt_order_clause opt_limit
++    {
++        std::optional<size_t> lim = $8;
++        if ($2) lim = lim ? std::optional<size_t>(std::min(*$2, *lim)) : $2;
+         // 普通 SELECT 保存输出列、来源表、过滤、排序和行数上限。
+-        $$ = std::make_shared<SelectStmt>($2, $4, $5, $6, $7);
+-    }
+-    |   SELECT aggregates FROM tableList optWhereClause opt_order_clause opt_limit
+-    {
++        $$ = std::make_shared<SelectStmt>($3, $5, $6, $7, lim);
++    }
++    |   SELECT opt_top aggregates FROM tableList optWhereClause opt_order_clause opt_limit
++    {
++        std::optional<size_t> lim = $8;
++        if ($2) lim = lim ? std::optional<size_t>(std::min(*$2, *lim)) : $2;
+         // 聚合 SELECT 将结果项存入 aggregates，普通输出列列表留空。
+-        auto stmt = std::make_shared<SelectStmt>(std::vector<std::shared_ptr<Col>>{}, $4, $5, $6, $7);
+-        stmt->aggregates = $2;
++        auto stmt = std::make_shared<SelectStmt>(std::vector<std::shared_ptr<Col>>{}, $5, $6, $7, lim);
++        stmt->aggregates = $3;
+         $$ = std::move(stmt);
+     }
+     ;
+@@ -475,6 +479,17 @@
+         order_clause { $$ = {$1}; }
+     |   order_list ',' order_clause { $$.push_back($3); }
+     ;
++opt_top:
++        %empty { $$ = std::nullopt; }
++    |   TOP VALUE_INT
++        {
++            if ($2 < 0) { YYERROR; }
++            $$ = static_cast<size_t>($2);
++        }
++    ;
++
++first_or_next: FIRST | NEXT ;
++row_or_rows: ROW | ROWS ;
+ 
+ /* 解析可选的行数上限，接受能表示为 INT 或 BIGINT 的非负整数。 */
+ opt_limit:
+@@ -491,6 +506,11 @@
+             if (!$2 || *$2 < 0) { YYERROR; }
+             $$ = static_cast<size_t>(*$2);
+         }
++    |   FETCH first_or_next VALUE_INT row_or_rows ONLY
++        {
++            if ($3 < 0) { YYERROR; }
++            $$ = static_cast<size_t>($3);
++        }
+     ;
+ 
+ /* 为单列及其可选的排序方向构造一个 OrderBy 节点。 */
+```
 
 ## 本地测试 SQL 与输出
 

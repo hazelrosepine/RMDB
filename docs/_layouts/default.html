@@ -250,6 +250,184 @@
               setMobileOpen(false);
             }
           });
+
+          /* Upgrade fenced ```diff blocks into dark side-by-side panels on GitHub Pages */
+          function makeEl(tag, cls, text) {
+            var el = document.createElement(tag);
+            if (cls) el.className = cls;
+            if (text !== undefined) el.textContent = text;
+            return el;
+          }
+
+          function pairHunk(items) {
+            var rows = [];
+            var i = 0;
+            while (i < items.length) {
+              var it = items[i];
+              if (it.k === 'ctx') {
+                rows.push(['ctx', it.t, 'ctx', it.t]);
+                i++;
+              } else if (it.k === 'del') {
+                var dels = [];
+                while (i < items.length && items[i].k === 'del') { dels.push(items[i].t); i++; }
+                var adds = [];
+                while (i < items.length && items[i].k === 'add') { adds.push(items[i].t); i++; }
+                var m = Math.max(dels.length, adds.length);
+                for (var k = 0; k < m; k++) {
+                  rows.push([
+                    k < dels.length ? 'del' : 'empty', k < dels.length ? dels[k] : '',
+                    k < adds.length ? 'add' : 'empty', k < adds.length ? adds[k] : ''
+                  ]);
+                }
+              } else if (it.k === 'add') {
+                while (i < items.length && items[i].k === 'add') {
+                  rows.push(['empty', '', 'add', items[i].t]);
+                  i++;
+                }
+              } else {
+                i++;
+              }
+            }
+            return rows;
+          }
+
+          function buildRow(kind, text) {
+            if (kind === 'empty') return makeEl('div', 'sbs-row sbs-empty', '\u00A0');
+            var cls = kind === 'del' ? 'sbs-del' : (kind === 'add' ? 'sbs-add' : 'sbs-ctx');
+            return makeEl('div', 'sbs-row ' + cls, text === '' ? '\u00A0' : text);
+          }
+
+          function detectDiffMeta(blockEl) {
+            var filePath = '代码改动';
+            var isNew = false;
+            var sib = blockEl.previousElementSibling;
+            for (var steps = 0; steps < 4 && sib; steps++, sib = sib.previousElementSibling) {
+              if (sib.tagName === 'H3') {
+                var codeEl = sib.querySelector('code');
+                var raw = (sib.textContent || '').trim();
+                if (raw.indexOf('新增文件') !== -1) isNew = true;
+                filePath = codeEl ? (codeEl.textContent || '').trim() : raw.replace(/（新增文件）/g, '').trim();
+                break;
+              }
+              var modCode = sib.querySelector && sib.querySelector('code');
+              if (modCode && (sib.textContent || '').indexOf('修改文件') !== -1) {
+                filePath = (modCode.textContent || '').trim().split(/\s+/)[0].replace(/[,;:]+$/, '');
+                break;
+              }
+            }
+            return { filePath: filePath || '代码改动', isNew: isNew };
+          }
+
+          var diffBlocks = document.querySelectorAll('main.doc-main div.language-diff');
+          for (var db = 0; db < diffBlocks.length; db++) {
+            var wrap = diffBlocks[db];
+            var codeNode = wrap.querySelector('pre code');
+            if (!codeNode) continue;
+            var rawText = (codeNode.textContent || '').replace(/\r\n/g, '\n');
+            if (rawText.endsWith('\n')) rawText = rawText.slice(0, -1);
+            var lines = rawText.split('\n');
+            var meta = detectDiffMeta(wrap);
+
+            var hunks = [];
+            var curHdr = null;
+            var curItems = [];
+            var hasDelOrCtx = false;
+            var firstHdrZero = false;
+
+            function flushHunk() {
+              if (curHdr !== null && curItems.length) {
+                hunks.push({ hdr: curHdr, rows: pairHunk(curItems) });
+              }
+              curHdr = null;
+              curItems = [];
+            }
+
+            for (var ln = 0; ln < lines.length; ln++) {
+              var s = lines[ln];
+              if (s.indexOf('@@') === 0) {
+                flushHunk();
+                var mh = s.match(/^(@@[^@]+@@)/);
+                curHdr = mh ? mh[1] : s;
+                if (hunks.length === 0 && /^@@\s*-0,0\s+\+/.test(curHdr)) firstHdrZero = true;
+                continue;
+              }
+              if (curHdr === null) curHdr = '@@ ... @@';
+              if (s.indexOf('+') === 0) {
+                curItems.push({ k: 'add', t: s.slice(1) });
+              } else if (s.indexOf('-') === 0) {
+                hasDelOrCtx = true;
+                curItems.push({ k: 'del', t: s.slice(1) });
+              } else if (s.indexOf(' ') === 0) {
+                hasDelOrCtx = true;
+                curItems.push({ k: 'ctx', t: s.slice(1) });
+              } else if (s === '') {
+                curItems.push({ k: 'ctx', t: '' });
+              } else if (s.indexOf('\\ No newline') === 0) {
+                continue;
+              } else {
+                hasDelOrCtx = true;
+                curItems.push({ k: 'ctx', t: s });
+              }
+            }
+            flushHunk();
+            if (!hunks.length) continue;
+
+            var isNew = meta.isNew || (firstHdrZero && !hasDelOrCtx);
+            var container = makeEl('div', isNew ? 'sbs-diff sbs-single' : 'sbs-diff');
+
+            if (isNew) {
+              var pane = makeEl('div', 'sbs-pane sbs-right');
+              var head = makeEl('div', 'sbs-head');
+              head.appendChild(document.createTextNode('新增文件 '));
+              head.appendChild(makeEl('code', '', meta.filePath));
+              var body = makeEl('div', 'sbs-body');
+              var linesBox = makeEl('div', 'sbs-lines');
+              for (var h = 0; h < hunks.length; h++) {
+                linesBox.appendChild(makeEl('div', 'sbs-hunk', hunks[h].hdr));
+                for (var r = 0; r < hunks[h].rows.length; r++) {
+                  var row = hunks[h].rows[r];
+                  linesBox.appendChild(row[2] !== 'empty' ? buildRow(row[2], row[3]) : buildRow(row[0], row[1]));
+                }
+              }
+              body.appendChild(linesBox);
+              pane.appendChild(head);
+              pane.appendChild(body);
+              container.appendChild(pane);
+            } else {
+              var lPane = makeEl('div', 'sbs-pane sbs-left');
+              var lHead = makeEl('div', 'sbs-head');
+              lHead.appendChild(document.createTextNode('修改前 '));
+              lHead.appendChild(makeEl('code', '', meta.filePath));
+              var lBody = makeEl('div', 'sbs-body');
+              var lLines = makeEl('div', 'sbs-lines');
+
+              var rPane = makeEl('div', 'sbs-pane sbs-right');
+              var rHead = makeEl('div', 'sbs-head');
+              rHead.appendChild(document.createTextNode('修改后 '));
+              rHead.appendChild(makeEl('code', '', meta.filePath));
+              var rBody = makeEl('div', 'sbs-body');
+              var rLines = makeEl('div', 'sbs-lines');
+
+              for (var hi = 0; hi < hunks.length; hi++) {
+                lLines.appendChild(makeEl('div', 'sbs-hunk', hunks[hi].hdr));
+                rLines.appendChild(makeEl('div', 'sbs-hunk', hunks[hi].hdr));
+                for (var ri = 0; ri < hunks[hi].rows.length; ri++) {
+                  var pair = hunks[hi].rows[ri];
+                  lLines.appendChild(buildRow(pair[0], pair[1]));
+                  rLines.appendChild(buildRow(pair[2], pair[3]));
+                }
+              }
+              lBody.appendChild(lLines);
+              lPane.appendChild(lHead);
+              lPane.appendChild(lBody);
+              rBody.appendChild(rLines);
+              rPane.appendChild(rHead);
+              rPane.appendChild(rBody);
+              container.appendChild(lPane);
+              container.appendChild(rPane);
+            }
+            wrap.parentNode.replaceChild(container, wrap);
+          }
         })();
       </script>
     {% else %}
