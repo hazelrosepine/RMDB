@@ -1,0 +1,7 @@
+title: "RMDB 实现与整理资料"
+description: "RMDB 关系型数据库实验实现记录、代码 Diff 与 SQL 验收手册"
+theme: jekyll-theme-cayman
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
