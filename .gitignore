@@ -21,3 +21,10 @@ cmake-build-*/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# RMDB runtime artifacts
+output.txt
+testdb/
+*_db/
+*.db
+
