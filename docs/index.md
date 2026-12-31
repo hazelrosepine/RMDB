@@ -3,24 +3,10 @@ layout: default
 title: RMDB 备赛开发手记
 ---
 
-记录我在基于 RucBase / RMDB（C++17）备赛开发过程中的功能实现思路、左右对照代码改动与本地 SQL 实测输出（共 **7 个模块 · 78 篇笔记**），方便复盘查漏，也分享给同样在折腾数据库内核的同学交流参考。
-
 - [GitHub 仓库](https://github.com/hazelrosepine/RMDB)
 - [系统架构梳理](architecture.md)
 
-<div class="module-pills">
-<a href="#mod-1">1. 比较运算与 WHERE</a>
-<a href="#mod-2">2. 聚合、排序和去重</a>
-<a href="#mod-3">3. 数据类型和约束</a>
-<a href="#mod-4">4. 标量表达式</a>
-<a href="#mod-5">5. 连接和集合</a>
-<a href="#mod-6">6. 表管理、数据写入和诊断</a>
-<a href="#mod-7">7. 事务与恢复</a>
-</div>
-
 ## 功能开发笔记目录
-
-<a id="mod-1"></a>
 
 ### 模块 1：比较运算与 WHERE（12 篇）
 
@@ -38,8 +24,6 @@ title: RMDB 备赛开发手记
 | 10 | [非相关 EXISTS 与 NOT EXISTS](topics/10_非相关_EXISTS_与_NOT_EXISTS.md) | `EXISTS (SELECT ...)/NOT EXISTS (SELECT ...)` | 相关 EXISTS |
 | 11 | [相关子查询 Correlated Subquery](topics/11_相关子查询_Correlated_Subquery.md) | `EXISTS (... outer.k = inner.k)` | 非相关子查询 |
 | 12 | [非相关 ANY 与 ALL 量化比较](topics/12_非相关_ANY_与_ALL_量化比较.md) | `... > ANY (SELECT ...)/... > ALL (SELECT ...)` | IN / NOT IN 子查询 |
-
-<a id="mod-2"></a>
 
 ### 模块 2：聚合、排序和去重（14 篇）
 
@@ -60,8 +44,6 @@ title: RMDB 备赛开发手记
 | 25 | [MEDIAN 中位数聚合](topics/25_MEDIAN_中位数聚合.md) | `MEDIAN(col)` | AVG / VARIANCE |
 | 26 | [GROUP_CONCAT 字符串拼接聚合](topics/26_GROUP_CONCAT_字符串拼接聚合.md) | `GROUP_CONCAT(col)` | GROUP BY |
 
-<a id="mod-3"></a>
-
 ### 模块 3：数据类型和约束（13 篇）
 
 | # | 功能笔记 | 涉及语法 / 示例 | 相关特性 |
@@ -80,8 +62,6 @@ title: RMDB 备赛开发手记
 | 38 | [TINYINT 与 SMALLINT 短整型](topics/38_TINYINT_与_SMALLINT_短整型.md) | `col TINYINT/col SMALLINT` | INT / BIGINT |
 | 39 | [YEAR 与 TIMESTAMP 时间类型](topics/39_YEAR_与_TIMESTAMP_时间类型.md) | `col YEAR/col TIMESTAMP` | DATE / TIME / DATETIME |
 
-<a id="mod-4"></a>
-
 ### 模块 4：标量表达式（10 篇）
 
 | # | 功能笔记 | 涉及语法 / 示例 | 相关特性 |
@@ -96,8 +76,6 @@ title: RMDB 备赛开发手记
 | 47 | [CEIL 与 FLOOR 取整函数](topics/47_CEIL_与_FLOOR_取整函数.md) | `CEIL(x)/FLOOR(x)` | CEILING / ROUND |
 | 48 | [SUBSTR、CONCAT 与 TRIM 字符串函数](topics/48_SUBSTR_CONCAT_与_TRIM_字符串函数.md) | `SUBSTR(...)/CONCAT(...)/TRIM(...)` | SUBSTRING / UPPER / LOWER |
 | 49 | [NOW 当前时间函数](topics/49_NOW_当前时间函数.md) | `NOW()` | DATETIME |
-
-<a id="mod-5"></a>
 
 ### 模块 5：连接和集合（11 篇）
 
@@ -114,8 +92,6 @@ title: RMDB 备赛开发手记
 | 58 | [ANTI JOIN 反连接](topics/58_ANTI_JOIN_反连接.md) | `t1 ANTI JOIN t2 ON ...` | SEMI JOIN |
 | 59 | [INTERSECT 集合交集](topics/59_INTERSECT_集合交集.md) | `SELECT ... INTERSECT SELECT ...` | UNION / EXCEPT |
 | 60 | [EXCEPT 集合差集](topics/60_EXCEPT_集合差集.md) | `SELECT ... EXCEPT SELECT ...` | UNION / INTERSECT |
-
-<a id="mod-6"></a>
 
 ### 模块 6：表管理、数据写入和诊断（16 篇）
 
@@ -137,8 +113,6 @@ title: RMDB 备赛开发手记
 | 74 | [SHOW COLUMNS 与 SHOW STATS](topics/74_SHOW_COLUMNS_与_SHOW_STATS.md) | `SHOW COLUMNS / STATS FROM t` | DESC / SHOW INDEX |
 | 75 | [UPDATE / DELETE 支持 ORDER BY 与 LIMIT](topics/75_UPDATE_DELETE_支持_ORDER_BY_与_LIMIT.md) | `UPDATE/DELETE ... ORDER BY ... LIMIT n` | SELECT ORDER BY / LIMIT |
 | 76 | [LOAD DATA INFILE](topics/76_LOAD_DATA_INFILE.md) | `LOAD DATA INFILE '...' INTO TABLE ...` | — |
-
-<a id="mod-7"></a>
 
 ### 模块 7：事务与恢复（2 篇）
 

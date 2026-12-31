@@ -1,0 +1,120 @@
+<nav class="sb-nav">
+<div class="sb-top-links">
+<a href="{{ '/' | relative_url }}">← 返回目录首页</a>
+<a href="{{ '/architecture.html' | relative_url }}">系统架构梳理</a>
+</div>
+<details class="sb-group" open>
+<summary>模块 1：比较运算与 WHERE（12）</summary>
+<ul class="sb-list">
+<li><a href="{{ '/topics/01_%E4%B8%8D%E7%AD%89%E5%8F%B7_neq.html' | relative_url }}">01 不等号 !=</a></li>
+<li><a href="{{ '/topics/02_BETWEEN_%E4%B8%8E%E9%97%AD%E5%8C%BA%E9%97%B4.html' | relative_url }}">02 BETWEEN 与闭区间</a></li>
+<li><a href="{{ '/topics/03_NOT_BETWEEN_%E5%90%A6%E5%AE%9A%E9%97%AD%E5%8C%BA%E9%97%B4.html' | relative_url }}">03 NOT BETWEEN 否定闭区间</a></li>
+<li><a href="{{ '/topics/04_LIKE_%E4%B8%8E_NOT_LIKE.html' | relative_url }}">04 LIKE 与 NOT LIKE</a></li>
+<li><a href="{{ '/topics/05_IN_%E4%B8%8E_NOT_IN_%E5%AD%97%E9%9D%A2%E9%87%8F%E5%88%97%E8%A1%A8.html' | relative_url }}">05 IN 与 NOT IN 字面量列表</a></li>
+<li><a href="{{ '/topics/06_OR_NOT_%E5%92%8C%E6%8B%AC%E5%8F%B7.html' | relative_url }}">06 OR、NOT 和括号</a></li>
+<li><a href="{{ '/topics/07_NULL_%E5%80%BC_IS_NULL_%E4%B8%8E_IS_NOT_NULL.html' | relative_url }}">07 NULL 值、IS NULL 与 IS NOT NULL</a></li>
+<li><a href="{{ '/topics/08_%E9%9D%9E%E7%9B%B8%E5%85%B3%E6%A0%87%E9%87%8F%E5%AD%90%E6%9F%A5%E8%AF%A2.html' | relative_url }}">08 非相关标量子查询</a></li>
+<li><a href="{{ '/topics/09_%E9%9D%9E%E7%9B%B8%E5%85%B3_IN_%E4%B8%8E_NOT_IN_%E5%AD%90%E6%9F%A5%E8%AF%A2.html' | relative_url }}">09 非相关 IN 与 NOT IN 子查询</a></li>
+<li><a href="{{ '/topics/10_%E9%9D%9E%E7%9B%B8%E5%85%B3_EXISTS_%E4%B8%8E_NOT_EXISTS.html' | relative_url }}">10 非相关 EXISTS 与 NOT EXISTS</a></li>
+<li><a href="{{ '/topics/11_%E7%9B%B8%E5%85%B3%E5%AD%90%E6%9F%A5%E8%AF%A2_Correlated_Subquery.html' | relative_url }}">11 相关子查询 Correlated Subquery</a></li>
+<li><a href="{{ '/topics/12_%E9%9D%9E%E7%9B%B8%E5%85%B3_ANY_%E4%B8%8E_ALL_%E9%87%8F%E5%8C%96%E6%AF%94%E8%BE%83.html' | relative_url }}">12 非相关 ANY 与 ALL 量化比较</a></li>
+</ul>
+</details>
+<details class="sb-group" open>
+<summary>模块 2：聚合、排序和去重（14）</summary>
+<ul class="sb-list">
+<li><a href="{{ '/topics/13_AVG_%E5%B9%B3%E5%9D%87%E5%80%BC%E8%81%9A%E5%90%88.html' | relative_url }}">13 AVG 平均值聚合</a></li>
+<li><a href="{{ '/topics/14_SUM_%E6%94%AF%E6%8C%81_BIGINT.html' | relative_url }}">14 SUM 支持 BIGINT</a></li>
+<li><a href="{{ '/topics/15_%E6%99%AE%E9%80%9A%E5%88%97_AS_%E5%88%AB%E5%90%8D.html' | relative_url }}">15 普通列 AS 别名</a></li>
+<li><a href="{{ '/topics/16_ORDER_BY_%E5%BC%95%E7%94%A8%E5%88%97%E5%88%AB%E5%90%8D.html' | relative_url }}">16 ORDER BY 引用列别名</a></li>
+<li><a href="{{ '/topics/17_ORDER_BY_%E5%BC%95%E7%94%A8%E8%BE%93%E5%87%BA%E5%88%97%E5%BA%8F%E5%8F%B7.html' | relative_url }}">17 ORDER BY 引用输出列序号</a></li>
+<li><a href="{{ '/topics/18_LIMIT_OFFSET_%E4%B8%8E_LIMIT_%E9%80%97%E5%8F%B7%E5%86%99%E6%B3%95.html' | relative_url }}">18 LIMIT OFFSET 与 LIMIT 逗号写法</a></li>
+<li><a href="{{ '/topics/19_SELECT_DISTINCT_%E5%8E%BB%E9%87%8D.html' | relative_url }}">19 SELECT DISTINCT 去重</a></li>
+<li><a href="{{ '/topics/20_COUNT_SUM_AVG_%E5%86%85%E9%83%A8%E5%8E%BB%E9%87%8D.html' | relative_url }}">20 COUNT、SUM、AVG 内部去重</a></li>
+<li><a href="{{ '/topics/21_GROUP_BY_HAVING_%E4%B8%8E%E5%88%86%E7%BB%84%E8%81%9A%E5%90%88.html' | relative_url }}">21 GROUP BY、HAVING 与分组聚合</a></li>
+<li><a href="{{ '/topics/22_SELECT_TOP_%E4%B8%8E_FETCH_FIRST.html' | relative_url }}">22 SELECT TOP 与 FETCH FIRST</a></li>
+<li><a href="{{ '/topics/23_VAR_%E6%80%BB%E4%BD%93%E6%96%B9%E5%B7%AE%E5%88%AB%E5%90%8D.html' | relative_url }}">23 VAR 总体方差别名</a></li>
+<li><a href="{{ '/topics/24_%E6%96%B9%E5%B7%AE_%E6%A0%87%E5%87%86%E5%B7%AE_%E6%9E%81%E5%B7%AE%E4%B8%8E%E5%B9%B3%E6%96%B9%E5%92%8C.html' | relative_url }}">24 方差、标准差、极差与平方和</a></li>
+<li><a href="{{ '/topics/25_MEDIAN_%E4%B8%AD%E4%BD%8D%E6%95%B0%E8%81%9A%E5%90%88.html' | relative_url }}">25 MEDIAN 中位数聚合</a></li>
+<li><a href="{{ '/topics/26_GROUP_CONCAT_%E5%AD%97%E7%AC%A6%E4%B8%B2%E6%8B%BC%E6%8E%A5%E8%81%9A%E5%90%88.html' | relative_url }}">26 GROUP_CONCAT 字符串拼接聚合</a></li>
+</ul>
+</details>
+<details class="sb-group" open>
+<summary>模块 3：数据类型和约束（13）</summary>
+<ul class="sb-list">
+<li><a href="{{ '/topics/27_%E5%AE%9A%E9%95%BF%E7%AE%80%E5%8C%96%E7%89%88_VARCHAR.html' | relative_url }}">27 定长简化版 VARCHAR</a></li>
+<li><a href="{{ '/topics/28_BOOL_%E4%B8%8E_BOOLEAN.html' | relative_url }}">28 BOOL 与 BOOLEAN</a></li>
+<li><a href="{{ '/topics/29_DOUBLE_%E7%B1%BB%E5%9E%8B.html' | relative_url }}">29 DOUBLE 类型</a></li>
+<li><a href="{{ '/topics/30_DATE_%E4%B8%8E_TIME.html' | relative_url }}">30 DATE 与 TIME</a></li>
+<li><a href="{{ '/topics/31_NOT_NULL_%E9%9D%9E%E7%A9%BA%E7%BA%A6%E6%9D%9F.html' | relative_url }}">31 NOT NULL 非空约束</a></li>
+<li><a href="{{ '/topics/32_PRIMARY_KEY_%E4%B8%BB%E9%94%AE.html' | relative_url }}">32 PRIMARY KEY 主键</a></li>
+<li><a href="{{ '/topics/33_%E5%88%97%E7%BA%A7%E5%8F%8A%E8%A1%A8%E7%BA%A7_UNIQUE_%E7%BA%A6%E6%9D%9F.html' | relative_url }}">33 列级及表级 UNIQUE 约束</a></li>
+<li><a href="{{ '/topics/34_DEFAULT_%E9%BB%98%E8%AE%A4%E5%80%BC.html' | relative_url }}">34 DEFAULT 默认值</a></li>
+<li><a href="{{ '/topics/35_CHECK_%E7%BA%A6%E6%9D%9F.html' | relative_url }}">35 CHECK 约束</a></li>
+<li><a href="{{ '/topics/36_AUTO_INCREMENT_%E8%87%AA%E5%A2%9E%E5%88%97.html' | relative_url }}">36 AUTO_INCREMENT 自增列</a></li>
+<li><a href="{{ '/topics/37_FOREIGN_KEY_%E5%A4%96%E9%94%AE%E7%BA%A6%E6%9D%9F.html' | relative_url }}">37 FOREIGN KEY 外键约束</a></li>
+<li><a href="{{ '/topics/38_TINYINT_%E4%B8%8E_SMALLINT_%E7%9F%AD%E6%95%B4%E5%9E%8B.html' | relative_url }}">38 TINYINT 与 SMALLINT 短整型</a></li>
+<li><a href="{{ '/topics/39_YEAR_%E4%B8%8E_TIMESTAMP_%E6%97%B6%E9%97%B4%E7%B1%BB%E5%9E%8B.html' | relative_url }}">39 YEAR 与 TIMESTAMP 时间类型</a></li>
+</ul>
+</details>
+<details class="sb-group" open>
+<summary>模块 4：标量表达式（10）</summary>
+<ul class="sb-list">
+<li><a href="{{ '/topics/40_SELECT_%E4%B8%8E_WHERE_%E7%AE%97%E6%9C%AF%E8%A1%A8%E8%BE%BE%E5%BC%8F.html' | relative_url }}">40 SELECT 与 WHERE 算术表达式</a></li>
+<li><a href="{{ '/topics/41_UPDATE_%E8%B7%A8%E5%88%97%E8%B5%8B%E5%80%BC_%E4%BA%A4%E6%8D%A2%E4%B8%8E%E8%BF%90%E7%AE%97.html' | relative_url }}">41 UPDATE 跨列赋值、交换与运算</a></li>
+<li><a href="{{ '/topics/42_CASE_WHEN_THEN_ELSE.html' | relative_url }}">42 CASE WHEN、THEN、ELSE</a></li>
+<li><a href="{{ '/topics/43_ABS_%E4%B8%8E_ROUND_%E6%95%B0%E5%80%BC%E5%87%BD%E6%95%B0.html' | relative_url }}">43 ABS 与 ROUND 数值函数</a></li>
+<li><a href="{{ '/topics/44_UPPER_LOWER_%E4%B8%8E_LENGTH_%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%87%BD%E6%95%B0.html' | relative_url }}">44 UPPER、LOWER 与 LENGTH 字符串函数</a></li>
+<li><a href="{{ '/topics/45_COALESCE_%E4%B8%8E_IFNULL_%E7%A9%BA%E5%80%BC%E5%9B%9E%E9%80%80.html' | relative_url }}">45 COALESCE 与 IFNULL 空值回退</a></li>
+<li><a href="{{ '/topics/46_%E5%8F%96%E6%A8%A1%E8%BF%90%E7%AE%97%E7%AC%A6_mod_%E4%B8%8E_MOD_%E5%87%BD%E6%95%B0.html' | relative_url }}">46 取模运算符 % 与 MOD 函数</a></li>
+<li><a href="{{ '/topics/47_CEIL_%E4%B8%8E_FLOOR_%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0.html' | relative_url }}">47 CEIL 与 FLOOR 取整函数</a></li>
+<li><a href="{{ '/topics/48_SUBSTR_CONCAT_%E4%B8%8E_TRIM_%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%87%BD%E6%95%B0.html' | relative_url }}">48 SUBSTR、CONCAT 与 TRIM 字符串函数</a></li>
+<li><a href="{{ '/topics/49_NOW_%E5%BD%93%E5%89%8D%E6%97%B6%E9%97%B4%E5%87%BD%E6%95%B0.html' | relative_url }}">49 NOW 当前时间函数</a></li>
+</ul>
+</details>
+<details class="sb-group" open>
+<summary>模块 5：连接和集合（11）</summary>
+<ul class="sb-list">
+<li><a href="{{ '/topics/50_INNER_JOIN_%E4%B8%8E_ON.html' | relative_url }}">50 INNER JOIN 与 ON</a></li>
+<li><a href="{{ '/topics/51_CROSS_JOIN_%E7%AC%9B%E5%8D%A1%E5%B0%94%E7%A7%AF%E8%BF%9E%E6%8E%A5.html' | relative_url }}">51 CROSS JOIN 笛卡尔积连接</a></li>
+<li><a href="{{ '/topics/52_%E8%A1%A8%E5%88%AB%E5%90%8D%E4%B8%8E%E8%87%AA%E8%BF%9E%E6%8E%A5.html' | relative_url }}">52 表别名与自连接</a></li>
+<li><a href="{{ '/topics/53_SEMI_JOIN_%E5%8D%8A%E8%BF%9E%E6%8E%A5.html' | relative_url }}">53 SEMI JOIN 半连接</a></li>
+<li><a href="{{ '/topics/54_UNION_%E4%B8%8E_UNION_ALL.html' | relative_url }}">54 UNION 与 UNION ALL</a></li>
+<li><a href="{{ '/topics/55_LEFT_JOIN_%E4%B8%8E_RIGHT_JOIN_%E5%A4%96%E8%BF%9E%E6%8E%A5.html' | relative_url }}">55 LEFT JOIN 与 RIGHT JOIN 外连接</a></li>
+<li><a href="{{ '/topics/56_JOIN_USING_%E5%90%8C%E5%90%8D%E5%88%97%E8%BF%9E%E6%8E%A5.html' | relative_url }}">56 JOIN USING 同名列连接</a></li>
+<li><a href="{{ '/topics/57_NATURAL_JOIN_%E8%87%AA%E7%84%B6%E8%BF%9E%E6%8E%A5.html' | relative_url }}">57 NATURAL JOIN 自然连接</a></li>
+<li><a href="{{ '/topics/58_ANTI_JOIN_%E5%8F%8D%E8%BF%9E%E6%8E%A5.html' | relative_url }}">58 ANTI JOIN 反连接</a></li>
+<li><a href="{{ '/topics/59_INTERSECT_%E9%9B%86%E5%90%88%E4%BA%A4%E9%9B%86.html' | relative_url }}">59 INTERSECT 集合交集</a></li>
+<li><a href="{{ '/topics/60_EXCEPT_%E9%9B%86%E5%90%88%E5%B7%AE%E9%9B%86.html' | relative_url }}">60 EXCEPT 集合差集</a></li>
+</ul>
+</details>
+<details class="sb-group" open>
+<summary>模块 6：表管理、数据写入和诊断（16）</summary>
+<ul class="sb-list">
+<li><a href="{{ '/topics/61_%E5%BB%BA%E8%A1%A8%E5%92%8C%E5%88%A0%E8%A1%A8%E7%9A%84_IF_EXISTS_%E6%9D%A1%E4%BB%B6.html' | relative_url }}">61 建表和删表的 IF EXISTS 条件</a></li>
+<li><a href="{{ '/topics/62_TRUNCATE_TABLE.html' | relative_url }}">62 TRUNCATE TABLE</a></li>
+<li><a href="{{ '/topics/63_%E5%A4%9A%E8%A1%8C_INSERT_VALUES.html' | relative_url }}">63 多行 INSERT VALUES</a></li>
+<li><a href="{{ '/topics/64_%E6%8C%87%E5%AE%9A%E5%88%97_INSERT.html' | relative_url }}">64 指定列 INSERT</a></li>
+<li><a href="{{ '/topics/65_EXPLAIN_%E6%9F%A5%E8%AF%A2%E8%AE%A1%E5%88%92.html' | relative_url }}">65 EXPLAIN 查询计划</a></li>
+<li><a href="{{ '/topics/66_INSERT_INTO_SELECT.html' | relative_url }}">66 INSERT INTO SELECT</a></li>
+<li><a href="{{ '/topics/67_CREATE_UNIQUE_INDEX_%E5%94%AF%E4%B8%80%E7%B4%A2%E5%BC%95.html' | relative_url }}">67 CREATE UNIQUE INDEX 唯一索引</a></li>
+<li><a href="{{ '/topics/68_ALTER_TABLE_RENAME.html' | relative_url }}">68 ALTER TABLE RENAME</a></li>
+<li><a href="{{ '/topics/69_ALTER_TABLE_ADD_DROP_COLUMN_%E5%A2%9E%E5%88%A0%E5%88%97.html' | relative_url }}">69 ALTER TABLE ADD / DROP COLUMN 增删列</a></li>
+<li><a href="{{ '/topics/70_CREATE_DROP_VIEW.html' | relative_url }}">70 CREATE / DROP VIEW</a></li>
+<li><a href="{{ '/topics/71_WITH_%E5%85%AC%E5%85%B1%E8%A1%A8%E8%A1%A8%E8%BE%BE%E5%BC%8F_CTE.html' | relative_url }}">71 WITH 公共表表达式 CTE</a></li>
+<li><a href="{{ '/topics/72_CREATE_DROP_INDEX_IF_NOT_EXISTS.html' | relative_url }}">72 CREATE / DROP INDEX IF [NOT] EXISTS</a></li>
+<li><a href="{{ '/topics/73_CREATE_TABLE_LIKE_%E5%A4%8D%E5%88%B6%E8%A1%A8%E7%BB%93%E6%9E%84.html' | relative_url }}">73 CREATE TABLE LIKE 复制表结构</a></li>
+<li><a href="{{ '/topics/74_SHOW_COLUMNS_%E4%B8%8E_SHOW_STATS.html' | relative_url }}">74 SHOW COLUMNS 与 SHOW STATS</a></li>
+<li><a href="{{ '/topics/75_UPDATE_DELETE_%E6%94%AF%E6%8C%81_ORDER_BY_%E4%B8%8E_LIMIT.html' | relative_url }}">75 UPDATE / DELETE 支持 ORDER BY 与 LIMIT</a></li>
+<li><a href="{{ '/topics/76_LOAD_DATA_INFILE.html' | relative_url }}">76 LOAD DATA INFILE</a></li>
+</ul>
+</details>
+<details class="sb-group" open>
+<summary>模块 7：事务与恢复（2）</summary>
+<ul class="sb-list">
+<li><a href="{{ '/topics/77_SAVEPOINT_%E4%B8%8E%E5%B1%80%E9%83%A8%E5%9B%9E%E6%BB%9A.html' | relative_url }}">77 SAVEPOINT 与局部回滚</a></li>
+<li><a href="{{ '/topics/78_%E9%9D%99%E6%80%81%E6%A3%80%E6%9F%A5%E7%82%B9.html' | relative_url }}">78 静态检查点</a></li>
+</ul>
+</details>
+<!-- SIDEBAR_EXTRA_ANCHOR -->
+</nav>

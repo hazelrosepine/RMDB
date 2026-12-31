@@ -2,8 +2,6 @@
 
 > **在线站点**：https://hazelrosepine.github.io/RMDB/
 
-准备数据库系统能力大赛（RMDB）期间的个人功能实现记录与踩坑分享，按 **7 个模块 · 78 篇笔记**整理。每篇包含实现思路、改动文件顺序、左右对照代码 Diff 以及本地 SQL 实测输出。
-
 - [系统架构梳理](architecture.md)
 - [返回仓库首页](../README.md)
 
