@@ -3,11 +3,11 @@ layout: default
 title: RMDB 备赛开发手记
 ---
 
-<div class="hero-banner">
-<span class="hero-badge">数据库系统能力大赛 · 个人开发日志</span>
-<h1>RMDB 备赛开发手记</h1>
-<p class="hero-desc">记录我在基于 RucBase / RMDB（C++17）备赛开发过程中的功能实现思路、关键代码改动对照与本地 SQL 测试输出，方便复盘查漏，也分享给同样在折腾数据库内核的同学交流参考。</p>
-<div class="hero-meta"><span>共 7 个模块 · 78 篇笔记</span><span>·</span><span>左右并排 Diff 对照</span><span>·</span><span>本地 SQL 实测记录</span></div>
+记录我在基于 RucBase / RMDB（C++17）备赛开发过程中的功能实现思路、左右对照代码改动与本地 SQL 实测输出（共 **7 个模块 · 78 篇笔记**），方便复盘查漏，也分享给同样在折腾数据库内核的同学交流参考。
+
+- [GitHub 仓库](https://github.com/hazelrosepine/RMDB)
+- [系统架构梳理](architecture.md)
+
 <div class="module-pills">
 <a href="#mod-1">1. 比较运算与 WHERE</a>
 <a href="#mod-2">2. 聚合、排序和去重</a>
@@ -16,7 +16,6 @@ title: RMDB 备赛开发手记
 <a href="#mod-5">5. 连接和集合</a>
 <a href="#mod-6">6. 表管理、数据写入和诊断</a>
 <a href="#mod-7">7. 事务与恢复</a>
-</div>
 </div>
 
 ## 功能开发笔记目录
