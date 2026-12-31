@@ -5,6 +5,8 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 功能用途 | 兼容常见 SQL 关键字别名（`INTEGER`、`REAL`、`DESCRIBE`、`SHOW KEYS`），无缝复用已有类型与元数据展示命令。 |
+| 相关已有功能 | 基线已完整实现 `INT`、`FLOAT`、`DESC t` 与 `SHOW INDEX FROM t`。 |
 | 目标语法 | `INTEGER / REAL / DESCRIBE t / SHOW KEYS FROM t` |
 | 关联特性 | INT / FLOAT / DESC / SHOW INDEX |
 | 本地实测 | 已通过 15 条本地 SQL 用例测试。 |

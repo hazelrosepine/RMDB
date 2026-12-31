@@ -5,6 +5,8 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 功能用途 | 按指定顺序仅更新或删除前 `n` 条记录，适用于分批清理数据或精确修改 Top-N 行。 |
+| 相关已有功能 | 基线 `ORDER BY` 和 `LIMIT` 仅支持 `SELECT`，`UPDATE`/`DELETE` 会作用于全部匹配行。 |
 | 目标语法 | `UPDATE/DELETE ... ORDER BY ... LIMIT n` |
 | 关联特性 | SELECT ORDER BY / LIMIT |
 | 本地实测 | 已通过 11 条本地 SQL 用例测试。 |

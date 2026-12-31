@@ -5,6 +5,8 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 7 · 事务与恢复 |
+| 功能用途 | 在长事务中设置保存点并支持仅回滚到指定保存点或释放保存点，实现更细粒度的事务错误恢复。 |
+| 相关已有功能 | 基线已支持 `BEGIN`、`COMMIT`、`ABORT`/`ROLLBACK` 整事务提交或全量回滚。 |
 | 目标语法 | `SAVEPOINT s/ROLLBACK TO SAVEPOINT s/RELEASE SAVEPOINT s` |
 | 本地实测 | 已通过 21 条本地 SQL 用例测试。 |
 

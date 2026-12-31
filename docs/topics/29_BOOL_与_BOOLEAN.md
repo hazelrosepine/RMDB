@@ -5,6 +5,8 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 3 · 数据类型和约束 |
+| 功能用途 | 提供布尔数据类型与 `TRUE`/`FALSE` 字面量，用于存储状态开关与逻辑标志位。 |
+| 相关已有功能 | 基线仅内置 `INT`、`BIGINT`、`FLOAT`、`CHAR`、`DATETIME` 五种列类型。 |
 | 目标语法 | `col BOOL/col BOOLEAN` |
 | 关联特性 | TINYINT / SMALLINT |
 | 本地实测 | 已通过 6 条本地 SQL 用例测试。 |

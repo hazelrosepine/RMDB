@@ -5,6 +5,8 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 功能用途 | 允许在 `ORDER BY` 中直接使用 `SELECT` 定义的列别名进行排序，减少重复书写。 |
+| 相关已有功能 | 基线已有 `ORDER BY col [ASC\|DESC]`，但仅按原表真实列名解析。 |
 | 目标语法 | `SELECT col AS alias FROM ... ORDER BY alias` |
 | 关联特性 | ORDER BY 2 DESC |
 | 本地实测 | 已通过 6 条本地 SQL 用例测试。 |
