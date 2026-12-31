@@ -1,55 +1,86 @@
 # RMDB 实现 AVG 平均值
 
-## 步骤 1：解析 AVG 函数
+## 步骤 1：接入 AVG 解析
 
-- **为什么这样做**：现有聚合语法已经支持列参数和 `AS` 别名。把 `AVG` 加入聚合函数分支，同时允许它出现在名称位置，可继续使用已有的同名表、列和别名。
-- **修改文件**：`src/parser/ast.h` 的 `AggregateKind`（第 244 行），`src/parser/lex.l` 的关键字规则（第 81 至 85 行），`src/parser/yacc.y` 的记号声明、`aggregateFunction`、`optAlias`、`tbName` 和 `colName`。
-- **代码变更**：**修改**枚举，在末尾追加 `Avg`。
+- **为什么这样做**：现有聚合语法已经支持列参数和 `AS` 别名。让 `AVG` 同时出现在函数和名称位置，可以继续使用名为 `avg` 的表、列和别名。
+- **修改文件**：`src/parser/ast.h` 第 244 行的 `AggregateKind`，`src/parser/lex.l` 第 84 行附近的关键字规则，`src/parser/yacc.y` 的记号声明、`aggregateFunction`、`optAlias`、`tbName` 和 `colName`。
+- **代码变更**：**修改** `AggregateKind`，在末尾追加 `Avg`。
 
   ```cpp
   enum class AggregateKind { Count, Min, Max, Sum, Avg };
   ```
 
-  **新增**词法规则，放在 `SUM` 规则之后。
+  **新增**词法规则，保留名称位置所需的原始拼写。
 
-  ```text
+  ```cpp
+  "MIN" { return MIN; }
+  "MAX" { return MAX; }
+  "SUM" { return SUM; }
+      /*
+      // --- 新增开始 ---
+      */
   "AVG" { yylval->sv_str = yytext; return AVG; }
+      /*
+      // --- 新增结束 ---
+      */
+  "AS" { return AS; }
+  "LIMIT" { return LIMIT; }
+  "INT" { return INT; }
   ```
 
-  **新增**下面的记号声明和 `aggregateFunction` 分支。**修改** `optAlias`、`tbName` 和 `colName`。
+  **修改** `yacc.y` 中对应的记号声明及名称规则。
 
-  ```text
-  %token <sv_str> AVG
+  ```cpp
+  %token <sv_str> IDENTIFIER VALUE_STRING AVG
+  ```
 
-      |   AVG { $$ = AggregateKind::Avg; }
-
+  ```cpp
   optAlias:
           %empty { $$ = {}; }
       |   AS colName { $$ = $2; }
       ;
+  ```
 
+  ```cpp
   tbName: IDENTIFIER | AVG;
 
   colName: IDENTIFIER | AVG;
   ```
 
-  构建时，`src/parser/CMakeLists.txt` 的 `bison_target` 和 `flex_target` 会根据语法和词法源文件重新生成解析器。
+  **新增** `aggregateFunction` 的 `AVG` 分支。`src/parser/CMakeLists.txt` 已配置 `bison_target` 和 `flex_target`，构建时会重新生成解析器。
 
-## 步骤 2：绑定参数列并生成列名
+  ```cpp
+      |   MIN { $$ = AggregateKind::Min; }
+      |   MAX { $$ = AggregateKind::Max; }
+      |   SUM { $$ = AggregateKind::Sum; }
+      /*
+      // --- 新增开始 ---
+      */
+      |   AVG { $$ = AggregateKind::Avg; }
+      /*
+      // --- 新增结束 ---
+      */
+      ;
 
-- **为什么这样做**：`Analyze::do_analyze` 已通过 `check_column` 解析参数列，并用仅 `COUNT` 可接收星号的规则拒绝 `AVG(*)`。默认列名数组按枚举序号索引，因此要在对应位置补上 `AVG`。
-- **修改文件**：`src/analyze/analyze.cpp` 的 `Analyze::do_analyze`（第 37 至 52 行）。
-- **代码变更**：**修改**默认名称数组。核对已有分支在 `spec.name` 为空时生成 `AVG(列名)`，并使用显式指定的别名。
+  aggregateArg:
+          '*' { $$ = nullptr; }
+  ```
+
+## 步骤 2：绑定参数并生成列名
+
+- **为什么这样做**：现有 `check_column` 已检查列是否存在及是否有歧义，现有星号校验会拒绝 `AVG(*)`。默认列名数组按枚举序号索引，需要在末尾补上 `AVG`。
+- **修改文件**：`src/analyze/analyze.cpp` 第 37 至 52 行的 `Analyze::do_analyze`。
+- **代码变更**：**修改**默认名称数组。核对现有逻辑会保留显式别名，在省略别名时根据参数生成默认列名，例如 `AVG(score)`。
 
   ```cpp
   const char* names[] = {"COUNT", "MIN", "MAX", "SUM", "AVG"};
   ```
 
-## 步骤 3：校验输入并定义结果类型
+## 步骤 3：校验输入并设置输出类型
 
-- **为什么这样做**：`AVG` 接受 `INT`、`BIGINT` 和 `FLOAT`，结果使用项目已有的 `FLOAT` 类型来保留小数。保存子算子中的列序号，可以同时定位字段元数据和查询当前值的空值标记。
-- **修改文件**：`src/execution/executor_aggregate.h` 的 `AggregateExecutor::inputs_` 和构造函数（第 26 行、第 34 至 55 行）。
-- **代码变更**：**修改** `inputs_` 的元素类型，并替换构造函数中 `using ast::AggregateKind;` 之后的循环。第 4 步同步更新对 `inputs_` 的读取。
+- **为什么这样做**：`AVG` 接受 `INT`、`BIGINT` 和 `FLOAT`，结果使用项目已有的 `FLOAT` 类型保留小数。保存子算子的列序号，执行时即可定位字段并检查空值标记。
+- **修改文件**：`src/execution/executor_aggregate.h` 第 26 行的 `AggregateExecutor::inputs_` 和第 34 至 55 行的构造函数。
+- **代码变更**：**修改** `inputs_` 的类型，并替换构造函数中 `using ast::AggregateKind;` 之后的循环。第 4 步同步调整 `inputs_` 的读取。
 
   ```cpp
   std::vector<std::optional<size_t>> inputs_;
@@ -92,76 +123,110 @@
   }
   ```
 
-## 步骤 4：逐行累加并计算平均值
+## 步骤 4：累加非空值并计算平均值
 
-- **为什么这样做**：每个 `AVG` 表达式独立累加非空值并记录数量，最后执行浮点除法，再转换为 `FLOAT`。没有有效输入时，现有全局聚合仍返回一行，该列通过 `nulls_` 标记为 `NULL`。
-- **修改文件**：`src/execution/executor_aggregate.h` 的 `AggregateExecutor::State` 和 `AggregateExecutor::beginTuple`（第 18 至 22 行、第 57 至 111 行）。
-- **代码变更**：**新增** `State` 的两个成员，并在 `beginTuple` 的子算子遍历前保存列元数据引用。
+- **为什么这样做**：每个 `AVG` 表达式独立累加非空值和计数，最后执行浮点除法并转换为 `FLOAT`。有效值为零时，全局聚合仍返回一行，由 `nulls_` 将该列标记为 `NULL`。
+- **修改文件**：`src/execution/executor_aggregate.h` 第 18 至 22 行的 `AggregateExecutor::State` 和第 57 至 111 行的 `AggregateExecutor::beginTuple`。
+- **代码变更**：**新增** `State` 的两个成员，并在遍历输入前取得子算子的列元数据。
 
   ```cpp
-  long double avg_sum = 0;
-  std::uint64_t avg_count = 0;
+      struct State {
+          std::int64_t integer = 0;
+          double real = 0;
+          // --- 新增开始 ---
+          long double avg_sum = 0;
+          std::uint64_t avg_count = 0;
+          // --- 新增结束 ---
+          bool seen = false;
+      };
   ```
 
   ```cpp
-  const auto& child_cols = child_->cols();
+          result_ = std::make_unique<RmRecord>(length_);
+          std::memset(result_->data, 0, length_);
+          std::fill(nulls_.begin(), nulls_.end(), false);
+          // --- 新增开始 ---
+          const auto& child_cols = child_->cols();
+          // --- 新增结束 ---
+          // 聚合器只保留每个表达式的累加状态，输入可以流式读取。
+          for (child_->beginTuple(); !child_->is_end(); child_->nextTuple()) {
+              auto row = child_->Next();
   ```
 
-  **修改**内层循环中获取 `input` 和 `data` 的两行，并在计算 `dest` 之前插入 `AVG` 分支。该分支处理完当前值后直接进入下一个聚合表达式。
+  **修改**内层循环中的 `const auto& input = inputs_[i].value();`，按列序号读取元数据。
 
   ```cpp
   const size_t input_index = inputs_[i].value();
   const auto& input = child_cols[input_index];
-  const char* data = row->data + input.offset;
-  if (kind == AggregateKind::Avg) {
-      if (child_->is_null(input_index)) {
-          continue;
-      }
-      switch (input.type) {
-          case TYPE_INT: {
-              int value;
-              std::memcpy(&value, data, sizeof(value));
-              state.avg_sum += value;
-              break;
-          }
-          case TYPE_BIGINT: {
-              std::int64_t value;
-              std::memcpy(&value, data, sizeof(value));
-              state.avg_sum += value;
-              break;
-          }
-          case TYPE_FLOAT: {
-              float value;
-              std::memcpy(&value, data, sizeof(value));
-              state.avg_sum += value;
-              break;
-          }
-          default:
-              throw InternalError("Unexpected AVG input type");
-      }
-      ++state.avg_count;
-      continue;
-  }
   ```
 
-  **新增**结果写回分支，放在结果循环的 `const auto& state = states[i];` 之后。
+  **新增**逐行累加分支，放在取得 `data` 和 `dest` 之后。
 
   ```cpp
-  if (kind == AggregateKind::Avg) {
-      nulls_[i] = state.avg_count == 0;
-      if (!nulls_[i]) {
-          const float value = static_cast<float>(state.avg_sum / state.avg_count);
-          std::memcpy(dest, &value, sizeof(value));
-      }
-      continue;
-  }
+                  const char* data = row->data + input.offset;
+                  char* dest = result_->data + outputs_[i].offset;
+                  // --- 新增开始 ---
+                  if (kind == AggregateKind::Avg) {
+                      if (child_->is_null(input_index)) {
+                          continue;
+                      }
+                      switch (input.type) {
+                          case TYPE_INT: {
+                              int value;
+                              std::memcpy(&value, data, sizeof(value));
+                              state.avg_sum += value;
+                              break;
+                          }
+                          case TYPE_BIGINT: {
+                              std::int64_t value;
+                              std::memcpy(&value, data, sizeof(value));
+                              state.avg_sum += value;
+                              break;
+                          }
+                          case TYPE_FLOAT: {
+                              float value;
+                              std::memcpy(&value, data, sizeof(value));
+                              state.avg_sum += value;
+                              break;
+                          }
+                          default:
+                              throw InternalError("Unexpected AVG input type");
+                      }
+                      ++state.avg_count;
+                      continue;
+                  }
+                  // --- 新增结束 ---
+                  if (kind == AggregateKind::Sum && input.type == TYPE_INT) {
+                      int value;
+                      std::memcpy(&value, data, sizeof(value));
   ```
 
-## 步骤 5：核对执行链路与 SQL 结果
+  **新增**结果写回分支，放在结果循环获取 `state` 之后。
 
-- **为什么这样做**：现有计划器将聚合放在带 `WHERE` 条件的输入计划之上，结果输出已支持 `FLOAT` 和 `NULL`。用同一张表可验证过滤、多个聚合共存、整数小数结果、空输入和非法参数。
-- **修改文件**：仅核对 `src/optimizer/planner.cpp` 的 `Planner::generate_select_plan`（第 321 至 334 行），`src/portal.h` 的 `Portal::convert_plan_executor`（第 166 至 172 行），以及 `src/execution/execution_manager.cpp` 的 `QlManager::select_from`（第 163 至 190 行）。
-- **代码变更**：现有计划、算子构造和输出逻辑可直接复用。本次仅做源码核对，以下是实现后的 SQL 验收用例。
+  ```cpp
+              char* dest = result_->data + outputs_[i].offset;
+              const auto kind = specs_[i].kind;
+              const auto& state = states[i];
+              // --- 新增开始 ---
+              if (kind == AggregateKind::Avg) {
+                  nulls_[i] = state.avg_count == 0;
+                  if (!nulls_[i]) {
+                      const float value = static_cast<float>(state.avg_sum / state.avg_count);
+                      std::memcpy(dest, &value, sizeof(value));
+                  }
+                  continue;
+              }
+              // --- 新增结束 ---
+              if (kind == AggregateKind::Count || (kind == AggregateKind::Sum && outputs_[i].type == TYPE_BIGINT)) {
+                  std::memcpy(dest, &state.integer, sizeof(state.integer));
+              } else if (kind == AggregateKind::Sum) {
+  ```
+
+## 步骤 5：核对执行链路和结果
+
+- **为什么这样做**：现有计划器把聚合放在输入计划之上，所以 `WHERE` 先筛选、`AVG` 再计算。现有结果输出支持 `FLOAT` 和 `NULL`。
+- **修改文件**：仅核对 `src/optimizer/planner.cpp` 的 `Planner::generate_select_plan`，`src/portal.h` 的 `Portal::convert_plan_executor`，以及 `src/execution/execution_manager.cpp` 的 `QlManager::select_from`。
+- **代码变更**：复用现有计划构造、算子转换和结果输出。本次仅做源码核对，以下是实现后的验收 SQL 和预期结果。
 
   ```sql
   CREATE TABLE avg_demo (avg INT, b BIGINT, f FLOAT, s CHAR(4));
@@ -176,7 +241,7 @@
   -- One row: NULL, 0
   SELECT AVG(avg) AS avg, COUNT(*) FROM avg_demo WHERE avg < 0;
 
-  -- Each query must report an error.
+  -- Each query reports an error.
   SELECT AVG(s) FROM avg_demo;
   SELECT AVG(*) FROM avg_demo;
   ```
