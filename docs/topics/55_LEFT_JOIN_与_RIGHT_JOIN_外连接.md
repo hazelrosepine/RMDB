@@ -1,22 +1,21 @@
 # 55 LEFT JOIN 与 RIGHT JOIN 外连接
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：54 UNION 与 UNION ALL](./54_UNION_与_UNION_ALL.md) | [下一篇：56 JOIN USING 同名列连接 →](./56_JOIN_USING_同名列连接.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：54 UNION 与 UNION ALL](./54_UNION_与_UNION_ALL.md) | [下一篇：56 JOIN USING 同名列连接 →](./56_JOIN_USING_同名列连接.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 5 章 · 连接和集合 |
-| 补丁编号与难度 | `62.patch` （高频 · 难） |
-| SQL 写法 | `LEFT [OUTER] JOIN ... ON .../RIGHT [OUTER] JOIN ... ON ...` |
-| 同构变体 | INNER JOIN / SEMI / ANTI |
-| 验收记录 | 10 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 5 · 连接和集合 |
+| 目标语法 | `LEFT [OUTER] JOIN ... ON .../RIGHT [OUTER] JOIN ... ON ...` |
+| 关联特性 | INNER JOIN / SEMI / ANTI |
+| 本地实测 | 已通过 10 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：基线 NestedLoopJoinExecutor 只输出匹配行，未匹配侧需要补 NULL 保留。
-- **代码变更**：新增 OuterJoinExecutor 与 FilterExecutor，将 ON 与 WHERE 分离，在 ProjectionExecutor/SortExecutor 中传递 NULL 标记。
-- **实现范围**：已独立于基线实现并验收（含 OUTER 关键字与排序）。
+- **切入点**：基线 NestedLoopJoinExecutor 只输出匹配行，未匹配侧需要补 NULL 保留。
+- **改动概览**：新增 OuterJoinExecutor 与 FilterExecutor，将 ON 与 WHERE 分离，在 ProjectionExecutor/SortExecutor 中传递 NULL 标记。
+- **边界说明**：已独立于基线实现并验证（含 OUTER 关键字与排序）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -30,7 +29,7 @@
 10. `src/execution/execution_sort.h`。在排序算子中维护排序键、NULL 顺序与 Rid。
 11. `src/execution/executor_outer_join.h`。新增独立执行算子头文件。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -814,9 +813,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table l(id int, lv int);
@@ -831,7 +830,7 @@ select l.id, rv from l right join r on l.id = r.id order by r.id;
 select l.id, rv from l right outer join r on l.id = r.id order by r.id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 7 条 ---
@@ -854,4 +853,4 @@ select l.id, rv from l right outer join r on l.id = r.id order by r.id;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：54 UNION 与 UNION ALL](./54_UNION_与_UNION_ALL.md) | [下一篇：56 JOIN USING 同名列连接 →](./56_JOIN_USING_同名列连接.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：54 UNION 与 UNION ALL](./54_UNION_与_UNION_ALL.md) | [下一篇：56 JOIN USING 同名列连接 →](./56_JOIN_USING_同名列连接.md)

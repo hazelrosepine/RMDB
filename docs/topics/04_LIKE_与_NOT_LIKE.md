@@ -1,20 +1,19 @@
 # 04 LIKE 与 NOT LIKE
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：03 NOT BETWEEN 否定闭区间](./03_NOT_BETWEEN_否定闭区间.md) | [下一篇：05 IN 与 NOT IN 字面量列表 →](./05_IN_与_NOT_IN_字面量列表.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：03 NOT BETWEEN 否定闭区间](./03_NOT_BETWEEN_否定闭区间.md) | [下一篇：05 IN 与 NOT IN 字面量列表 →](./05_IN_与_NOT_IN_字面量列表.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `05.patch` （高频 · 中） |
-| SQL 写法 | `... LIKE .../... NOT LIKE ...` |
-| 验收记录 | 9 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `... LIKE .../... NOT LIKE ...` |
+| 本地实测 | 已通过 9 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：模式比较的右侧长度和列宽相互独立。
-- **代码变更**：绑定字符列后执行通配符匹配，百分号可匹配空串，下划线匹配一个字符。
+- **切入点**：模式比较的右侧长度和列宽相互独立。
+- **改动概览**：绑定字符列后执行通配符匹配，百分号可匹配空串，下划线匹配一个字符。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `LIKE` 和 `NOT`，让语法层能区分正向与否定的模式匹配。
 2. `src/parser/yacc.y`。把列与模式字符串规约为比较节点，并在节点中区分 `LIKE` 和 `NOT LIKE`。
@@ -25,7 +24,7 @@
 7. `src/optimizer/planner.cpp`。仅将有序大小比较识别为索引范围条件，避免把模式匹配误判为范围扫描。
 8. `src/execution/executor_abstract.h`。实现百分号和下划线的通配规则，并根据比较运算选择返回匹配结果或其反值。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -391,9 +390,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -407,7 +406,7 @@ select id from t where s like '%z' order by id;
 select id from t where id like '1%';
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -428,8 +427,8 @@ select id from t where id like '1%';
 failure
 ```
 
-> **预期失败**：以上 `select id from t where id like '1%';` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select id from t where id like '1%';` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：03 NOT BETWEEN 否定闭区间](./03_NOT_BETWEEN_否定闭区间.md) | [下一篇：05 IN 与 NOT IN 字面量列表 →](./05_IN_与_NOT_IN_字面量列表.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：03 NOT BETWEEN 否定闭区间](./03_NOT_BETWEEN_否定闭区间.md) | [下一篇：05 IN 与 NOT IN 字面量列表 →](./05_IN_与_NOT_IN_字面量列表.md)

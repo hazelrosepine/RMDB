@@ -1,22 +1,21 @@
 # 44 UPPER、LOWER 与 LENGTH 字符串函数
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：43 ABS 与 ROUND 数值函数](./43_ABS_与_ROUND_数值函数.md) | [下一篇：45 COALESCE 与 IFNULL 空值回退 →](./45_COALESCE_与_IFNULL_空值回退.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：43 ABS 与 ROUND 数值函数](./43_ABS_与_ROUND_数值函数.md) | [下一篇：45 COALESCE 与 IFNULL 空值回退 →](./45_COALESCE_与_IFNULL_空值回退.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 4 章 · 标量表达式 |
-| 补丁编号与难度 | `39b.patch` （高频 · 中） |
-| SQL 写法 | `UPPER(s)/LOWER(s)/LENGTH(s)` |
-| 同构变体 | SUBSTR / CONCAT / TRIM |
-| 验收记录 | 6 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 4 · 标量表达式 |
+| 目标语法 | `UPPER(s)/LOWER(s)/LENGTH(s)` |
+| 关联特性 | SUBSTR / CONCAT / TRIM |
+| 本地实测 | 已通过 6 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：字符串清洗与长度统计是数据库实验高频小题。
-- **代码变更**：在独立 CalculateExecutor 中实现大小写转换和字节长度计算。
-- **实现范围**：已独立于基线实现并验收（与 39a 拆分）。
+- **切入点**：字符串清洗与长度统计是数据库实验常见需求。
+- **改动概览**：在独立 CalculateExecutor 中实现大小写转换和字节长度计算。
+- **边界说明**：已独立于基线实现并验证（与 39a 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -33,9 +32,9 @@
 13. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
 14. `src/execution/executor_calculate.h`。新增独立执行算子头文件。
 15. `src/execution/executor_filter.h`。新增独立执行算子头文件。
-16. `src/index/ix_index_handle.h`。配合本专题调整对应逻辑。
+16. `src/index/ix_index_handle.h`。配合该功能调整对应逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1251,9 +1250,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -1264,7 +1263,7 @@ select upper(s) as u, lower('ABC') as l, length(s) as n from t where id = 3;
 select id from t where length(s) = 2;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -1277,4 +1276,4 @@ select id from t where length(s) = 2;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：43 ABS 与 ROUND 数值函数](./43_ABS_与_ROUND_数值函数.md) | [下一篇：45 COALESCE 与 IFNULL 空值回退 →](./45_COALESCE_与_IFNULL_空值回退.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：43 ABS 与 ROUND 数值函数](./43_ABS_与_ROUND_数值函数.md) | [下一篇：45 COALESCE 与 IFNULL 空值回退 →](./45_COALESCE_与_IFNULL_空值回退.md)

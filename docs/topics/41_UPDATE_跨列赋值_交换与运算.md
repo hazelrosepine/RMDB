@@ -1,20 +1,19 @@
 # 41 UPDATE 跨列赋值、交换与运算
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：40 SELECT 与 WHERE 算术表达式](./40_SELECT_与_WHERE_算术表达式.md) | [下一篇：42 CASE WHEN、THEN、ELSE →](./42_CASE_WHEN_THEN_ELSE.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：40 SELECT 与 WHERE 算术表达式](./40_SELECT_与_WHERE_算术表达式.md) | [下一篇：42 CASE WHEN、THEN、ELSE →](./42_CASE_WHEN_THEN_ELSE.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 4 章 · 标量表达式 |
-| 补丁编号与难度 | `33.patch` （高频 · 中） |
-| SQL 写法 | `UPDATE ... SET a = b, b = a/SET a = a + ...` |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 4 · 标量表达式 |
+| 目标语法 | `UPDATE ... SET a = b, b = a/SET a = a + ...` |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：同一行所有右值都应读取更新前的记录。
-- **代码变更**：从旧记录取值并先计算全部新行，检查除零和溢出后再写入。
+- **切入点**：同一行所有右值都应读取更新前的记录。
+- **改动概览**：从旧记录取值并先计算全部新行，检查除零和溢出后再写入。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别新增的算术符号并保留数值的显式符号信息，供赋值表达式区分符号与运算。
 2. `src/parser/yacc.y`。允许 SET 右侧引用列和使用四则运算，使跨列赋值与交换进入同一语法。
@@ -23,7 +22,7 @@
 5. `src/analyze/analyze.cpp`。绑定 SET 右侧的列和值，并将算术符号和操作数写进执行用赋值结构。
 6. `src/execution/executor_update.h`。从旧记录计算所有右值，先检查除零和溢出及候选行，再执行写入。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -709,9 +708,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table p(id int, a int, b int);
@@ -723,7 +722,7 @@ select a, b from p where id = 1;
 update p set a = a / 0 where id = 1;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 4 条 ---
@@ -736,8 +735,8 @@ update p set a = a / 0 where id = 1;
 failure
 ```
 
-> **预期失败**：以上 `update p set a = a / 0 where id = 1;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `update p set a = a / 0 where id = 1;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：40 SELECT 与 WHERE 算术表达式](./40_SELECT_与_WHERE_算术表达式.md) | [下一篇：42 CASE WHEN、THEN、ELSE →](./42_CASE_WHEN_THEN_ELSE.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：40 SELECT 与 WHERE 算术表达式](./40_SELECT_与_WHERE_算术表达式.md) | [下一篇：42 CASE WHEN、THEN、ELSE →](./42_CASE_WHEN_THEN_ELSE.md)

@@ -1,22 +1,21 @@
 # 74 SHOW COLUMNS 与 SHOW STATS
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：73 CREATE TABLE LIKE 复制表结构](./73_CREATE_TABLE_LIKE_复制表结构.md) | [下一篇：75 UPDATE / DELETE 支持 ORDER BY 与 LIMIT →](./75_UPDATE_DELETE_支持_ORDER_BY_与_LIMIT.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：73 CREATE TABLE LIKE 复制表结构](./73_CREATE_TABLE_LIKE_复制表结构.md) | [下一篇：75 UPDATE / DELETE 支持 ORDER BY 与 LIMIT →](./75_UPDATE_DELETE_支持_ORDER_BY_与_LIMIT.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `52c.patch` （中频 · 中） |
-| SQL 写法 | `SHOW COLUMNS / STATS FROM t` |
-| 同构变体 | DESC / SHOW INDEX |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `SHOW COLUMNS / STATS FROM t` |
+| 关联特性 | DESC / SHOW INDEX |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：诊断语句常用于查看列元数据与当前表的记录数统计。
-- **代码变更**：新增 SHOW COLUMNS 和 SHOW STATS 命令，将结果格式化写入 output.txt 与响应缓冲。
-- **实现范围**：已独立于基线实现并验收（由原 52 拆分）。
+- **切入点**：诊断语句常用于查看列元数据与当前表的记录数统计。
+- **改动概览**：新增 SHOW COLUMNS 和 SHOW STATS 命令，将结果格式化写入 output.txt 与响应缓冲。
+- **边界说明**：已独立于基线实现并验证（由原 52 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -26,9 +25,9 @@
 6. `src/optimizer/plan.h`。新增计划节点标签与 Plan 子类。
 7. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
 8. `src/rmdb.cpp`。调整表锁范围或请求级执行流程。
-9. `src/optimizer/optimizer.h`。配合本专题调整对应逻辑。
+9. `src/optimizer/optimizer.h`。配合该功能调整对应逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -413,9 +412,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -427,7 +426,7 @@ show columns from t;
 show stats from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 6 条 ---
@@ -443,4 +442,4 @@ show stats from t;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：73 CREATE TABLE LIKE 复制表结构](./73_CREATE_TABLE_LIKE_复制表结构.md) | [下一篇：75 UPDATE / DELETE 支持 ORDER BY 与 LIMIT →](./75_UPDATE_DELETE_支持_ORDER_BY_与_LIMIT.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：73 CREATE TABLE LIKE 复制表结构](./73_CREATE_TABLE_LIKE_复制表结构.md) | [下一篇：75 UPDATE / DELETE 支持 ORDER BY 与 LIMIT →](./75_UPDATE_DELETE_支持_ORDER_BY_与_LIMIT.md)

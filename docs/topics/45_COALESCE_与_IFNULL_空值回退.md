@@ -1,22 +1,21 @@
 # 45 COALESCE 与 IFNULL 空值回退
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：44 UPPER、LOWER 与 LENGTH 字符串函数](./44_UPPER_LOWER_与_LENGTH_字符串函数.md) | [下一篇：46 取模运算符 % 与 MOD 函数 →](./46_取模运算符_mod_与_MOD_函数.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：44 UPPER、LOWER 与 LENGTH 字符串函数](./44_UPPER_LOWER_与_LENGTH_字符串函数.md) | [下一篇：46 取模运算符 % 与 MOD 函数 →](./46_取模运算符_mod_与_MOD_函数.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 4 章 · 标量表达式 |
-| 补丁编号与难度 | `61.patch` （中频 · 中） |
-| SQL 写法 | `COALESCE(a, b, ...)/IFNULL(a, b)` |
-| 同构变体 | NULL / CASE WHEN |
-| 验收记录 | 10 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 4 · 标量表达式 |
+| 目标语法 | `COALESCE(a, b, ...)/IFNULL(a, b)` |
+| 关联特性 | NULL / CASE WHEN |
+| 本地实测 | 已通过 10 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：报表查询常需将 NULL 替换为默认值或首个非空候选列。
-- **代码变更**：结合记录级 NULL 位图新增 CoalesceExecutor，支持无 FROM 常量求值与表查询逐行回退。
-- **实现范围**：已独立于基线实现并验收（全 NULL 返回 NULL）。
+- **切入点**：报表查询常需将 NULL 替换为默认值或首个非空候选列。
+- **改动概览**：结合记录级 NULL 位图新增 CoalesceExecutor，支持无 FROM 常量求值与表查询逐行回退。
+- **边界说明**：已独立于基线实现并验证（全 NULL 返回 NULL）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -38,7 +37,7 @@
 18. `src/execution/execution_sort.h`。在排序算子中维护排序键、NULL 顺序与 Rid。
 19. `src/execution/executor_coalesce.h`。新增独立执行算子头文件。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1752,9 +1751,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 select coalesce(NULL, 7, 9);
@@ -1769,7 +1768,7 @@ select id, ifnull(a, 0) from t order by id;
 select id, coalesce(a, b) from t order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 1 条 ---
@@ -1800,4 +1799,4 @@ select id, coalesce(a, b) from t order by id;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：44 UPPER、LOWER 与 LENGTH 字符串函数](./44_UPPER_LOWER_与_LENGTH_字符串函数.md) | [下一篇：46 取模运算符 % 与 MOD 函数 →](./46_取模运算符_mod_与_MOD_函数.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：44 UPPER、LOWER 与 LENGTH 字符串函数](./44_UPPER_LOWER_与_LENGTH_字符串函数.md) | [下一篇：46 取模运算符 % 与 MOD 函数 →](./46_取模运算符_mod_与_MOD_函数.md)

@@ -1,20 +1,19 @@
 # 65 EXPLAIN 查询计划
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：64 指定列 INSERT](./64_指定列_INSERT.md) | [下一篇：66 INSERT INTO SELECT →](./66_INSERT_INTO_SELECT.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：64 指定列 INSERT](./64_指定列_INSERT.md) | [下一篇：66 INSERT INTO SELECT →](./66_INSERT_INTO_SELECT.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `23.patch` （高频 · 中） |
-| SQL 写法 | `EXPLAIN SELECT ... FROM ...` |
-| 验收记录 | 8 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `EXPLAIN SELECT ... FROM ...` |
+| 本地实测 | 已通过 8 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：执行计划在运行算子之前已经构造完成。
-- **代码变更**：递归打印扫描、连接、聚合和投影节点，直接返回计划说明。
+- **切入点**：执行计划在运行算子之前已经构造完成。
+- **改动概览**：递归打印扫描、连接、聚合和投影节点，直接返回计划说明。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `EXPLAIN`，使语法层能标记计划查看请求。
 2. `src/parser/yacc.y`。只接受 EXPLAIN 包裹 SELECT，并在查询节点上设置标记。
@@ -23,7 +22,7 @@
 5. `src/optimizer/planner.cpp`。照常构建查询计划并传递解释标记，提供可打印的计划树。
 6. `src/portal.h`。递归格式化扫描、连接、投影和聚合节点，在启动数据算子前返回说明。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -333,9 +332,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -348,7 +347,7 @@ explain select id from t where id = 1;
 explain select id from t order by id limit 2;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -365,4 +364,4 @@ Projection
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：64 指定列 INSERT](./64_指定列_INSERT.md) | [下一篇：66 INSERT INTO SELECT →](./66_INSERT_INTO_SELECT.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：64 指定列 INSERT](./64_指定列_INSERT.md) | [下一篇：66 INSERT INTO SELECT →](./66_INSERT_INTO_SELECT.md)

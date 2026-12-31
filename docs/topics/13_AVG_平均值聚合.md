@@ -1,21 +1,20 @@
 # 13 AVG 平均值聚合
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：12 非相关 ANY 与 ALL 量化比较](./12_非相关_ANY_与_ALL_量化比较.md) | [下一篇：14 SUM 支持 BIGINT →](./14_SUM_支持_BIGINT.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：12 非相关 ANY 与 ALL 量化比较](./12_非相关_ANY_与_ALL_量化比较.md) | [下一篇：14 SUM 支持 BIGINT →](./14_SUM_支持_BIGINT.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 2 章 · 聚合、排序和去重 |
-| 补丁编号与难度 | `02.patch` （高频 · 易） |
-| SQL 写法 | `AVG(...)` |
-| 同构变体 | MEDIAN / STDDEV / VAR / GROUP_CONCAT |
-| 验收记录 | 9 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 目标语法 | `AVG(...)` |
+| 关联特性 | MEDIAN / STDDEV / VAR / GROUP_CONCAT |
+| 本地实测 | 已通过 9 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：现有聚合框架可以流式读取过滤后的记录。
-- **代码变更**：为每个 AVG 保留总和与计数，按 FLOAT 输出。空输入沿用空值标记。
+- **切入点**：现有聚合框架可以流式读取过滤后的记录。
+- **改动概览**：为每个 AVG 保留总和与计数，按 FLOAT 输出。空输入沿用空值标记。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `AVG` 并保留词面，使它也可以按原名出现在标识符位置。
 2. `src/parser/yacc.y`。将 `AVG(...)` 归入聚合语法，并在表名、列名和别名位置兼容 `AVG` 记号。
@@ -23,7 +22,7 @@
 4. `src/analyze/analyze.cpp`。补齐 AVG 的名称映射，以便生成默认结果列名。
 5. `src/execution/executor_aggregate.h`。读取整数或浮点参数并累计总和和行数，最终按 FLOAT 输出均值。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -348,9 +347,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -364,7 +363,7 @@ select avg(id) as avg_id from t;
 select avg(s) from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -383,8 +382,8 @@ select avg(s) from t;
 failure
 ```
 
-> **预期失败**：以上 `select avg(s) from t;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select avg(s) from t;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：12 非相关 ANY 与 ALL 量化比较](./12_非相关_ANY_与_ALL_量化比较.md) | [下一篇：14 SUM 支持 BIGINT →](./14_SUM_支持_BIGINT.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：12 非相关 ANY 与 ALL 量化比较](./12_非相关_ANY_与_ALL_量化比较.md) | [下一篇：14 SUM 支持 BIGINT →](./14_SUM_支持_BIGINT.md)

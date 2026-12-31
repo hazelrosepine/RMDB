@@ -1,21 +1,20 @@
 # 66 INSERT INTO SELECT
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：65 EXPLAIN 查询计划](./65_EXPLAIN_查询计划.md) | [下一篇：67 CREATE UNIQUE INDEX 唯一索引 →](./67_CREATE_UNIQUE_INDEX_唯一索引.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：65 EXPLAIN 查询计划](./65_EXPLAIN_查询计划.md) | [下一篇：67 CREATE UNIQUE INDEX 唯一索引 →](./67_CREATE_UNIQUE_INDEX_唯一索引.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `31.patch` （高频 · 中） |
-| SQL 写法 | `INSERT INTO ... SELECT ... FROM ...` |
-| 验收记录 | 8 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `INSERT INTO ... SELECT ... FROM ...` |
+| 本地实测 | 已通过 8 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：读写同一张表时，直接边读边写可能重复读取本语句插入的行。
-- **代码变更**：先物化 SELECT 结果、检查列类型，再使用多行插入路径完成写入。
-- **实现范围**：示例按目标表列顺序插入，SELECT 结果需要对应相同的数据类型。
+- **切入点**：读写同一张表时，直接边读边写可能重复读取本语句插入的行。
+- **改动概览**：先物化 SELECT 结果、检查列类型，再使用多行插入路径完成写入。
+- **边界说明**：示例按目标表列顺序插入，SELECT 结果需要对应相同的数据类型。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/rmdb.cpp`。递归锁定 SELECT 来源，使读侧和目标表写入同属当前事务。
 2. `src/parser/yacc.y`。把 INSERT 后的集合查询保存为读取来源，用于替代字面量行列表。
@@ -26,7 +25,7 @@
 7. `src/execution/execution_manager.h`。声明接收来源算子的写入接口，供启动入口分派。
 8. `src/execution/execution_manager.cpp`。检查源列与目标列的数量和类型，读完并物化所有结果后再调用多行插入。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/yacc.y`
 
@@ -584,9 +583,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -599,7 +598,7 @@ select id, s from dst order by id;
 insert into dst select id from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 7 条 ---
@@ -610,8 +609,8 @@ insert into dst select id from t;
 failure
 ```
 
-> **预期失败**：以上 `insert into dst select id from t;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into dst select id from t;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：65 EXPLAIN 查询计划](./65_EXPLAIN_查询计划.md) | [下一篇：67 CREATE UNIQUE INDEX 唯一索引 →](./67_CREATE_UNIQUE_INDEX_唯一索引.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：65 EXPLAIN 查询计划](./65_EXPLAIN_查询计划.md) | [下一篇：67 CREATE UNIQUE INDEX 唯一索引 →](./67_CREATE_UNIQUE_INDEX_唯一索引.md)

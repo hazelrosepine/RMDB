@@ -1,21 +1,20 @@
 # 76 LOAD DATA INFILE
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：75 UPDATE / DELETE 支持 ORDER BY 与 LIMIT](./75_UPDATE_DELETE_支持_ORDER_BY_与_LIMIT.md) | [下一篇：77 SAVEPOINT 与局部回滚 →](./77_SAVEPOINT_与局部回滚.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：75 UPDATE / DELETE 支持 ORDER BY 与 LIMIT](./75_UPDATE_DELETE_支持_ORDER_BY_与_LIMIT.md) | [下一篇：77 SAVEPOINT 与局部回滚 →](./77_SAVEPOINT_与局部回滚.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `36.patch` （中频 · 难） |
-| SQL 写法 | `LOAD DATA INFILE '...' INTO TABLE ...` |
-| 验收记录 | 5 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `LOAD DATA INFILE '...' INTO TABLE ...` |
+| 本地实测 | 已通过 5 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：文件输入可以转换为一组待插入的记录。
-- **代码变更**：解析文件字段并复用多行插入的类型和约束检查。
-- **实现范围**：在数据库目录内使用带 .csv 后缀的文件。数据不含标题行，字段按列顺序排列。
+- **切入点**：文件输入可以转换为一组待插入的记录。
+- **改动概览**：解析文件字段并复用多行插入的类型和约束检查。
+- **边界说明**：在数据库目录内使用带 .csv 后缀的文件。数据不含标题行，字段按列顺序排列。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `LOAD`、`DATA` 和 `INFILE`，供导入语句使用。
 2. `src/parser/yacc.y`。解析文件路径和目标表，并转化为带文件来源的插入节点。
@@ -26,7 +25,7 @@
 7. `src/execution/execution_manager.h`。声明 CSV 装载入口，让调用方可传入表名、文件名和事务上下文。
 8. `src/execution/execution_manager.cpp`。校验并读取数据库目录中的 CSV，按目标列类型转换字段后交给批量插入。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -625,9 +624,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table imp(id int, s char(8));
@@ -637,7 +636,7 @@ load data infile 'bad.csv' into table imp;
 select count(*) from imp;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 3 条 ---
@@ -651,8 +650,8 @@ failure
 | 2 |
 ```
 
-> **预期失败**：以上 `load data infile 'bad.csv' into table imp;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `load data infile 'bad.csv' into table imp;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：75 UPDATE / DELETE 支持 ORDER BY 与 LIMIT](./75_UPDATE_DELETE_支持_ORDER_BY_与_LIMIT.md) | [下一篇：77 SAVEPOINT 与局部回滚 →](./77_SAVEPOINT_与局部回滚.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：75 UPDATE / DELETE 支持 ORDER BY 与 LIMIT](./75_UPDATE_DELETE_支持_ORDER_BY_与_LIMIT.md) | [下一篇：77 SAVEPOINT 与局部回滚 →](./77_SAVEPOINT_与局部回滚.md)

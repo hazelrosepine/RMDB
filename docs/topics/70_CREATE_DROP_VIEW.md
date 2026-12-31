@@ -1,21 +1,20 @@
 # 70 CREATE / DROP VIEW
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：69 ALTER TABLE ADD / DROP COLUMN 增删列](./69_ALTER_TABLE_ADD_DROP_COLUMN_增删列.md) | [下一篇：71 WITH 公共表表达式 CTE →](./71_WITH_公共表表达式_CTE.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：69 ALTER TABLE ADD / DROP COLUMN 增删列](./69_ALTER_TABLE_ADD_DROP_COLUMN_增删列.md) | [下一篇：71 WITH 公共表表达式 CTE →](./71_WITH_公共表表达式_CTE.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `43.patch` （中频 · 难） |
-| SQL 写法 | `CREATE VIEW ... AS SELECT .../DROP VIEW ...` |
-| 验收记录 | 10 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `CREATE VIEW ... AS SELECT .../DROP VIEW ...` |
+| 本地实测 | 已通过 10 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：视图读取可以复用已有的查询分析和规划。
-- **代码变更**：保存查询定义，引用视图时展开对应的输入。
-- **实现范围**：只读视图复用相应的 SELECT。专项验收覆盖普通列投影、别名、过滤及重启。
+- **切入点**：视图读取可以复用已有的查询分析和规划。
+- **改动概览**：保存查询定义，引用视图时展开对应的输入。
+- **边界说明**：只读视图复用相应的 SELECT。专项验证覆盖普通列投影、别名、过滤及重启。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/rmdb.cpp`。为视图 DDL 获取目录锁，递归锁定视图的底层表，并接入定义 SQL 的保存与重载。
 2. `src/parser/lex.l`。识别 `VIEW`，供创建和删除视图语法使用。
@@ -29,7 +28,7 @@
 10. `src/system/sm_manager.h`。声明视图定义、目录读写和依赖查询接口，供启动及 DDL 使用。
 11. `src/system/sm_manager.cpp`。保存、加载、删除视图定义，并维护与基表或其他视图的依赖关系。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -916,7 +915,7 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
 ### 阶段 1：创建并查询视图
 
@@ -930,7 +929,7 @@ select id, s from high order by id;
 insert into t values(7, 0, 0.0, 'new');
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 6 条 ---
@@ -939,7 +938,7 @@ insert into t values(7, 0, 0.0, 'new');
 | 5 | zz |
 ```
 
-> **阶段说明**：正常停止（SIGINT）并刷盘退出，使用同一数据库目录重启 RMDB 后继续执行下一阶段。
+> **环境说明**：正常停止（SIGINT）并刷盘退出，使用同一数据库目录重启 RMDB 后继续执行下一阶段。
 
 ### 阶段 2：重启后验证视图持久化与删除
 
@@ -949,7 +948,7 @@ drop view high;
 select * from high;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 1 条 ---
@@ -961,8 +960,8 @@ select * from high;
 failure
 ```
 
-> **预期失败**：以上 `select * from high;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select * from high;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：69 ALTER TABLE ADD / DROP COLUMN 增删列](./69_ALTER_TABLE_ADD_DROP_COLUMN_增删列.md) | [下一篇：71 WITH 公共表表达式 CTE →](./71_WITH_公共表表达式_CTE.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：69 ALTER TABLE ADD / DROP COLUMN 增删列](./69_ALTER_TABLE_ADD_DROP_COLUMN_增删列.md) | [下一篇：71 WITH 公共表表达式 CTE →](./71_WITH_公共表表达式_CTE.md)

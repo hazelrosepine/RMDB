@@ -1,22 +1,21 @@
 # 54 UNION 与 UNION ALL
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：53 SEMI JOIN 半连接](./53_SEMI_JOIN_半连接.md) | [下一篇：55 LEFT JOIN 与 RIGHT JOIN 外连接 →](./55_LEFT_JOIN_与_RIGHT_JOIN_外连接.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：53 SEMI JOIN 半连接](./53_SEMI_JOIN_半连接.md) | [下一篇：55 LEFT JOIN 与 RIGHT JOIN 外连接 →](./55_LEFT_JOIN_与_RIGHT_JOIN_外连接.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 5 章 · 连接和集合 |
-| 补丁编号与难度 | `30.patch` （高频 · 难） |
-| SQL 写法 | `SELECT ... UNION SELECT .../UNION ALL` |
-| 同构变体 | INTERSECT / EXCEPT |
-| 验收记录 | 13 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 5 · 连接和集合 |
+| 目标语法 | `SELECT ... UNION SELECT .../UNION ALL` |
+| 关联特性 | INTERSECT / EXCEPT |
+| 本地实测 | 已通过 13 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：两侧查询可以独立执行，结果列按位置配对。
-- **代码变更**：顺序读取两侧输出；普通 UNION 按行去重，UNION ALL 保留重复。
-- **实现范围**：按输出位置配对，要求列数及对应类型一致。
+- **切入点**：两侧查询可以独立执行，结果列按位置配对。
+- **改动概览**：顺序读取两侧输出；普通 UNION 按行去重，UNION ALL 保留重复。
+- **边界说明**：按输出位置配对，要求列数及对应类型一致。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/rmdb.cpp`。递归锁定两侧查询涉及的表，使两个输入共享当前事务的锁保护。
 2. `src/parser/lex.l`。识别 `UNION` 和 `ALL`，以便语法层区分去重与保留重复行。
@@ -27,7 +26,7 @@
 7. `src/portal.h`。构造两侧执行器并接入 UNION 算子，使其能够顺序消费两个输入。
 8. `src/execution/executor_union.h`。按输出位置校验两侧字段，顺序读取记录并按 ALL 的取值决定是否去重。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -453,9 +452,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table a(n int);
@@ -473,7 +472,7 @@ select n from a union all select n from b;
 select n from a union select n, n from b;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 11 条 ---
@@ -496,8 +495,8 @@ select n from a union select n, n from b;
 failure
 ```
 
-> **预期失败**：以上 `select n from a union select n, n from b;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select n from a union select n, n from b;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：53 SEMI JOIN 半连接](./53_SEMI_JOIN_半连接.md) | [下一篇：55 LEFT JOIN 与 RIGHT JOIN 外连接 →](./55_LEFT_JOIN_与_RIGHT_JOIN_外连接.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：53 SEMI JOIN 半连接](./53_SEMI_JOIN_半连接.md) | [下一篇：55 LEFT JOIN 与 RIGHT JOIN 外连接 →](./55_LEFT_JOIN_与_RIGHT_JOIN_外连接.md)

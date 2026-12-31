@@ -1,25 +1,24 @@
 # 27 定长简化版 VARCHAR
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：26 GROUP_CONCAT 字符串拼接聚合](./26_GROUP_CONCAT_字符串拼接聚合.md) | [下一篇：28 BOOL 与 BOOLEAN →](./28_BOOL_与_BOOLEAN.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：26 GROUP_CONCAT 字符串拼接聚合](./26_GROUP_CONCAT_字符串拼接聚合.md) | [下一篇：28 BOOL 与 BOOLEAN →](./28_BOOL_与_BOOLEAN.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `06.patch` （高频 · 易） |
-| SQL 写法 | `VARCHAR(n)` |
-| 验收记录 | 5 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `VARCHAR(n)` |
+| 本地实测 | 已通过 5 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：现有存储层按固定列宽布局记录。
-- **代码变更**：复用 CHAR 的物理编码，VARCHAR 参数指定可保存的最大字节数。
+- **切入点**：现有存储层按固定列宽布局记录。
+- **改动概览**：复用 CHAR 的物理编码，VARCHAR 参数指定可保存的最大字节数。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `VARCHAR`，让建表语句可以声明该类型。
 2. `src/parser/yacc.y`。检查声明长度为正数，并将其映射到已有的定长字符串类型。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -107,9 +106,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table v(id int, name varchar(10));
@@ -119,7 +118,7 @@ select id, name from v order by id;
 insert into v values(3, '01234567890');
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 4 条 ---
@@ -130,8 +129,8 @@ insert into v values(3, '01234567890');
 failure
 ```
 
-> **预期失败**：以上 `insert into v values(3, '01234567890');` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into v values(3, '01234567890');` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：26 GROUP_CONCAT 字符串拼接聚合](./26_GROUP_CONCAT_字符串拼接聚合.md) | [下一篇：28 BOOL 与 BOOLEAN →](./28_BOOL_与_BOOLEAN.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：26 GROUP_CONCAT 字符串拼接聚合](./26_GROUP_CONCAT_字符串拼接聚合.md) | [下一篇：28 BOOL 与 BOOLEAN →](./28_BOOL_与_BOOLEAN.md)

@@ -1,22 +1,21 @@
 # 47 CEIL 与 FLOOR 取整函数
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：46 取模运算符 % 与 MOD 函数](./46_取模运算符_mod_与_MOD_函数.md) | [下一篇：48 SUBSTR、CONCAT 与 TRIM 字符串函数 →](./48_SUBSTR_CONCAT_与_TRIM_字符串函数.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：46 取模运算符 % 与 MOD 函数](./46_取模运算符_mod_与_MOD_函数.md) | [下一篇：48 SUBSTR、CONCAT 与 TRIM 字符串函数 →](./48_SUBSTR_CONCAT_与_TRIM_字符串函数.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 4 章 · 标量表达式 |
-| 补丁编号与难度 | `48b.patch` （中频 · 中） |
-| SQL 写法 | `CEIL(x)/FLOOR(x)` |
-| 同构变体 | CEILING / ROUND |
-| 验收记录 | 1 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 4 · 标量表达式 |
+| 目标语法 | `CEIL(x)/FLOOR(x)` |
+| 关联特性 | CEILING / ROUND |
+| 本地实测 | 已通过 1 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：常见文本处理考题要求截取子串、拼接多列与裁剪首尾空格。
-- **代码变更**：支持 SUBSTR（1-based 索引）、CONCAT 与 TRIM，兼容无 FROM 与表列输入。
-- **实现范围**：已独立于基线实现并验收（由原 48 拆分）。
+- **切入点**：常见文本处理场景要求截取子串、拼接多列与裁剪首尾空格。
+- **改动概览**：支持 SUBSTR（1-based 索引）、CONCAT 与 TRIM，兼容无 FROM 与表列输入。
+- **边界说明**：已独立于基线实现并验证（由原 48 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -33,9 +32,9 @@
 13. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
 14. `src/execution/executor_calculate.h`。新增独立执行算子头文件。
 15. `src/execution/executor_filter.h`。新增独立执行算子头文件。
-16. `src/index/ix_index_handle.h`。配合本专题调整对应逻辑。
+16. `src/index/ix_index_handle.h`。配合该功能调整对应逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1244,15 +1243,15 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 select ceil(2.1) as c1, floor(2.9) as f1, ceiling(-2.1) as c2, floor(-2.1) as f2;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 1 条 ---
@@ -1262,4 +1261,4 @@ select ceil(2.1) as c1, floor(2.9) as f1, ceiling(-2.1) as c2, floor(-2.1) as f2
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：46 取模运算符 % 与 MOD 函数](./46_取模运算符_mod_与_MOD_函数.md) | [下一篇：48 SUBSTR、CONCAT 与 TRIM 字符串函数 →](./48_SUBSTR_CONCAT_与_TRIM_字符串函数.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：46 取模运算符 % 与 MOD 函数](./46_取模运算符_mod_与_MOD_函数.md) | [下一篇：48 SUBSTR、CONCAT 与 TRIM 字符串函数 →](./48_SUBSTR_CONCAT_与_TRIM_字符串函数.md)

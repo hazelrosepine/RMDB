@@ -1,22 +1,21 @@
 # 38 TINYINT 与 SMALLINT 短整型
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：37 FOREIGN KEY 外键约束](./37_FOREIGN_KEY_外键约束.md) | [下一篇：39 YEAR 与 TIMESTAMP 时间类型 →](./39_YEAR_与_TIMESTAMP_时间类型.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：37 FOREIGN KEY 外键约束](./37_FOREIGN_KEY_外键约束.md) | [下一篇：39 YEAR 与 TIMESTAMP 时间类型 →](./39_YEAR_与_TIMESTAMP_时间类型.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `49a.patch` （中频 · 易） |
-| SQL 写法 | `col TINYINT/col SMALLINT` |
-| 同构变体 | INT / BIGINT |
-| 验收记录 | 6 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `col TINYINT/col SMALLINT` |
+| 关联特性 | INT / BIGINT |
+| 本地实测 | 已通过 6 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：建表常出现年份与时间戳类型，基线仅有 DATETIME。
-- **代码变更**：扩充词法、语法、类型检查与序列化，存储并格式化 YEAR 与 TIMESTAMP。
-- **实现范围**：已独立于基线实现并验收（与 49b 拆分）。
+- **切入点**：建表常出现年份与时间戳类型，基线仅有 DATETIME。
+- **改动概览**：扩充词法、语法、类型检查与序列化，存储并格式化 YEAR 与 TIMESTAMP。
+- **边界说明**：已独立于基线实现并验证（与 49b 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -29,10 +28,10 @@
 9. `src/execution/executor_index_scan.h`。在索引扫描中保持空值位图与残余谓词一致。
 10. `src/execution/executor_aggregate.h`。扩充聚合计算状态与输出格式化。
 11. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
-12. `src/index/ix_index_handle.h`。配合本专题调整对应逻辑。
-13. `src/parser/ast_printer.h`。配合本专题调整对应逻辑。
+12. `src/index/ix_index_handle.h`。配合该功能调整对应逻辑。
+13. `src/parser/ast_printer.h`。配合该功能调整对应逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -569,9 +568,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table nums(id int, ti tinyint, si smallint);
@@ -582,7 +581,7 @@ insert into nums values(3, 128, 0);
 insert into nums values(3, 0, 32768);
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 4 条 ---
@@ -594,8 +593,8 @@ failure
 failure
 ```
 
-> **预期失败**：以上 `insert into nums values(3, 128, 0);`、`insert into nums values(3, 0, 32768);` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into nums values(3, 128, 0);`、`insert into nums values(3, 0, 32768);` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：37 FOREIGN KEY 外键约束](./37_FOREIGN_KEY_外键约束.md) | [下一篇：39 YEAR 与 TIMESTAMP 时间类型 →](./39_YEAR_与_TIMESTAMP_时间类型.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：37 FOREIGN KEY 外键约束](./37_FOREIGN_KEY_外键约束.md) | [下一篇：39 YEAR 与 TIMESTAMP 时间类型 →](./39_YEAR_与_TIMESTAMP_时间类型.md)

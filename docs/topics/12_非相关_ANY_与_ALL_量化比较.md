@@ -1,22 +1,21 @@
 # 12 非相关 ANY 与 ALL 量化比较
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：11 相关子查询 Correlated Subquery](./11_相关子查询_Correlated_Subquery.md) | [下一篇：13 AVG 平均值聚合 →](./13_AVG_平均值聚合.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：11 相关子查询 Correlated Subquery](./11_相关子查询_Correlated_Subquery.md) | [下一篇：13 AVG 平均值聚合 →](./13_AVG_平均值聚合.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `55b.patch` （中频 · 难） |
-| SQL 写法 | `... > ANY (SELECT ...)/... > ALL (SELECT ...)` |
-| 同构变体 | IN / NOT IN 子查询 |
-| 验收记录 | 13 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `... > ANY (SELECT ...)/... > ALL (SELECT ...)` |
+| 关联特性 | IN / NOT IN 子查询 |
+| 本地实测 | 已通过 13 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：量化比较需要把左列与子查询返回的整列值逐一比较。
-- **代码变更**：收集子查询结果列并按 ANY（存在匹配）或 ALL（全部匹配）求值，空集遵循 SQL 标准语义。
-- **实现范围**：已独立于基线实现并验收（与 55a 拆分）。
+- **切入点**：量化比较需要把左列与子查询返回的整列值逐一比较。
+- **改动概览**：收集子查询结果列并按 ANY（存在匹配）或 ALL（全部匹配）求值，空集遵循 SQL 标准语义。
+- **边界说明**：已独立于基线实现并验证（与 55a 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -30,9 +29,9 @@
 10. `src/execution/executor_abstract.h`。调整公共谓词求值或空值接口。
 11. `src/execution/executor_filter.h`。新增独立执行算子头文件。
 12. `src/rmdb.cpp`。调整表锁范围或请求级执行流程。
-13. `src/parser/ast_printer.h`。配合本专题调整对应逻辑。
+13. `src/parser/ast_printer.h`。配合该功能调整对应逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1014,9 +1013,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int);
@@ -1034,7 +1033,7 @@ select id from t where id = all (select n from r where n = 9) order by id;
 select id from t where id = any (select n, n from r);
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 9 条 ---
@@ -1056,8 +1055,8 @@ select id from t where id = any (select n, n from r);
 failure
 ```
 
-> **预期失败**：以上 `select id from t where id = any (select n, n from r);` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select id from t where id = any (select n, n from r);` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：11 相关子查询 Correlated Subquery](./11_相关子查询_Correlated_Subquery.md) | [下一篇：13 AVG 平均值聚合 →](./13_AVG_平均值聚合.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：11 相关子查询 Correlated Subquery](./11_相关子查询_Correlated_Subquery.md) | [下一篇：13 AVG 平均值聚合 →](./13_AVG_平均值聚合.md)

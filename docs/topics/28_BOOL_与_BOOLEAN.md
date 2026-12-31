@@ -1,21 +1,20 @@
 # 28 BOOL 与 BOOLEAN
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：27 定长简化版 VARCHAR](./27_定长简化版_VARCHAR.md) | [下一篇：29 DOUBLE 类型 →](./29_DOUBLE_类型.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：27 定长简化版 VARCHAR](./27_定长简化版_VARCHAR.md) | [下一篇：29 DOUBLE 类型 →](./29_DOUBLE_类型.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `24.patch` （高频 · 易） |
-| SQL 写法 | `col BOOL/col BOOLEAN` |
-| 同构变体 | TINYINT / SMALLINT |
-| 验收记录 | 6 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `col BOOL/col BOOLEAN` |
+| 关联特性 | TINYINT / SMALLINT |
+| 本地实测 | 已通过 6 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：真假值可用固定宽度编码。
-- **代码变更**：接受 TRUE、FALSE、0 和 1，并为比较、索引及输出补齐类型处理。
+- **切入点**：真假值可用固定宽度编码。
+- **改动概览**：接受 TRUE、FALSE、0 和 1，并为比较、索引及输出补齐类型处理。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别两种类型拼写和 TRUE、FALSE 字面量。
 2. `src/parser/yacc.y`。将两种声明解析为同一固定宽度类型，并把真假字面量解析为整数 1 和 0。
@@ -30,7 +29,7 @@
 11. `src/execution/executor_index_scan.h`。为布尔索引列生成整数边界，使它可参与索引扫描。
 12. `src/index/ix_index_handle.h`。按整数编码比较布尔索引键，使索引顺序与谓词比较相符。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -494,9 +493,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table flags(id int, ok bool, active boolean);
@@ -507,7 +506,7 @@ select id from flags where ok = true;
 insert into flags values(3, 2, 0);
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 4 条 ---
@@ -521,8 +520,8 @@ insert into flags values(3, 2, 0);
 failure
 ```
 
-> **预期失败**：以上 `insert into flags values(3, 2, 0);` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into flags values(3, 2, 0);` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：27 定长简化版 VARCHAR](./27_定长简化版_VARCHAR.md) | [下一篇：29 DOUBLE 类型 →](./29_DOUBLE_类型.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：27 定长简化版 VARCHAR](./27_定长简化版_VARCHAR.md) | [下一篇：29 DOUBLE 类型 →](./29_DOUBLE_类型.md)

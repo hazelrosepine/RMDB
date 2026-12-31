@@ -1,27 +1,26 @@
 # 51 CROSS JOIN 笛卡尔积连接
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：50 INNER JOIN 与 ON](./50_INNER_JOIN_与_ON.md) | [下一篇：52 表别名与自连接 →](./52_表别名与自连接.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：50 INNER JOIN 与 ON](./50_INNER_JOIN_与_ON.md) | [下一篇：52 表别名与自连接 →](./52_表别名与自连接.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 5 章 · 连接和集合 |
-| 补丁编号与难度 | `53a.patch` （高频 · 中） |
-| SQL 写法 | `t1 CROSS JOIN t2` |
-| 同构变体 | INNER JOIN |
-| 验收记录 | 10 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 5 · 连接和集合 |
+| 目标语法 | `t1 CROSS JOIN t2` |
+| 关联特性 | INNER JOIN |
+| 本地实测 | 已通过 10 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：显式 CROSS JOIN 表达无连接条件的两表笛卡尔积。
-- **代码变更**：在语法层把 CROSS JOIN 映射到无 ON 条件的连接节点并复用 NestedLoopJoin。
-- **实现范围**：已独立于基线实现并验收（由原 53 拆分）。
+- **切入点**：显式 CROSS JOIN 表达无连接条件的两表笛卡尔积。
+- **改动概览**：在语法层把 CROSS JOIN 映射到无 ON 条件的连接节点并复用 NestedLoopJoin。
+- **边界说明**：已独立于基线实现并验证（由原 53 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -107,9 +106,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table l(id int, a int);
@@ -124,7 +123,7 @@ select count(*) from l cross join r;
 select l.id, r.id from l cross join r where l.id = 1 and r.id = 4;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 9 条 ---
@@ -137,4 +136,4 @@ select l.id, r.id from l cross join r where l.id = 1 and r.id = 4;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：50 INNER JOIN 与 ON](./50_INNER_JOIN_与_ON.md) | [下一篇：52 表别名与自连接 →](./52_表别名与自连接.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：50 INNER JOIN 与 ON](./50_INNER_JOIN_与_ON.md) | [下一篇：52 表别名与自连接 →](./52_表别名与自连接.md)

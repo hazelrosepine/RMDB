@@ -1,22 +1,21 @@
 # 73 CREATE TABLE LIKE 复制表结构
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：72 CREATE / DROP INDEX IF [NOT] EXISTS](./72_CREATE_DROP_INDEX_IF_NOT_EXISTS.md) | [下一篇：74 SHOW COLUMNS 与 SHOW STATS →](./74_SHOW_COLUMNS_与_SHOW_STATS.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：72 CREATE / DROP INDEX IF [NOT] EXISTS](./72_CREATE_DROP_INDEX_IF_NOT_EXISTS.md) | [下一篇：74 SHOW COLUMNS 与 SHOW STATS →](./74_SHOW_COLUMNS_与_SHOW_STATS.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `52b.patch` （中频 · 中） |
-| SQL 写法 | `CREATE TABLE t2 LIKE t1` |
-| 同构变体 | CREATE TABLE |
-| 验收记录 | 10 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `CREATE TABLE t2 LIKE t1` |
+| 关联特性 | CREATE TABLE |
+| 本地实测 | 已通过 10 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：常需快速创建一个与已有表列定义完全相同的新空表。
-- **代码变更**：在系统管理器中读取源表 ColMeta 并以相同列布局新建空表。
-- **实现范围**：已独立于基线实现并验收（由原 52 拆分）。
+- **切入点**：常需快速创建一个与已有表列定义完全相同的新空表。
+- **改动概览**：在系统管理器中读取源表 ColMeta 并以相同列布局新建空表。
+- **边界说明**：已独立于基线实现并验证（由原 52 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -28,7 +27,7 @@
 8. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
 9. `src/rmdb.cpp`。调整表锁范围或请求级执行流程。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -361,9 +360,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -378,7 +377,7 @@ select id, s from t_copy;
 select count(*) from t_copy;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 8 条 ---
@@ -391,8 +390,8 @@ failure
 | 1 |
 ```
 
-> **预期失败**：以上 `insert into t_copy values(10, 0, 2.0, 'dup');` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into t_copy values(10, 0, 2.0, 'dup');` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：72 CREATE / DROP INDEX IF [NOT] EXISTS](./72_CREATE_DROP_INDEX_IF_NOT_EXISTS.md) | [下一篇：74 SHOW COLUMNS 与 SHOW STATS →](./74_SHOW_COLUMNS_与_SHOW_STATS.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：72 CREATE / DROP INDEX IF [NOT] EXISTS](./72_CREATE_DROP_INDEX_IF_NOT_EXISTS.md) | [下一篇：74 SHOW COLUMNS 与 SHOW STATS →](./74_SHOW_COLUMNS_与_SHOW_STATS.md)

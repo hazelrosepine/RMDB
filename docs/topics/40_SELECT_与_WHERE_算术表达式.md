@@ -1,22 +1,21 @@
 # 40 SELECT 与 WHERE 算术表达式
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：39 YEAR 与 TIMESTAMP 时间类型](./39_YEAR_与_TIMESTAMP_时间类型.md) | [下一篇：41 UPDATE 跨列赋值、交换与运算 →](./41_UPDATE_跨列赋值_交换与运算.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：39 YEAR 与 TIMESTAMP 时间类型](./39_YEAR_与_TIMESTAMP_时间类型.md) | [下一篇：41 UPDATE 跨列赋值、交换与运算 →](./41_UPDATE_跨列赋值_交换与运算.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 4 章 · 标量表达式 |
-| 补丁编号与难度 | `38.patch` （高频 · 中） |
-| SQL 写法 | `SELECT a + b FROM ... WHERE a * b > ...` |
-| 同构变体 | 取模运算符 % / MOD |
-| 验收记录 | 6 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 4 · 标量表达式 |
+| 目标语法 | `SELECT a + b FROM ... WHERE a * b > ...` |
+| 关联特性 | 取模运算符 % / MOD |
+| 本地实测 | 已通过 6 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：列值表达式可以派生字段，供比较或输出使用。
-- **代码变更**：将算术表达式绑定到扫描结果，按统一的数值规则求值。
-- **实现范围**：练习支持列与字面量或另一列的一次四则运算。WHERE 演示把计算式放在比较左侧。
+- **切入点**：列值表达式可以派生字段，供比较或输出使用。
+- **改动概览**：将算术表达式绑定到扫描结果，按统一的数值规则求值。
+- **边界说明**：练习支持列与字面量或另一列的一次四则运算。WHERE 演示把计算式放在比较左侧。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/yacc.y`。在 SELECT 目标和比较左侧接受计算表达式，并复用既有四则运算规则。
 2. `src/parser/ast.h`。新增包装公式的计算列节点，使表达式可进入列投影与条件绑定流程。
@@ -28,7 +27,7 @@
 8. `src/execution/executor_calculate.h`。追加计算结果列，并按输入类型执行每行公式，使普通投影和过滤能读取计算结果。
 9. `src/execution/executor_update.h`。公开可复用的赋值运算接口，让 SELECT 和 UPDATE 共用数值规则。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1329,9 +1328,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -1342,7 +1341,7 @@ select id, id + 10 as nxt, id * 2 as dbl from t where id + 1 > 3 order by id;
 select id, x / 2 as half from t where id = 3;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -1356,4 +1355,4 @@ select id, x / 2 as half from t where id = 3;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：39 YEAR 与 TIMESTAMP 时间类型](./39_YEAR_与_TIMESTAMP_时间类型.md) | [下一篇：41 UPDATE 跨列赋值、交换与运算 →](./41_UPDATE_跨列赋值_交换与运算.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：39 YEAR 与 TIMESTAMP 时间类型](./39_YEAR_与_TIMESTAMP_时间类型.md) | [下一篇：41 UPDATE 跨列赋值、交换与运算 →](./41_UPDATE_跨列赋值_交换与运算.md)

@@ -1,26 +1,25 @@
 # 02 BETWEEN 与闭区间
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：01 不等号 !=](./01_不等号_neq.md) | [下一篇：03 NOT BETWEEN 否定闭区间 →](./03_NOT_BETWEEN_否定闭区间.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：01 不等号 !=](./01_不等号_neq.md) | [下一篇：03 NOT BETWEEN 否定闭区间 →](./03_NOT_BETWEEN_否定闭区间.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `04.patch` （高频 · 易） |
-| SQL 写法 | `... BETWEEN ... AND ...` |
-| 同构变体 | NOT BETWEEN |
-| 验收记录 | 9 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `... BETWEEN ... AND ...` |
+| 关联特性 | NOT BETWEEN |
+| 本地实测 | 已通过 9 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：WHERE 的条件列表已经按 AND 求值。
-- **代码变更**：将范围展开成大于等于下界与小于等于上界，可继续使用原有范围索引。
+- **切入点**：WHERE 的条件列表已经按 AND 求值。
+- **改动概览**：将范围展开成大于等于下界与小于等于上界，可继续使用原有范围索引。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `BETWEEN` 关键字，供范围条件的产生式使用。
 2. `src/parser/yacc.y`。把闭区间展开为大于等于下界和小于等于上界，并将两项并入原有的 AND 条件列表，以便沿用比较和索引路径。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -154,9 +153,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -170,7 +169,7 @@ delete from t where id between 3 and 3;
 select id, s from t order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 6 条 ---
@@ -185,4 +184,4 @@ select id, s from t order by id;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：01 不等号 !=](./01_不等号_neq.md) | [下一篇：03 NOT BETWEEN 否定闭区间 →](./03_NOT_BETWEEN_否定闭区间.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：01 不等号 !=](./01_不等号_neq.md) | [下一篇：03 NOT BETWEEN 否定闭区间 →](./03_NOT_BETWEEN_否定闭区间.md)

@@ -1,22 +1,21 @@
 # 33 列级及表级 UNIQUE 约束
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：32 PRIMARY KEY 主键](./32_PRIMARY_KEY_主键.md) | [下一篇：34 DEFAULT 默认值 →](./34_DEFAULT_默认值.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：32 PRIMARY KEY 主键](./32_PRIMARY_KEY_主键.md) | [下一篇：34 DEFAULT 默认值 →](./34_DEFAULT_默认值.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `51.patch` （高频 · 中） |
-| SQL 写法 | `col INT UNIQUE/UNIQUE (col, ...)` |
-| 同构变体 | PRIMARY KEY |
-| 验收记录 | 6 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `col INT UNIQUE/UNIQUE (col, ...)` |
+| 关联特性 | PRIMARY KEY |
+| 本地实测 | 已通过 6 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：已有唯一索引可以同时保护单列键和复合键。
-- **代码变更**：解析列级和表级的 UNIQUE，校验键列后为每组约束建立唯一索引。
-- **实现范围**：沿用基表原有的定长非空记录和唯一索引规则。
+- **切入点**：已有唯一索引可以同时保护单列键和复合键。
+- **改动概览**：解析列级和表级的 UNIQUE，校验键列后为每组约束建立唯一索引。
+- **边界说明**：沿用基表原有的定长非空记录和唯一索引规则。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 UNIQUE 关键字，供两种约束声明使用。
 2. `src/parser/yacc.y`。解析列上的 UNIQUE 标记及表级 UNIQUE 列列表。
@@ -26,7 +25,7 @@
 6. `src/optimizer/planner.cpp`。汇总列级和表级声明，将每组键传给建表计划。
 7. `src/execution/execution_manager.cpp`。先检查列引用，再创建表和唯一索引。当索引创建失败时清理刚建的表。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -346,9 +345,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table u(id int unique, a int, b int, unique(a, b));
@@ -359,7 +358,7 @@ insert into u values(2, 10, 21);
 select id from u order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 3 条 ---
@@ -372,8 +371,8 @@ failure
 | 2 |
 ```
 
-> **预期失败**：以上 `insert into u values(1, 11, 21);`、`insert into u values(2, 10, 20);` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into u values(1, 11, 21);`、`insert into u values(2, 10, 20);` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：32 PRIMARY KEY 主键](./32_PRIMARY_KEY_主键.md) | [下一篇：34 DEFAULT 默认值 →](./34_DEFAULT_默认值.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：32 PRIMARY KEY 主键](./32_PRIMARY_KEY_主键.md) | [下一篇：34 DEFAULT 默认值 →](./34_DEFAULT_默认值.md)

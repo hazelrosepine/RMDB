@@ -1,22 +1,21 @@
 # 11 相关子查询 Correlated Subquery
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：10 非相关 EXISTS 与 NOT EXISTS](./10_非相关_EXISTS_与_NOT_EXISTS.md) | [下一篇：12 非相关 ANY 与 ALL 量化比较 →](./12_非相关_ANY_与_ALL_量化比较.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：10 非相关 EXISTS 与 NOT EXISTS](./10_非相关_EXISTS_与_NOT_EXISTS.md) | [下一篇：12 非相关 ANY 与 ALL 量化比较 →](./12_非相关_ANY_与_ALL_量化比较.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `57.patch` （中频 · 难） |
-| SQL 写法 | `EXISTS (... outer.k = inner.k)` |
-| 同构变体 | 非相关子查询 |
-| 验收记录 | 14 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `EXISTS (... outer.k = inner.k)` |
+| 关联特性 | 非相关子查询 |
+| 本地实测 | 已通过 14 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：相关子查询引用外层表列，无法只求值一次，必须逐外层行绑定执行。
-- **代码变更**：新增 CorrelatedFilterExecutor，对外层每行将外列引用替换为字面量后重跑内层查询，支持 [NOT] EXISTS 与标量比较。
-- **实现范围**：已独立于基线实现并验收（支持内层聚合如 MIN）。
+- **切入点**：相关子查询引用外层表列，无法只求值一次，必须逐外层行绑定执行。
+- **改动概览**：新增 CorrelatedFilterExecutor，对外层每行将外列引用替换为字面量后重跑内层查询，支持 [NOT] EXISTS 与标量比较。
+- **边界说明**：已独立于基线实现并验证（支持内层聚合如 MIN）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -28,7 +27,7 @@
 8. `src/portal.h`。把新计划节点实例化为对应执行器算子。
 9. `src/execution/executor_correlated_filter.h`。新增独立执行算子头文件。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -829,9 +828,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table dept(id int, name char(8));
@@ -850,7 +849,7 @@ select id from dept where not exists (select id from emp where emp.dept_id = dep
 select id from emp where salary > (select min(min_sal) from budget where budget.dept_id = emp.dept_id) order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 12 条 ---
@@ -868,4 +867,4 @@ select id from emp where salary > (select min(min_sal) from budget where budget.
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：10 非相关 EXISTS 与 NOT EXISTS](./10_非相关_EXISTS_与_NOT_EXISTS.md) | [下一篇：12 非相关 ANY 与 ALL 量化比较 →](./12_非相关_ANY_与_ALL_量化比较.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：10 非相关 EXISTS 与 NOT EXISTS](./10_非相关_EXISTS_与_NOT_EXISTS.md) | [下一篇：12 非相关 ANY 与 ALL 量化比较 →](./12_非相关_ANY_与_ALL_量化比较.md)

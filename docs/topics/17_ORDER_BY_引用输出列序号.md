@@ -1,22 +1,21 @@
 # 17 ORDER BY 引用输出列序号
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：16 ORDER BY 引用列别名](./16_ORDER_BY_引用列别名.md) | [下一篇：18 LIMIT OFFSET 与 LIMIT 逗号写法 →](./18_LIMIT_OFFSET_与_LIMIT_逗号写法.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：16 ORDER BY 引用列别名](./16_ORDER_BY_引用列别名.md) | [下一篇：18 LIMIT OFFSET 与 LIMIT 逗号写法 →](./18_LIMIT_OFFSET_与_LIMIT_逗号写法.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 2 章 · 聚合、排序和去重 |
-| 补丁编号与难度 | `50.patch` （高频 · 易） |
-| SQL 写法 | `ORDER BY 2 DESC` |
-| 同构变体 | ORDER BY 列别名 |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 目标语法 | `ORDER BY 2 DESC` |
+| 关联特性 | ORDER BY 列别名 |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：序号引用选择列表中的位置，可能指向普通列、计算列或聚合列。
-- **代码变更**：解析从 1 开始的序号，规划时校验上界，并按绑定后的输出位置排序。
-- **实现范围**：支持与 ASC、DESC、多个排序键和 LIMIT 合用。
+- **切入点**：序号引用选择列表中的位置，可能指向普通列、计算列或聚合列。
+- **改动概览**：解析从 1 开始的序号，规划时校验上界，并按绑定后的输出位置排序。
+- **边界说明**：支持与 ASC、DESC、多个排序键和 LIMIT 合用。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/yacc.y`。接受正整数排序位置和可选方向，在解析时拒绝序号 0。
 2. `src/parser/ast.h`。保留排序项的列序号，供计划器区分名称引用与位置引用。
@@ -24,7 +23,7 @@
 4. `src/optimizer/planner.cpp`。按投影顺序或聚合输出顺序查找序号，并检查是否超出范围。
 5. `src/execution/execution_sort.h`。针对位置排序键直接使用子算子的对应列元数据，复用原排序算法。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/yacc.y`
 
@@ -137,9 +136,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -151,7 +150,7 @@ select id, s from t order by 1 desc;
 select id from t order by 2;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -168,8 +167,8 @@ select id from t order by 2;
 failure
 ```
 
-> **预期失败**：以上 `select id from t order by 2;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select id from t order by 2;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：16 ORDER BY 引用列别名](./16_ORDER_BY_引用列别名.md) | [下一篇：18 LIMIT OFFSET 与 LIMIT 逗号写法 →](./18_LIMIT_OFFSET_与_LIMIT_逗号写法.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：16 ORDER BY 引用列别名](./16_ORDER_BY_引用列别名.md) | [下一篇：18 LIMIT OFFSET 与 LIMIT 逗号写法 →](./18_LIMIT_OFFSET_与_LIMIT_逗号写法.md)

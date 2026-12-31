@@ -1,22 +1,21 @@
 # 09 非相关 IN 与 NOT IN 子查询
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：08 非相关标量子查询](./08_非相关标量子查询.md) | [下一篇：10 非相关 EXISTS 与 NOT EXISTS →](./10_非相关_EXISTS_与_NOT_EXISTS.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：08 非相关标量子查询](./08_非相关标量子查询.md) | [下一篇：10 非相关 EXISTS 与 NOT EXISTS →](./10_非相关_EXISTS_与_NOT_EXISTS.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `41b.patch` （高频 · 难） |
-| SQL 写法 | `... IN (SELECT ...)/... NOT IN (SELECT ...)` |
-| 同构变体 | 标量子查询 / EXISTS |
-| 验收记录 | 9 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `... IN (SELECT ...)/... NOT IN (SELECT ...)` |
+| 关联特性 | 标量子查询 / EXISTS |
+| 本地实测 | 已通过 9 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：成员判断需要把外层列与子查询返回的一列集合比较。
-- **代码变更**：单独执行非相关子查询并收集值集合，按 IN / NOT IN 过滤外层记录。
-- **实现范围**：已独立于基线实现并验收（与 41a 拆分）。
+- **切入点**：成员判断需要把外层列与子查询返回的一列集合比较。
+- **改动概览**：单独执行非相关子查询并收集值集合，按 IN / NOT IN 过滤外层记录。
+- **边界说明**：已独立于基线实现并验证（与 41a 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -30,9 +29,9 @@
 10. `src/execution/executor_abstract.h`。调整公共谓词求值或空值接口。
 11. `src/execution/executor_filter.h`。新增独立执行算子头文件。
 12. `src/rmdb.cpp`。调整表锁范围或请求级执行流程。
-13. `src/parser/ast_printer.h`。配合本专题调整对应逻辑。
+13. `src/parser/ast_printer.h`。配合该功能调整对应逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1014,9 +1013,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -1030,7 +1029,7 @@ select id from t where id not in (select id from t where id < 0) order by id;
 select id from t where id in (select id, x from t);
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -1051,8 +1050,8 @@ select id from t where id in (select id, x from t);
 failure
 ```
 
-> **预期失败**：以上 `select id from t where id in (select id, x from t);` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select id from t where id in (select id, x from t);` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：08 非相关标量子查询](./08_非相关标量子查询.md) | [下一篇：10 非相关 EXISTS 与 NOT EXISTS →](./10_非相关_EXISTS_与_NOT_EXISTS.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：08 非相关标量子查询](./08_非相关标量子查询.md) | [下一篇：10 非相关 EXISTS 与 NOT EXISTS →](./10_非相关_EXISTS_与_NOT_EXISTS.md)

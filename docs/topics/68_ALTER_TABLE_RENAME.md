@@ -1,21 +1,20 @@
 # 68 ALTER TABLE RENAME
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：67 CREATE UNIQUE INDEX 唯一索引](./67_CREATE_UNIQUE_INDEX_唯一索引.md) | [下一篇：69 ALTER TABLE ADD / DROP COLUMN 增删列 →](./69_ALTER_TABLE_ADD_DROP_COLUMN_增删列.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：67 CREATE UNIQUE INDEX 唯一索引](./67_CREATE_UNIQUE_INDEX_唯一索引.md) | [下一篇：69 ALTER TABLE ADD / DROP COLUMN 增删列 →](./69_ALTER_TABLE_ADD_DROP_COLUMN_增删列.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `42.patch` （中频 · 中） |
-| SQL 写法 | `ALTER TABLE ... RENAME TO ...` |
-| 验收记录 | 9 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `ALTER TABLE ... RENAME TO ...` |
+| 本地实测 | 已通过 9 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：物理文件名、目录名及日志中的表名要一致。
-- **代码变更**：在目录锁内处理表名变更，保持记录和索引可访问。
-- **实现范围**：命令在独立事务中执行。专项验证覆盖执行完成后的重启。
+- **切入点**：物理文件名、目录名及日志中的表名要一致。
+- **改动概览**：在目录锁内处理表名变更，保持记录和索引可访问。
+- **边界说明**：命令在独立事务中执行。专项验证覆盖执行完成后的重启。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/rmdb.cpp`。将改名限制在隐式事务，并获取目录排他锁以协调其他表操作。
 2. `src/parser/lex.l`。识别 `ALTER` 和 `RENAME`，供表改名语法使用。
@@ -27,7 +26,7 @@
 8. `src/system/sm_manager.h`。声明表改名接口，提供旧名、新名和事务上下文。
 9. `src/system/sm_manager.cpp`。校验名称冲突并更新记录文件、索引文件和表目录，保持改名后的访问与恢复信息一致。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -412,7 +411,7 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
 ### 阶段 1：重命名表及索引
 
@@ -427,7 +426,7 @@ select s from renamed where id = 3;
 select * from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 7 条 ---
@@ -437,7 +436,7 @@ select * from t;
 failure
 ```
 
-> **阶段说明**：正常停止（SIGINT）并刷盘退出，使用同一数据库目录重启 RMDB 后继续执行下一阶段。
+> **环境说明**：正常停止（SIGINT）并刷盘退出，使用同一数据库目录重启 RMDB 后继续执行下一阶段。
 
 ### 阶段 2：重启后验证元数据与索引
 
@@ -445,7 +444,7 @@ failure
 select id from renamed where id >= 3 order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 1 条 ---
@@ -454,8 +453,8 @@ select id from renamed where id >= 3 order by id;
 | 5 |
 ```
 
-> **预期失败**：以上 `select * from t;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select * from t;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：67 CREATE UNIQUE INDEX 唯一索引](./67_CREATE_UNIQUE_INDEX_唯一索引.md) | [下一篇：69 ALTER TABLE ADD / DROP COLUMN 增删列 →](./69_ALTER_TABLE_ADD_DROP_COLUMN_增删列.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：67 CREATE UNIQUE INDEX 唯一索引](./67_CREATE_UNIQUE_INDEX_唯一索引.md) | [下一篇：69 ALTER TABLE ADD / DROP COLUMN 增删列 →](./69_ALTER_TABLE_ADD_DROP_COLUMN_增删列.md)

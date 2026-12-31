@@ -1,22 +1,21 @@
 # 39 YEAR 与 TIMESTAMP 时间类型
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：38 TINYINT 与 SMALLINT 短整型](./38_TINYINT_与_SMALLINT_短整型.md) | [下一篇：40 SELECT 与 WHERE 算术表达式 →](./40_SELECT_与_WHERE_算术表达式.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：38 TINYINT 与 SMALLINT 短整型](./38_TINYINT_与_SMALLINT_短整型.md) | [下一篇：40 SELECT 与 WHERE 算术表达式 →](./40_SELECT_与_WHERE_算术表达式.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `49b.patch` （中频 · 中） |
-| SQL 写法 | `col YEAR/col TIMESTAMP` |
-| 同构变体 | DATE / TIME / DATETIME |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `col YEAR/col TIMESTAMP` |
+| 关联特性 | DATE / TIME / DATETIME |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：窄整数列要求插入、更新和比较阶段执行相应的值域检查。
-- **代码变更**：增加 TINYINT（[-128,127]）与 SMALLINT（[-32768,32767]）类型与越界校验。
-- **实现范围**：已独立于基线实现并验收（与 49a 拆分）。
+- **切入点**：窄整数列要求插入、更新和比较阶段执行相应的值域检查。
+- **改动概览**：增加 TINYINT（[-128,127]）与 SMALLINT（[-32768,32767]）类型与越界校验。
+- **边界说明**：已独立于基线实现并验证（与 49a 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -28,10 +27,10 @@
 8. `src/execution/executor_abstract.h`。调整公共谓词求值或空值接口。
 9. `src/execution/executor_index_scan.h`。在索引扫描中保持空值位图与残余谓词一致。
 10. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
-11. `src/index/ix_index_handle.h`。配合本专题调整对应逻辑。
-12. `src/parser/ast_printer.h`。配合本专题调整对应逻辑。
+11. `src/index/ix_index_handle.h`。配合该功能调整对应逻辑。
+12. `src/parser/ast_printer.h`。配合该功能调整对应逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -581,9 +580,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table ts(id int, yr year, t timestamp);
@@ -595,7 +594,7 @@ insert into ts values(3, 1900, '2024-02-01 00:00:00');
 insert into ts values(3, 2024, '2023-02-29 00:00:00');
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -607,8 +606,8 @@ failure
 failure
 ```
 
-> **预期失败**：以上 `insert into ts values(3, 1900, '2024-02-01 00:00:00');`、`insert into ts values(3, 2024, '2023-02-29 00:00:00');` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into ts values(3, 1900, '2024-02-01 00:00:00');`、`insert into ts values(3, 2024, '2023-02-29 00:00:00');` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：38 TINYINT 与 SMALLINT 短整型](./38_TINYINT_与_SMALLINT_短整型.md) | [下一篇：40 SELECT 与 WHERE 算术表达式 →](./40_SELECT_与_WHERE_算术表达式.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：38 TINYINT 与 SMALLINT 短整型](./38_TINYINT_与_SMALLINT_短整型.md) | [下一篇：40 SELECT 与 WHERE 算术表达式 →](./40_SELECT_与_WHERE_算术表达式.md)

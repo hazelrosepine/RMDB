@@ -1,27 +1,26 @@
 # 50 INNER JOIN 与 ON
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：49 NOW 当前时间函数](./49_NOW_当前时间函数.md) | [下一篇：51 CROSS JOIN 笛卡尔积连接 →](./51_CROSS_JOIN_笛卡尔积连接.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：49 NOW 当前时间函数](./49_NOW_当前时间函数.md) | [下一篇：51 CROSS JOIN 笛卡尔积连接 →](./51_CROSS_JOIN_笛卡尔积连接.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 5 章 · 连接和集合 |
-| 补丁编号与难度 | `21.patch` （高频 · 中） |
-| SQL 写法 | `... INNER JOIN ... ON ...` |
-| 同构变体 | CROSS JOIN / JOIN USING / NATURAL JOIN |
-| 验收记录 | 10 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 5 · 连接和集合 |
+| 目标语法 | `... INNER JOIN ... ON ...` |
+| 关联特性 | CROSS JOIN / JOIN USING / NATURAL JOIN |
+| 本地实测 | 已通过 10 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：内连接的 ON 谓词可交给现有的条件处理流程。
-- **代码变更**：合并 ON 和 WHERE 条件，再由计划器处理单表和跨表谓词。
+- **切入点**：内连接的 ON 谓词可交给现有的条件处理流程。
+- **改动概览**：合并 ON 和 WHERE 条件，再由计划器处理单表和跨表谓词。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `INNER` 和 `ON`，使词法层能将显式连接与表名区分开。
 2. `src/parser/yacc.y`。解析显式内连接，并把 ON 与 WHERE 条件合并，交给已有条件规划流程。
 3. `src/parser/ast.h`。让表来源的语义值同时保存表列表和 ON 谓词，供构造 SELECT 节点。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -220,9 +219,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table l(id int, a int);
@@ -237,7 +236,7 @@ select l.id, a, b from l inner join r on l.id = r.id order by b;
 select l.id, b from l join r on l.id = r.id and b = 201;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 9 条 ---
@@ -251,4 +250,4 @@ select l.id, b from l join r on l.id = r.id and b = 201;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：49 NOW 当前时间函数](./49_NOW_当前时间函数.md) | [下一篇：51 CROSS JOIN 笛卡尔积连接 →](./51_CROSS_JOIN_笛卡尔积连接.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：49 NOW 当前时间函数](./49_NOW_当前时间函数.md) | [下一篇：51 CROSS JOIN 笛卡尔积连接 →](./51_CROSS_JOIN_笛卡尔积连接.md)

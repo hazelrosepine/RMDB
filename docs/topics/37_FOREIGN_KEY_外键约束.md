@@ -1,22 +1,21 @@
 # 37 FOREIGN KEY 外键约束
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：36 AUTO_INCREMENT 自增列](./36_AUTO_INCREMENT_自增列.md) | [下一篇：38 TINYINT 与 SMALLINT 短整型 →](./38_TINYINT_与_SMALLINT_短整型.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：36 AUTO_INCREMENT 自增列](./36_AUTO_INCREMENT_自增列.md) | [下一篇：38 TINYINT 与 SMALLINT 短整型 →](./38_TINYINT_与_SMALLINT_短整型.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `60.patch` （中频 · 难） |
-| SQL 写法 | `FOREIGN KEY (c) REFERENCES p(k)` |
-| 同构变体 | PRIMARY KEY / CHECK |
-| 验收记录 | 14 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `FOREIGN KEY (c) REFERENCES p(k)` |
+| 关联特性 | PRIMARY KEY / CHECK |
+| 本地实测 | 已通过 14 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：参照完整性要求子表写入时校验父键存在，父表删除/改键/删表时阻止破坏引用。
-- **代码变更**：在 TabMeta 持久化 ForeignKeyMeta 列表，在 INSERT/UPDATE/DELETE 与 DROP TABLE 路径执行扫描校验。
-- **实现范围**：已独立于基线实现并验收（支持列级与表级声明）。
+- **切入点**：参照完整性要求子表写入时校验父键存在，父表删除/改键/删表时阻止破坏引用。
+- **改动概览**：在 TabMeta 持久化 ForeignKeyMeta 列表，在 INSERT/UPDATE/DELETE 与 DROP TABLE 路径执行扫描校验。
+- **边界说明**：已独立于基线实现并验证（支持列级与表级声明）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -31,7 +30,7 @@
 11. `src/execution/executor_delete.h`。在删除路径执行级联/约束检查。
 12. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -803,9 +802,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table p(id int, name char(8));
@@ -824,7 +823,7 @@ delete from p where id = 1;
 select id from p;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 6 条 ---
@@ -841,8 +840,8 @@ failure
 | id |
 ```
 
-> **预期失败**：以上 `insert into c values(11, 99);`、`update c set pid = 99 where id = 10;`、`delete from p where id = 1;`、`update p set id = 3 where id = 1;` 等 5 条 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into c values(11, 99);`、`update c set pid = 99 where id = 10;`、`delete from p where id = 1;`、`update p set id = 3 where id = 1;` 等 5 条 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：36 AUTO_INCREMENT 自增列](./36_AUTO_INCREMENT_自增列.md) | [下一篇：38 TINYINT 与 SMALLINT 短整型 →](./38_TINYINT_与_SMALLINT_短整型.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：36 AUTO_INCREMENT 自增列](./36_AUTO_INCREMENT_自增列.md) | [下一篇：38 TINYINT 与 SMALLINT 短整型 →](./38_TINYINT_与_SMALLINT_短整型.md)

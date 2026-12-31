@@ -1,22 +1,21 @@
 # 67 CREATE UNIQUE INDEX 唯一索引
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：66 INSERT INTO SELECT](./66_INSERT_INTO_SELECT.md) | [下一篇：68 ALTER TABLE RENAME →](./68_ALTER_TABLE_RENAME.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：66 INSERT INTO SELECT](./66_INSERT_INTO_SELECT.md) | [下一篇：68 ALTER TABLE RENAME →](./68_ALTER_TABLE_RENAME.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `64.patch` （高频 · 易） |
-| SQL 写法 | `CREATE UNIQUE INDEX ...` |
-| 同构变体 | UNIQUE 约束 / CREATE INDEX |
-| 验收记录 | 12 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `CREATE UNIQUE INDEX ...` |
+| 关联特性 | UNIQUE 约束 / CREATE INDEX |
+| 本地实测 | 已通过 12 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：基线已支持无名 CREATE INDEX，但考题常用 CREATE UNIQUE INDEX [name] ON t(c)。
-- **代码变更**：扩展语法与 IndexMeta::unique 元数据，并在建索引遇到重复键时先 delete_file_pages 再关闭销毁，防止脏页残留。
-- **实现范围**：已独立于基线实现并验收（含重复数据回滚测试）。
+- **切入点**：基线已支持无名 CREATE INDEX，但场景常用 CREATE UNIQUE INDEX [name] ON t(c)。
+- **改动概览**：扩展语法与 IndexMeta::unique 元数据，并在建索引遇到重复键时先 delete_file_pages 再关闭销毁，防止脏页残留。
+- **边界说明**：已独立于基线实现并验证（含重复数据回滚测试）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -24,7 +23,7 @@
 4. `src/system/sm_meta.h`。扩充元数据字段及其 db.meta 序列化逻辑。
 5. `src/system/sm_manager.cpp`。实现建表、删表、索引、元数据或 DDL 管理逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -247,9 +246,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, v int);
@@ -266,7 +265,7 @@ create unique index idx_v on t2(v);
 show index from t2;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 4 条 ---
@@ -279,8 +278,8 @@ failure
 failure
 ```
 
-> **预期失败**：以上 `insert into t values(2, 10);`、`update t set v = 10 where id = 2;`、`create unique index idx_v on t2(v);` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into t values(2, 10);`、`update t set v = 10 where id = 2;`、`create unique index idx_v on t2(v);` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：66 INSERT INTO SELECT](./66_INSERT_INTO_SELECT.md) | [下一篇：68 ALTER TABLE RENAME →](./68_ALTER_TABLE_RENAME.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：66 INSERT INTO SELECT](./66_INSERT_INTO_SELECT.md) | [下一篇：68 ALTER TABLE RENAME →](./68_ALTER_TABLE_RENAME.md)

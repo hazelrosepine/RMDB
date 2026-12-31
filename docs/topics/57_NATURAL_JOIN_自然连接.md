@@ -1,22 +1,21 @@
 # 57 NATURAL JOIN 自然连接
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：56 JOIN USING 同名列连接](./56_JOIN_USING_同名列连接.md) | [下一篇：58 ANTI JOIN 反连接 →](./58_ANTI_JOIN_反连接.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：56 JOIN USING 同名列连接](./56_JOIN_USING_同名列连接.md) | [下一篇：58 ANTI JOIN 反连接 →](./58_ANTI_JOIN_反连接.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 5 章 · 连接和集合 |
-| 补丁编号与难度 | `53c.patch` （中频 · 中） |
-| SQL 写法 | `t1 NATURAL JOIN t2` |
-| 同构变体 | JOIN USING |
-| 验收记录 | 10 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 5 · 连接和集合 |
+| 目标语法 | `t1 NATURAL JOIN t2` |
+| 关联特性 | JOIN USING |
+| 本地实测 | 已通过 10 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：自然连接自动按两表所有同名列做等值连接。
-- **代码变更**：在分析阶段求两表列名交集并自动构造等值连接谓词。
-- **实现范围**：已独立于基线实现并验收（由原 53 拆分）。
+- **切入点**：自然连接自动按两表所有同名列做等值连接。
+- **改动概览**：在分析阶段求两表列名交集并自动构造等值连接谓词。
+- **边界说明**：已独立于基线实现并验证（由原 53 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -25,7 +24,7 @@
 5. `src/analyze/analyze.h`。扩充 Query 中间表示结构。
 6. `src/analyze/analyze.cpp`。完成语义校验、列解析、类型检查与 AST 转换。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -527,9 +526,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table l(id int, a int);
@@ -544,7 +543,7 @@ select * from l natural join r order by b;
 select l.id, r.id, b from l natural join r where id = 2 order by b;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 9 条 ---
@@ -559,4 +558,4 @@ select l.id, r.id, b from l natural join r where id = 2 order by b;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：56 JOIN USING 同名列连接](./56_JOIN_USING_同名列连接.md) | [下一篇：58 ANTI JOIN 反连接 →](./58_ANTI_JOIN_反连接.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：56 JOIN USING 同名列连接](./56_JOIN_USING_同名列连接.md) | [下一篇：58 ANTI JOIN 反连接 →](./58_ANTI_JOIN_反连接.md)

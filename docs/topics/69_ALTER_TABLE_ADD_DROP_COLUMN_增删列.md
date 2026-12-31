@@ -1,22 +1,21 @@
 # 69 ALTER TABLE ADD / DROP COLUMN 增删列
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：68 ALTER TABLE RENAME](./68_ALTER_TABLE_RENAME.md) | [下一篇：70 CREATE / DROP VIEW →](./70_CREATE_DROP_VIEW.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：68 ALTER TABLE RENAME](./68_ALTER_TABLE_RENAME.md) | [下一篇：70 CREATE / DROP VIEW →](./70_CREATE_DROP_VIEW.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `63.patch` （中频 · 中） |
-| SQL 写法 | `ALTER TABLE t ADD/DROP COLUMN c` |
-| 同构变体 | ALTER TABLE RENAME |
-| 验收记录 | 11 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `ALTER TABLE t ADD/DROP COLUMN c` |
+| 关联特性 | ALTER TABLE RENAME |
+| 本地实测 | 已通过 11 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：模式演进考题常要求动态增删表列并同步重写既有定长记录文件。
-- **代码变更**：在 SmManager 实现 alter_add_column / alter_drop_column，重建记录文件、重算偏移、重建索引并刷新 db.meta。
-- **实现范围**：已独立于基线实现并验收（禁止删除唯一列或索引列）。
+- **切入点**：模式演进场景常要求动态增删表列并同步重写既有定长记录文件。
+- **改动概览**：在 SmManager 实现 alter_add_column / alter_drop_column，重建记录文件、重算偏移、重建索引并刷新 db.meta。
+- **边界说明**：已独立于基线实现并验证（禁止删除唯一列或索引列）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -28,7 +27,7 @@
 8. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
 9. `src/rmdb.cpp`。调整表锁范围或请求级执行流程。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -597,9 +596,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, a int);
@@ -615,7 +614,7 @@ select id, b from t order by id;
 alter table t drop column missing;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -633,8 +632,8 @@ failure
 failure
 ```
 
-> **预期失败**：以上 `alter table t add column a int;`、`alter table t drop column missing;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `alter table t add column a int;`、`alter table t drop column missing;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：68 ALTER TABLE RENAME](./68_ALTER_TABLE_RENAME.md) | [下一篇：70 CREATE / DROP VIEW →](./70_CREATE_DROP_VIEW.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：68 ALTER TABLE RENAME](./68_ALTER_TABLE_RENAME.md) | [下一篇：70 CREATE / DROP VIEW →](./70_CREATE_DROP_VIEW.md)

@@ -1,22 +1,21 @@
 # 72 CREATE / DROP INDEX IF [NOT] EXISTS
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：71 WITH 公共表表达式 CTE](./71_WITH_公共表表达式_CTE.md) | [下一篇：73 CREATE TABLE LIKE 复制表结构 →](./73_CREATE_TABLE_LIKE_复制表结构.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：71 WITH 公共表表达式 CTE](./71_WITH_公共表表达式_CTE.md) | [下一篇：73 CREATE TABLE LIKE 复制表结构 →](./73_CREATE_TABLE_LIKE_复制表结构.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `52a.patch` （中频 · 易） |
-| SQL 写法 | `DROP INDEX IF EXISTS ...` |
-| 同构变体 | 建表/删表 IF EXISTS |
-| 验收记录 | 10 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `DROP INDEX IF EXISTS ...` |
+| 关联特性 | 建表/删表 IF EXISTS |
+| 本地实测 | 已通过 10 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：幂等 DDL 脚本需在索引已存在或不存在时安全跳过。
-- **代码变更**：给 CreateIndex / DropIndex 增加条件标记，跳过重复创建或不存在删除。
-- **实现范围**：已独立于基线实现并验收（由原 52 拆分）。
+- **切入点**：幂等 DDL 脚本需在索引已存在或不存在时安全跳过。
+- **改动概览**：给 CreateIndex / DropIndex 增加条件标记，跳过重复创建或不存在删除。
+- **边界说明**：已独立于基线实现并验证（由原 52 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -25,7 +24,7 @@
 5. `src/optimizer/planner.cpp`。将 Query 转化为对应的扫描、过滤、连接、排序或 DDL 计划。
 6. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -291,9 +290,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -308,7 +307,7 @@ drop index if exists missing(id);
 select id from t where id = 3;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 10 条 ---
@@ -318,4 +317,4 @@ select id from t where id = 3;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：71 WITH 公共表表达式 CTE](./71_WITH_公共表表达式_CTE.md) | [下一篇：73 CREATE TABLE LIKE 复制表结构 →](./73_CREATE_TABLE_LIKE_复制表结构.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：71 WITH 公共表表达式 CTE](./71_WITH_公共表表达式_CTE.md) | [下一篇：73 CREATE TABLE LIKE 复制表结构 →](./73_CREATE_TABLE_LIKE_复制表结构.md)

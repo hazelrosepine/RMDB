@@ -1,22 +1,21 @@
 # 10 非相关 EXISTS 与 NOT EXISTS
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：09 非相关 IN 与 NOT IN 子查询](./09_非相关_IN_与_NOT_IN_子查询.md) | [下一篇：11 相关子查询 Correlated Subquery →](./11_相关子查询_Correlated_Subquery.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：09 非相关 IN 与 NOT IN 子查询](./09_非相关_IN_与_NOT_IN_子查询.md) | [下一篇：11 相关子查询 Correlated Subquery →](./11_相关子查询_Correlated_Subquery.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `55a.patch` （中频 · 中） |
-| SQL 写法 | `EXISTS (SELECT ...)/NOT EXISTS (SELECT ...)` |
-| 同构变体 | 相关 EXISTS |
-| 验收记录 | 9 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `EXISTS (SELECT ...)/NOT EXISTS (SELECT ...)` |
+| 关联特性 | 相关 EXISTS |
+| 本地实测 | 已通过 9 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：存在性谓词只关心子查询是否至少返回一行结果。
-- **代码变更**：先执行子查询得到是否非空，再将整个 WHERE 折叠为恒真或恒假。
-- **实现范围**：已独立于基线实现并验收（与 55b 拆分）。
+- **切入点**：存在性谓词只关心子查询是否至少返回一行结果。
+- **改动概览**：先执行子查询得到是否非空，再将整个 WHERE 折叠为恒真或恒假。
+- **边界说明**：已独立于基线实现并验证（与 55b 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -30,9 +29,9 @@
 10. `src/execution/executor_abstract.h`。调整公共谓词求值或空值接口。
 11. `src/execution/executor_filter.h`。新增独立执行算子头文件。
 12. `src/rmdb.cpp`。调整表锁范围或请求级执行流程。
-13. `src/parser/ast_printer.h`。配合本专题调整对应逻辑。
+13. `src/parser/ast_printer.h`。配合该功能调整对应逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1014,9 +1013,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int);
@@ -1030,7 +1029,7 @@ select id from t where not exists (select n from r where n = 9) order by id;
 select id from t where not exists (select n from r where n = 2);
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 6 条 ---
@@ -1049,4 +1048,4 @@ select id from t where not exists (select n from r where n = 2);
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：09 非相关 IN 与 NOT IN 子查询](./09_非相关_IN_与_NOT_IN_子查询.md) | [下一篇：11 相关子查询 Correlated Subquery →](./11_相关子查询_Correlated_Subquery.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：09 非相关 IN 与 NOT IN 子查询](./09_非相关_IN_与_NOT_IN_子查询.md) | [下一篇：11 相关子查询 Correlated Subquery →](./11_相关子查询_Correlated_Subquery.md)

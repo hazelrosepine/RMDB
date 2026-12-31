@@ -1,22 +1,21 @@
 # 71 WITH 公共表表达式 CTE
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：70 CREATE / DROP VIEW](./70_CREATE_DROP_VIEW.md) | [下一篇：72 CREATE / DROP INDEX IF [NOT] EXISTS →](./72_CREATE_DROP_INDEX_IF_NOT_EXISTS.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：70 CREATE / DROP VIEW](./70_CREATE_DROP_VIEW.md) | [下一篇：72 CREATE / DROP INDEX IF [NOT] EXISTS →](./72_CREATE_DROP_INDEX_IF_NOT_EXISTS.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `65.patch` （中频 · 难） |
-| SQL 写法 | `WITH name AS (SELECT ...) SELECT ...` |
-| 同构变体 | 派生表 / 子查询 |
-| 验收记录 | 11 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `WITH name AS (SELECT ...) SELECT ...` |
+| 关联特性 | 派生表 / 子查询 |
+| 本地实测 | 已通过 11 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：复杂查询常使用 WITH 定义可复用的临时结果集或链式 CTE。
-- **代码变更**：在 rmdb.cpp 通过 RAII 守卫按序物化 CTE 到内存表并支持 CteScanExecutor，可供主查询过滤、聚合与 JOIN。
-- **实现范围**：已独立于基线实现并验收（含多 CTE 链式引用与基表连接）。
+- **切入点**：复杂查询常使用 WITH 定义可复用的临时结果集或链式 CTE。
+- **改动概览**：在 rmdb.cpp 通过 RAII 守卫按序物化 CTE 到内存表并支持 CteScanExecutor，可供主查询过滤、聚合与 JOIN。
+- **边界说明**：已独立于基线实现并验证（含多 CTE 链式引用与基表连接）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -29,7 +28,7 @@
 9. `src/execution/executor_cte_scan.h`。新增独立执行算子头文件。
 10. `src/rmdb.cpp`。调整表锁范围或请求级执行流程。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -735,9 +734,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table emp(id int, dept int, salary int);
@@ -753,7 +752,7 @@ with a as (select id, dept, salary from emp where salary >= 100), b as (select i
 with high as (select id, dept, salary from emp where salary >= 100) select high.id, dept.name from high join dept where high.dept = dept.id order by high.id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 8 条 ---
@@ -774,4 +773,4 @@ with high as (select id, dept, salary from emp where salary >= 100) select high.
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：70 CREATE / DROP VIEW](./70_CREATE_DROP_VIEW.md) | [下一篇：72 CREATE / DROP INDEX IF [NOT] EXISTS →](./72_CREATE_DROP_INDEX_IF_NOT_EXISTS.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：70 CREATE / DROP VIEW](./70_CREATE_DROP_VIEW.md) | [下一篇：72 CREATE / DROP INDEX IF [NOT] EXISTS →](./72_CREATE_DROP_INDEX_IF_NOT_EXISTS.md)

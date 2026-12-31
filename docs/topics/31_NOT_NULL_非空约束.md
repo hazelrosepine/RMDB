@@ -1,22 +1,21 @@
 # 31 NOT NULL 非空约束
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：30 DATE 与 TIME](./30_DATE_与_TIME.md) | [下一篇：32 PRIMARY KEY 主键 →](./32_PRIMARY_KEY_主键.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：30 DATE 与 TIME](./30_DATE_与_TIME.md) | [下一篇：32 PRIMARY KEY 主键 →](./32_PRIMARY_KEY_主键.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `59.patch` （高频 · 中） |
-| SQL 写法 | `col INT NOT NULL` |
-| 同构变体 | PRIMARY KEY / UNIQUE |
-| 验收记录 | 8 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `col INT NOT NULL` |
+| 关联特性 | PRIMARY KEY / UNIQUE |
+| 本地实测 | 已通过 8 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：数据完整性考题高频要求建表声明非空并在写入 NULL 时报错拒绝。
-- **代码变更**：在 ColMeta 持久化 not_null 标记并附带末尾 NULL 位图，在 INSERT/UPDATE 阶段拦截向非空列写入 NULL。
-- **实现范围**：已独立于基线实现并验收（可空列正常存储并打印 NULL）。
+- **切入点**：数据完整性场景常要求建表声明非空并在写入 NULL 时报错拒绝。
+- **改动概览**：在 ColMeta 持久化 not_null 标记并附带末尾 NULL 位图，在 INSERT/UPDATE 阶段拦截向非空列写入 NULL。
+- **边界说明**：已独立于基线实现并验证（可空列正常存储并打印 NULL）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -35,7 +34,7 @@
 15. `src/execution/executor_projection.h`。在投影算子中传递列布局与空值标记。
 16. `src/execution/execution_sort.h`。在排序算子中维护排序键、NULL 顺序与 Rid。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1383,9 +1382,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table u(id int not null, name char(8));
@@ -1398,7 +1397,7 @@ update u set name = NULL where id = 1;
 select id, name from u where id = 1;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 4 条 ---
@@ -1414,8 +1413,8 @@ failure
 | 1 | NULL |
 ```
 
-> **预期失败**：以上 `insert into u values(NULL, 'bob');`、`update u set id = NULL where id = 1;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into u values(NULL, 'bob');`、`update u set id = NULL where id = 1;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：30 DATE 与 TIME](./30_DATE_与_TIME.md) | [下一篇：32 PRIMARY KEY 主键 →](./32_PRIMARY_KEY_主键.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：30 DATE 与 TIME](./30_DATE_与_TIME.md) | [下一篇：32 PRIMARY KEY 主键 →](./32_PRIMARY_KEY_主键.md)

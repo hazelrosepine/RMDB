@@ -1,21 +1,20 @@
 # 29 DOUBLE 类型
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：28 BOOL 与 BOOLEAN](./28_BOOL_与_BOOLEAN.md) | [下一篇：30 DATE 与 TIME →](./30_DATE_与_TIME.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：28 BOOL 与 BOOLEAN](./28_BOOL_与_BOOLEAN.md) | [下一篇：30 DATE 与 TIME →](./30_DATE_与_TIME.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `25.patch` （高频 · 易） |
-| SQL 写法 | `col DOUBLE` |
-| 同构变体 | TINYINT / SMALLINT |
-| 验收记录 | 5 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `col DOUBLE` |
+| 关联特性 | TINYINT / SMALLINT |
+| 本地实测 | 已通过 5 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：双精度列需要从字面量解析到输出都保留精度。
-- **代码变更**：增加新存储类型并贯通比较、索引、去重、聚合与结果打印。
+- **切入点**：双精度列需要从字面量解析到输出都保留精度。
+- **改动概览**：增加新存储类型并贯通比较、索引、去重、聚合与结果打印。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `DOUBLE`，并按双精度读取小数字面量，避免解析阶段先丢失精度。
 2. `src/parser/yacc.y`。把 DOUBLE 声明解析为双精度列，保留该列的物理宽度。
@@ -32,7 +31,7 @@
 13. `src/execution/executor_projection.h`。处理 DOUBLE 去重键，并将正负零归入相同的键。
 14. `src/index/ix_index_handle.h`。按双精度数值比较索引键，使索引排序支持 DOUBLE 列。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -681,9 +680,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table d(id int, x double);
@@ -693,7 +692,7 @@ select id, x from d where x > 1.0 order by id;
 select sum(x) from d;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 4 条 ---
@@ -706,4 +705,4 @@ select sum(x) from d;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：28 BOOL 与 BOOLEAN](./28_BOOL_与_BOOLEAN.md) | [下一篇：30 DATE 与 TIME →](./30_DATE_与_TIME.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：28 BOOL 与 BOOLEAN](./28_BOOL_与_BOOLEAN.md) | [下一篇：30 DATE 与 TIME →](./30_DATE_与_TIME.md)

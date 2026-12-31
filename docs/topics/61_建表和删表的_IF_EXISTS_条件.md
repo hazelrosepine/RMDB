@@ -1,21 +1,20 @@
 # 61 建表和删表的 IF EXISTS 条件
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：60 EXCEPT 集合差集](./60_EXCEPT_集合差集.md) | [下一篇：62 TRUNCATE TABLE →](./62_TRUNCATE_TABLE.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：60 EXCEPT 集合差集](./60_EXCEPT_集合差集.md) | [下一篇：62 TRUNCATE TABLE →](./62_TRUNCATE_TABLE.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `07.patch` （高频 · 易） |
-| SQL 写法 | `CREATE TABLE IF NOT EXISTS .../DROP TABLE IF EXISTS ...` |
-| 同构变体 | 条件式索引 / CREATE LIKE / SHOW 列与统计 |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `CREATE TABLE IF NOT EXISTS .../DROP TABLE IF EXISTS ...` |
+| 关联特性 | 条件式索引 / CREATE LIKE / SHOW 列与统计 |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：现有目录可以直接判断目标表是否存在。
-- **代码变更**：在目录锁覆盖范围内检查存在性，并按语法选择跳过或执行 DDL。
+- **切入点**：现有目录可以直接判断目标表是否存在。
+- **改动概览**：在目录锁覆盖范围内检查存在性，并按语法选择跳过或执行 DDL。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `IF` 和 `EXISTS`，与已有 NOT 记号组成条件式 DDL。
 2. `src/parser/yacc.y`。解析 CREATE TABLE 的 IF NOT EXISTS 和 DROP TABLE 的 IF EXISTS。
@@ -24,7 +23,7 @@
 5. `src/optimizer/planner.cpp`。把建表及删表节点各自的存在性标记写入对应计划。
 6. `src/execution/execution_manager.cpp`。在目录保护下检查目标表，按条件跳过重复创建或删除不存在的表。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -290,9 +289,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table if not exists t(id int);
@@ -304,7 +303,7 @@ drop table if exists t;
 select * from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 4 条 ---
@@ -314,8 +313,8 @@ select * from t;
 failure
 ```
 
-> **预期失败**：以上 `select * from t;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select * from t;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：60 EXCEPT 集合差集](./60_EXCEPT_集合差集.md) | [下一篇：62 TRUNCATE TABLE →](./62_TRUNCATE_TABLE.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：60 EXCEPT 集合差集](./60_EXCEPT_集合差集.md) | [下一篇：62 TRUNCATE TABLE →](./62_TRUNCATE_TABLE.md)

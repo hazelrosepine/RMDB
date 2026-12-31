@@ -1,22 +1,21 @@
 # 32 PRIMARY KEY 主键
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：31 NOT NULL 非空约束](./31_NOT_NULL_非空约束.md) | [下一篇：33 列级及表级 UNIQUE 约束 →](./33_列级及表级_UNIQUE_约束.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：31 NOT NULL 非空约束](./31_NOT_NULL_非空约束.md) | [下一篇：33 列级及表级 UNIQUE 约束 →](./33_列级及表级_UNIQUE_约束.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `19.patch` （高频 · 中） |
-| SQL 写法 | `col INT PRIMARY KEY/PRIMARY KEY (col, ...)` |
-| 同构变体 | 列级及表级 UNIQUE |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `col INT PRIMARY KEY/PRIMARY KEY (col, ...)` |
+| 关联特性 | 列级及表级 UNIQUE |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：系统已有唯一索引机制，基表没有 NULL 存储。
-- **代码变更**：校验声明列后为单列或复合主键建唯一索引。
-- **实现范围**：主键复用现有唯一索引。基础表沿用项目原有的定长非空记录。
+- **切入点**：系统已有唯一索引机制，基表没有 NULL 存储。
+- **改动概览**：校验声明列后为单列或复合主键建唯一索引。
+- **边界说明**：主键复用现有唯一索引。基础表沿用项目原有的定长非空记录。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `PRIMARY` 和 `KEY`，供两种主键声明使用。
 2. `src/parser/yacc.y`。识别列级主键及表级主键列清单，并分别记录到建表语法树。
@@ -24,7 +23,7 @@
 4. `src/optimizer/planner.cpp`。归集主键列并检查重复的主键声明，把列名随建表计划传下去。
 5. `src/execution/execution_manager.cpp`。校验每个主键列存在且只列出一次，在创建表后按声明顺序建立唯一索引。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -341,9 +340,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table pk1(id int primary key, name char(8));
@@ -355,7 +354,7 @@ insert into pk2 values(1, 2, 'y');
 insert into pk2 values(1, 1, 'z');
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 3 条 ---
@@ -364,8 +363,8 @@ failure
 failure
 ```
 
-> **预期失败**：以上 `insert into pk1 values(1, 'b');`、`insert into pk2 values(1, 1, 'z');` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into pk1 values(1, 'b');`、`insert into pk2 values(1, 1, 'z');` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：31 NOT NULL 非空约束](./31_NOT_NULL_非空约束.md) | [下一篇：33 列级及表级 UNIQUE 约束 →](./33_列级及表级_UNIQUE_约束.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：31 NOT NULL 非空约束](./31_NOT_NULL_非空约束.md) | [下一篇：33 列级及表级 UNIQUE 约束 →](./33_列级及表级_UNIQUE_约束.md)

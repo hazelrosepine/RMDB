@@ -1,22 +1,21 @@
 # 07 NULL 值、IS NULL 与 IS NOT NULL
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：06 OR、NOT 和括号](./06_OR_NOT_和括号.md) | [下一篇：08 非相关标量子查询 →](./08_非相关标量子查询.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：06 OR、NOT 和括号](./06_OR_NOT_和括号.md) | [下一篇：08 非相关标量子查询 →](./08_非相关标量子查询.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `56.patch` （高频 · 中） |
-| SQL 写法 | `IS NULL/IS NOT NULL` |
-| 同构变体 | NOT NULL / COALESCE |
-| 验收记录 | 11 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `IS NULL/IS NOT NULL` |
+| 关联特性 | NOT NULL / COALESCE |
+| 本地实测 | 已通过 11 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：基线没有真正的记录级空值存储，也无法区分 NULL 与 0 或空串。
-- **代码变更**：在定长记录末尾追加紧凑 NULL 位图（每列 1 bit），支持 INSERT/UPDATE NULL、IS [NOT] NULL 与三值逻辑比较。
-- **实现范围**：已独立于基线实现并验收（含 SortExecutor/ProjectionExecutor 空值传播）。
+- **切入点**：基线没有真正的记录级空值存储，也无法区分 NULL 与 0 或空串。
+- **改动概览**：在定长记录末尾追加紧凑 NULL 位图（每列 1 bit），支持 INSERT/UPDATE NULL、IS [NOT] NULL 与三值逻辑比较。
+- **边界说明**：已独立于基线实现并验证（含 SortExecutor/ProjectionExecutor 空值传播）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -34,7 +33,7 @@
 14. `src/execution/executor_projection.h`。在投影算子中传递列布局与空值标记。
 15. `src/execution/execution_sort.h`。在排序算子中维护排序键、NULL 顺序与 Rid。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1199,9 +1198,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, v int, s char(8));
@@ -1217,7 +1216,7 @@ update t set v = NULL where id = 1;
 select id from t where v is null order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -1246,4 +1245,4 @@ select id from t where v is null order by id;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：06 OR、NOT 和括号](./06_OR_NOT_和括号.md) | [下一篇：08 非相关标量子查询 →](./08_非相关标量子查询.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：06 OR、NOT 和括号](./06_OR_NOT_和括号.md) | [下一篇：08 非相关标量子查询 →](./08_非相关标量子查询.md)

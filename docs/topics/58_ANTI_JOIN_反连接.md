@@ -1,22 +1,21 @@
 # 58 ANTI JOIN 反连接
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：57 NATURAL JOIN 自然连接](./57_NATURAL_JOIN_自然连接.md) | [下一篇：59 INTERSECT 集合交集 →](./59_INTERSECT_集合交集.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：57 NATURAL JOIN 自然连接](./57_NATURAL_JOIN_自然连接.md) | [下一篇：59 INTERSECT 集合交集 →](./59_INTERSECT_集合交集.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 5 章 · 连接和集合 |
-| 补丁编号与难度 | `53d.patch` （中频 · 难） |
-| SQL 写法 | `t1 ANTI JOIN t2 ON ...` |
-| 同构变体 | SEMI JOIN |
-| 验收记录 | 10 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 5 · 连接和集合 |
+| 目标语法 | `t1 ANTI JOIN t2 ON ...` |
+| 关联特性 | SEMI JOIN |
+| 本地实测 | 已通过 10 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：反连接只保留左表中在右表没有任何匹配行的记录。
-- **代码变更**：新增 AntiJoinExecutor，对每条左行检查右表是否存在满足 ON 的行，不存在则输出左行。
-- **实现范围**：已独立于基线实现并验收（由原 53 拆分）。
+- **切入点**：反连接只保留左表中在右表没有任何匹配行的记录。
+- **改动概览**：新增 AntiJoinExecutor，对每条左行检查右表是否存在满足 ON 的行，不存在则输出左行。
+- **边界说明**：已独立于基线实现并验证（由原 53 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -28,7 +27,7 @@
 8. `src/portal.h`。把新计划节点实例化为对应执行器算子。
 9. `src/execution/executor_semi.h`。新增独立执行算子头文件。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -528,9 +527,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table l(id int, a int);
@@ -545,7 +544,7 @@ select id, a from l anti join r on l.id = r.id order by id;
 select count(*) from l anti join r on l.id = r.id and r.b < 0;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 9 条 ---
@@ -559,4 +558,4 @@ select count(*) from l anti join r on l.id = r.id and r.b < 0;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：57 NATURAL JOIN 自然连接](./57_NATURAL_JOIN_自然连接.md) | [下一篇：59 INTERSECT 集合交集 →](./59_INTERSECT_集合交集.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：57 NATURAL JOIN 自然连接](./57_NATURAL_JOIN_自然连接.md) | [下一篇：59 INTERSECT 集合交集 →](./59_INTERSECT_集合交集.md)

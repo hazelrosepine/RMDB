@@ -1,20 +1,19 @@
 # 77 SAVEPOINT 与局部回滚
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：76 LOAD DATA INFILE](./76_LOAD_DATA_INFILE.md) | [下一篇：78 静态检查点 →](./78_静态检查点.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：76 LOAD DATA INFILE](./76_LOAD_DATA_INFILE.md) | [下一篇：78 静态检查点 →](./78_静态检查点.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 7 章 · 事务与恢复 |
-| 补丁编号与难度 | `18.patch` （高频 · 难） |
-| SQL 写法 | `SAVEPOINT s/ROLLBACK TO SAVEPOINT s/RELEASE SAVEPOINT s` |
-| 验收记录 | 21 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 7 · 事务与恢复 |
+| 目标语法 | `SAVEPOINT s/ROLLBACK TO SAVEPOINT s/RELEASE SAVEPOINT s` |
+| 本地实测 | 已通过 21 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：事务写集已经支持从尾部逆序撤销。
-- **代码变更**：保存写集位置，回滚到保存点时只撤销其后的写入并继续持有事务锁。
+- **切入点**：事务写集已经支持从尾部逆序撤销。
+- **改动概览**：保存写集位置，回滚到保存点时只撤销其后的写入并继续持有事务锁。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -22,13 +21,13 @@
 4. `src/optimizer/plan.h`。新增计划节点标签与 Plan 子类。
 5. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
 6. `src/rmdb.cpp`。调整表锁范围或请求级执行流程。
-7. `src/optimizer/optimizer.h`。配合本专题调整对应逻辑。
-8. `src/recovery/log_recovery.cpp`。配合本专题调整对应逻辑。
-9. `src/transaction/transaction.h`。配合本专题调整对应逻辑。
-10. `src/transaction/transaction_manager.cpp`。配合本专题调整对应逻辑。
-11. `src/transaction/transaction_manager.h`。配合本专题调整对应逻辑。
+7. `src/optimizer/optimizer.h`。配合该功能调整对应逻辑。
+8. `src/recovery/log_recovery.cpp`。配合该功能调整对应逻辑。
+9. `src/transaction/transaction.h`。配合该功能调整对应逻辑。
+10. `src/transaction/transaction_manager.cpp`。配合该功能调整对应逻辑。
+11. `src/transaction/transaction_manager.h`。配合该功能调整对应逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -545,7 +544,7 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
 ### 阶段 1：SAVEPOINT 局部回滚并触发崩溃
 
@@ -572,7 +571,7 @@ rollback to savepoint s;
 insert into t values(99, 0, 0.0, 'lost');
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -586,7 +585,7 @@ failure
 failure
 ```
 
-> **阶段说明**：在执行上一阶段 SQL 的同一客户端连接中发送 `crash`，等待 RMDB 立即退出。使用同一数据库目录重启 RMDB，再执行下一阶段以验证崩溃恢复。
+> **环境说明**：在执行上一阶段 SQL 的同一客户端连接中发送 `crash`，等待 RMDB 立即退出。使用同一数据库目录重启 RMDB，再执行下一阶段以验证崩溃恢复。
 
 ### 阶段 2：崩溃重启后校验恢复一致性
 
@@ -594,7 +593,7 @@ failure
 select id, s from t order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 1 条 ---
@@ -604,8 +603,8 @@ select id, s from t order by id;
 | 5 | zz |
 ```
 
-> **预期失败**：以上 `savepoint absent;`、`rollback to savepoint mark;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `savepoint absent;`、`rollback to savepoint mark;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：76 LOAD DATA INFILE](./76_LOAD_DATA_INFILE.md) | [下一篇：78 静态检查点 →](./78_静态检查点.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：76 LOAD DATA INFILE](./76_LOAD_DATA_INFILE.md) | [下一篇：78 静态检查点 →](./78_静态检查点.md)

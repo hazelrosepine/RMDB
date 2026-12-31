@@ -1,20 +1,19 @@
 # 06 OR、NOT 和括号
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：05 IN 与 NOT IN 字面量列表](./05_IN_与_NOT_IN_字面量列表.md) | [下一篇：07 NULL 值、IS NULL 与 IS NOT NULL →](./07_NULL_值_IS_NULL_与_IS_NOT_NULL.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：05 IN 与 NOT IN 字面量列表](./05_IN_与_NOT_IN_字面量列表.md) | [下一篇：07 NULL 值、IS NULL 与 IS NOT NULL →](./07_NULL_值_IS_NULL_与_IS_NOT_NULL.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `16.patch` （高频 · 中） |
-| SQL 写法 | `WHERE (... OR ...) AND NOT (...)` |
-| 验收记录 | 8 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `WHERE (... OR ...) AND NOT (...)` |
+| 本地实测 | 已通过 8 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：原来的条件数组只能表示合取。
-- **代码变更**：将 AND、OR、NOT 按优先级规约，复杂谓词在连接完成后统一求值。
+- **切入点**：原来的条件数组只能表示合取。
+- **改动概览**：将 AND、OR、NOT 按优先级规约，复杂谓词在连接完成后统一求值。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `OR`，供语法层构造析取条件。
 2. `src/parser/yacc.y`。按 NOT、AND、OR 的优先级及括号归约谓词，把复杂条件组装成可嵌套的分支。
@@ -28,7 +27,7 @@
 10. `src/execution/executor_abstract.h`。递归判断是否有任一分支满足组内全部条件，再依据取反标记得到结果。
 11. `src/execution/executor_filter.h`。向前寻找满足谓词的记录，使上层算子只读到过滤后的行。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -676,9 +675,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -691,7 +690,7 @@ select id from t where (id = 1 or id = 3) and not (s = 'abc') order by id;
 select id from t where id = 1 or id = 3 and x = 9.0 order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -712,4 +711,4 @@ select id from t where id = 1 or id = 3 and x = 9.0 order by id;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：05 IN 与 NOT IN 字面量列表](./05_IN_与_NOT_IN_字面量列表.md) | [下一篇：07 NULL 值、IS NULL 与 IS NOT NULL →](./07_NULL_值_IS_NULL_与_IS_NOT_NULL.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：05 IN 与 NOT IN 字面量列表](./05_IN_与_NOT_IN_字面量列表.md) | [下一篇：07 NULL 值、IS NULL 与 IS NOT NULL →](./07_NULL_值_IS_NULL_与_IS_NOT_NULL.md)

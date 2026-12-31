@@ -1,26 +1,25 @@
 # 03 NOT BETWEEN 否定闭区间
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：02 BETWEEN 与闭区间](./02_BETWEEN_与闭区间.md) | [下一篇：04 LIKE 与 NOT LIKE →](./04_LIKE_与_NOT_LIKE.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：02 BETWEEN 与闭区间](./02_BETWEEN_与闭区间.md) | [下一篇：04 LIKE 与 NOT LIKE →](./04_LIKE_与_NOT_LIKE.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `46.patch` （高频 · 易） |
-| SQL 写法 | `... NOT BETWEEN ... AND ...` |
-| 同构变体 | BETWEEN |
-| 验收记录 | 9 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `... NOT BETWEEN ... AND ...` |
+| 关联特性 | BETWEEN |
+| 本地实测 | 已通过 9 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：否定范围应排除上下界及其间的所有记录。
-- **代码变更**：把闭区间内的两个比较放进同一条件组，再对整组取反。
-- **实现范围**：支持 SELECT、UPDATE 和 DELETE 的 WHERE。
+- **切入点**：否定范围应排除上下界及其间的所有记录。
+- **改动概览**：把闭区间内的两个比较放进同一条件组，再对整组取反。
+- **边界说明**：支持 SELECT、UPDATE 和 DELETE 的 WHERE。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/yacc.y`。为列增加 NOT BETWEEN 产生式，构造一个取反的闭区间条件组，使它可以和外层 AND、OR 继续组合。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -610,9 +609,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -626,7 +625,7 @@ update t set s = 'out' where id not between 3 and 3;
 select id, s from t order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -650,4 +649,4 @@ select id, s from t order by id;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：02 BETWEEN 与闭区间](./02_BETWEEN_与闭区间.md) | [下一篇：04 LIKE 与 NOT LIKE →](./04_LIKE_与_NOT_LIKE.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：02 BETWEEN 与闭区间](./02_BETWEEN_与闭区间.md) | [下一篇：04 LIKE 与 NOT LIKE →](./04_LIKE_与_NOT_LIKE.md)

@@ -1,25 +1,24 @@
 # 64 指定列 INSERT
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：63 多行 INSERT VALUES](./63_多行_INSERT_VALUES.md) | [下一篇：65 EXPLAIN 查询计划 →](./65_EXPLAIN_查询计划.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：63 多行 INSERT VALUES](./63_多行_INSERT_VALUES.md) | [下一篇：65 EXPLAIN 查询计划 →](./65_EXPLAIN_查询计划.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `27.patch` （高频 · 易） |
-| SQL 写法 | `INSERT INTO t(col, ...) VALUES (...)` |
-| 验收记录 | 5 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `INSERT INTO t(col, ...) VALUES (...)` |
+| 本地实测 | 已通过 5 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：VALUES 的位置由显式的目标列列表决定。
-- **代码变更**：绑定和校验列名，然后将各列值重新排到物理字段位置。
+- **切入点**：VALUES 的位置由显式的目标列列表决定。
+- **改动概览**：绑定和校验列名，然后将各列值重新排到物理字段位置。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/yacc.y`。读取 VALUES 之前的目标列列表，使分析阶段知道每个值对应的字段。
 2. `src/analyze/analyze.cpp`。校验列名和输入数量，按显式列顺序建立到物理字段的映射并重排每行。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/yacc.y`
 
@@ -148,9 +147,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table n(id int, s char(8), x float);
@@ -160,7 +159,7 @@ insert into n(id, id, s) values(1, 2, 'a');
 insert into n(id) values(1);
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 3 条 ---
@@ -172,8 +171,8 @@ failure
 failure
 ```
 
-> **预期失败**：以上 `insert into n(id, id, s) values(1, 2, 'a');`、`insert into n(id) values(1);` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into n(id, id, s) values(1, 2, 'a');`、`insert into n(id) values(1);` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：63 多行 INSERT VALUES](./63_多行_INSERT_VALUES.md) | [下一篇：65 EXPLAIN 查询计划 →](./65_EXPLAIN_查询计划.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：63 多行 INSERT VALUES](./63_多行_INSERT_VALUES.md) | [下一篇：65 EXPLAIN 查询计划 →](./65_EXPLAIN_查询计划.md)

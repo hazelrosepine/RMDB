@@ -1,20 +1,19 @@
 # 18 LIMIT OFFSET 与 LIMIT 逗号写法
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：17 ORDER BY 引用输出列序号](./17_ORDER_BY_引用输出列序号.md) | [下一篇：19 SELECT DISTINCT 去重 →](./19_SELECT_DISTINCT_去重.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：17 ORDER BY 引用输出列序号](./17_ORDER_BY_引用输出列序号.md) | [下一篇：19 SELECT DISTINCT 去重 →](./19_SELECT_DISTINCT_去重.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 2 章 · 聚合、排序和去重 |
-| 补丁编号与难度 | `10.patch` （高频 · 中） |
-| SQL 写法 | `LIMIT n OFFSET m/LIMIT m, n` |
-| 验收记录 | 8 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 目标语法 | `LIMIT n OFFSET m/LIMIT m, n` |
+| 本地实测 | 已通过 8 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：跳过的行属于排序及投影后的结果。
-- **代码变更**：把分页放到投影之后，用相同的流式跳过逻辑支持两种语法。
+- **切入点**：跳过的行属于排序及投影后的结果。
+- **改动概览**：把分页放到投影之后，用相同的流式跳过逻辑支持两种语法。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `OFFSET`，供 LIMIT 的带偏移量形式使用。
 2. `src/parser/yacc.y`。解析关键字和逗号两种分页写法，将它们统一为行数与偏移量。
@@ -24,7 +23,7 @@
 6. `src/portal.h`。将排序计划中的偏移量传入排序算子，使它能够执行分页。
 7. `src/execution/execution_sort.h`。从子算子跳过前面的记录，再应用返回行数限制，支持流式分页。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -469,9 +468,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -484,7 +483,7 @@ select id from t order by id limit 2 offset 5;
 select count(*) from t limit 1 offset 1;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -503,4 +502,4 @@ select count(*) from t limit 1 offset 1;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：17 ORDER BY 引用输出列序号](./17_ORDER_BY_引用输出列序号.md) | [下一篇：19 SELECT DISTINCT 去重 →](./19_SELECT_DISTINCT_去重.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：17 ORDER BY 引用输出列序号](./17_ORDER_BY_引用输出列序号.md) | [下一篇：19 SELECT DISTINCT 去重 →](./19_SELECT_DISTINCT_去重.md)

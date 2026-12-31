@@ -1,21 +1,20 @@
 # 34 DEFAULT 默认值
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：33 列级及表级 UNIQUE 约束](./33_列级及表级_UNIQUE_约束.md) | [下一篇：35 CHECK 约束 →](./35_CHECK_约束.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：33 列级及表级 UNIQUE 约束](./33_列级及表级_UNIQUE_约束.md) | [下一篇：35 CHECK 约束 →](./35_CHECK_约束.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `28.patch` （高频 · 中） |
-| SQL 写法 | `col INT DEFAULT ...` |
-| 同构变体 | 列级及表级 UNIQUE |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `col INT DEFAULT ...` |
+| 关联特性 | 列级及表级 UNIQUE |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：指定列插入时可能省略已有字段。
-- **代码变更**：建表时校验并持久化默认值字节，插入时按目标字段顺序补齐。
+- **切入点**：指定列插入时可能省略已有字段。
+- **改动概览**：建表时校验并持久化默认值字节，插入时按目标字段顺序补齐。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `DEFAULT`，使默认值可以出现在列定义中。
 2. `src/parser/yacc.y`。在列定义后读取默认字面量，并把它挂在相应的列节点上。
@@ -30,7 +29,7 @@
 11. `src/system/sm_manager.h`。扩展建表接口，让目录能够接收按列编码的默认值。
 12. `src/system/sm_manager.cpp`。将传入的默认值写入新表元数据，交给目录保存。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -660,7 +659,7 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
 ### 阶段 1：建表与默认值插入
 
@@ -672,7 +671,7 @@ select id, s, v from ins order by id;
 insert into ins(v) values(9);
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 4 条 ---
@@ -683,7 +682,7 @@ insert into ins(v) values(9);
 failure
 ```
 
-> **阶段说明**：正常停止（SIGINT）并刷盘退出，使用同一数据库目录重启 RMDB 后继续执行下一阶段。
+> **环境说明**：正常停止（SIGINT）并刷盘退出，使用同一数据库目录重启 RMDB 后继续执行下一阶段。
 
 ### 阶段 2：重启后验证默认值元数据持久化
 
@@ -692,7 +691,7 @@ insert into ins(id) values(3);
 select s, v from ins where id = 3;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 2 条 ---
@@ -700,8 +699,8 @@ select s, v from ins where id = 3;
 | a b | 5 |
 ```
 
-> **预期失败**：以上 `insert into ins(v) values(9);` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into ins(v) values(9);` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：33 列级及表级 UNIQUE 约束](./33_列级及表级_UNIQUE_约束.md) | [下一篇：35 CHECK 约束 →](./35_CHECK_约束.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：33 列级及表级 UNIQUE 约束](./33_列级及表级_UNIQUE_约束.md) | [下一篇：35 CHECK 约束 →](./35_CHECK_约束.md)

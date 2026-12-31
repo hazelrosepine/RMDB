@@ -1,25 +1,24 @@
 # 01 不等号 !=
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [下一篇：02 BETWEEN 与闭区间 →](./02_BETWEEN_与闭区间.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [下一篇：02 BETWEEN 与闭区间 →](./02_BETWEEN_与闭区间.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `01.patch` （高频 · 易） |
-| SQL 写法 | `... != .../... <> ...` |
-| 同构变体 | <> |
-| 验收记录 | 6 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `... != .../... <> ...` |
+| 关联特性 | <> |
+| 本地实测 | 已通过 6 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：词法层已有表示不等的记号。
-- **代码变更**：让两种拼写共用 NEQ，沿用原来的分析和执行逻辑。
+- **切入点**：词法层已有表示不等的记号。
+- **改动概览**：让两种拼写共用 NEQ，沿用原来的分析和执行逻辑。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。把 `!=` 和 `<>` 都识别为 `NEQ`，以便直接复用已有的不等比较。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -52,9 +51,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -65,7 +64,7 @@ select id from t where id != 3 order by id;
 select id from t where id <> 3 order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -80,4 +79,4 @@ select id from t where id <> 3 order by id;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [下一篇：02 BETWEEN 与闭区间 →](./02_BETWEEN_与闭区间.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [下一篇：02 BETWEEN 与闭区间 →](./02_BETWEEN_与闭区间.md)

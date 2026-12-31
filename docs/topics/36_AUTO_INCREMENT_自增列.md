@@ -1,21 +1,20 @@
 # 36 AUTO_INCREMENT 自增列
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：35 CHECK 约束](./35_CHECK_约束.md) | [下一篇：37 FOREIGN KEY 外键约束 →](./37_FOREIGN_KEY_外键约束.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：35 CHECK 约束](./35_CHECK_约束.md) | [下一篇：37 FOREIGN KEY 外键约束 →](./37_FOREIGN_KEY_外键约束.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `35.patch` （高频 · 难） |
-| SQL 写法 | `col INT AUTO_INCREMENT` |
-| 验收记录 | 9 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `col INT AUTO_INCREMENT` |
+| 本地实测 | 已通过 9 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：生成键需要在写入时协调并保留序列值。
-- **代码变更**：在目录锁保护下更新持久化高水位。约定对未指定的整型列生成键。
-- **实现范围**：省略指定的整型列时自动生成。序列允许留空号，自增列不参与 UPDATE。
+- **切入点**：生成键需要在写入时协调并保留序列值。
+- **改动概览**：在目录锁保护下更新持久化高水位。约定对未指定的整型列生成键。
+- **边界说明**：省略指定的整型列时自动生成。序列允许留空号，自增列不参与 UPDATE。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/rmdb.cpp`。对自增表的插入取得目录排他锁，使并发写入按顺序推进高水位。
 2. `src/parser/lex.l`。识别 `AUTO_INCREMENT`，供列定义语法使用。
@@ -31,7 +30,7 @@
 12. `src/system/sm_manager.h`。让目录建表接口可接收自增列配置。
 13. `src/system/sm_manager.cpp`。在新表元数据中登记自增列名，使插入路径能够取得序列配置。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -693,7 +692,7 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
 ### 阶段 1：AUTO_INCREMENT 自动递增与显式值推进
 
@@ -707,7 +706,7 @@ select id, v from newids order by id;
 update newids set id = 3 where id = 8;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 6 条 ---
@@ -720,7 +719,7 @@ update newids set id = 3 where id = 8;
 failure
 ```
 
-> **阶段说明**：正常停止（SIGINT）并刷盘退出，使用同一数据库目录重启 RMDB 后继续执行下一阶段。
+> **环境说明**：正常停止（SIGINT）并刷盘退出，使用同一数据库目录重启 RMDB 后继续执行下一阶段。
 
 ### 阶段 2：重启后水位线持久化
 
@@ -729,7 +728,7 @@ insert into newids(v) values(100);
 select id from newids where v = 100;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 2 条 ---
@@ -737,8 +736,8 @@ select id from newids where v = 100;
 | 10 |
 ```
 
-> **预期失败**：以上 `update newids set id = 3 where id = 8;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `update newids set id = 3 where id = 8;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：35 CHECK 约束](./35_CHECK_约束.md) | [下一篇：37 FOREIGN KEY 外键约束 →](./37_FOREIGN_KEY_外键约束.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：35 CHECK 约束](./35_CHECK_约束.md) | [下一篇：37 FOREIGN KEY 外键约束 →](./37_FOREIGN_KEY_外键约束.md)

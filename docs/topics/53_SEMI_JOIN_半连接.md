@@ -1,22 +1,21 @@
 # 53 SEMI JOIN 半连接
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：52 表别名与自连接](./52_表别名与自连接.md) | [下一篇：54 UNION 与 UNION ALL →](./54_UNION_与_UNION_ALL.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：52 表别名与自连接](./52_表别名与自连接.md) | [下一篇：54 UNION 与 UNION ALL →](./54_UNION_与_UNION_ALL.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 5 章 · 连接和集合 |
-| 补丁编号与难度 | `32.patch` （高频 · 中） |
-| SQL 写法 | `... SEMI JOIN ... ON ...` |
-| 同构变体 | ANTI JOIN |
-| 验收记录 | 10 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 5 · 连接和集合 |
+| 目标语法 | `... SEMI JOIN ... ON ...` |
+| 关联特性 | ANTI JOIN |
+| 本地实测 | 已通过 10 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：右表只决定左行是否出现。
-- **代码变更**：一旦当前左行找到匹配即输出左行，右表的重复值不会产生重复输出。
-- **实现范围**：练习语法覆盖两个输入，匹配条件写在 ON 中。
+- **切入点**：右表只决定左行是否出现。
+- **改动概览**：一旦当前左行找到匹配即输出左行，右表的重复值不会产生重复输出。
+- **边界说明**：练习语法覆盖两个输入，匹配条件写在 ON 中。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `SEMI`，供半连接产生式使用。
 2. `src/parser/yacc.y`。解析带 ON 的半连接，保留半连接标记，并检查练习语法的条件范围。
@@ -27,7 +26,7 @@
 7. `src/portal.h`。将半连接计划转成专用算子，并在 EXPLAIN 中显示半连接节点。
 8. `src/execution/executor_semi.h`。为每条左行查找首个匹配的右行，命中后返回左记录一次。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -527,9 +526,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table l(id int, a int);
@@ -544,7 +543,7 @@ select id, a from l semi join r on l.id = r.id order by id;
 select count(*) from l semi join r on l.id = r.id and r.b < 0;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 9 条 ---
@@ -557,4 +556,4 @@ select count(*) from l semi join r on l.id = r.id and r.b < 0;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：52 表别名与自连接](./52_表别名与自连接.md) | [下一篇：54 UNION 与 UNION ALL →](./54_UNION_与_UNION_ALL.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：52 表别名与自连接](./52_表别名与自连接.md) | [下一篇：54 UNION 与 UNION ALL →](./54_UNION_与_UNION_ALL.md)

@@ -1,21 +1,20 @@
 # 30 DATE 与 TIME
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：29 DOUBLE 类型](./29_DOUBLE_类型.md) | [下一篇：31 NOT NULL 非空约束 →](./31_NOT_NULL_非空约束.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：29 DOUBLE 类型](./29_DOUBLE_类型.md) | [下一篇：31 NOT NULL 非空约束 →](./31_NOT_NULL_非空约束.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 3 章 · 数据类型和约束 |
-| 补丁编号与难度 | `20.patch` （高频 · 中） |
-| SQL 写法 | `col DATE/col TIME` |
-| 同构变体 | YEAR / TIMESTAMP |
-| 验收记录 | 5 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 3 · 数据类型和约束 |
+| 目标语法 | `col DATE/col TIME` |
+| 关联特性 | YEAR / TIMESTAMP |
+| 本地实测 | 已通过 5 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：现有 DATETIME 校验和比较覆盖日历与时分秒。
-- **代码变更**：分别补固定时间或固定日期，内部按可比较的整数编码，输出截取对应部分。
+- **切入点**：现有 DATETIME 校验和比较覆盖日历与时分秒。
+- **改动概览**：分别补固定时间或固定日期，内部按可比较的整数编码，输出截取对应部分。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `DATE` 和 `TIME` 声明所需的类型记号。
 2. `src/parser/yacc.y`。把两种声明解析为独立类型，并将物理宽度设为 64 位。
@@ -30,7 +29,7 @@
 11. `src/execution/executor_index_scan.h`。为日期和时间索引字段沿用 64 位时间值的扫描边界。
 12. `src/index/ix_index_handle.h`。按与记录比较一致的 64 位编码排列日期和时间索引键。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -512,9 +511,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table ev(id int, d date, tm time);
@@ -524,7 +523,7 @@ select id, d, tm from ev where d >= '2024-01-01';
 insert into ev values(3, '2023-02-29', '00:00:00');
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 4 条 ---
@@ -534,8 +533,8 @@ insert into ev values(3, '2023-02-29', '00:00:00');
 failure
 ```
 
-> **预期失败**：以上 `insert into ev values(3, '2023-02-29', '00:00:00');` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into ev values(3, '2023-02-29', '00:00:00');` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：29 DOUBLE 类型](./29_DOUBLE_类型.md) | [下一篇：31 NOT NULL 非空约束 →](./31_NOT_NULL_非空约束.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：29 DOUBLE 类型](./29_DOUBLE_类型.md) | [下一篇：31 NOT NULL 非空约束 →](./31_NOT_NULL_非空约束.md)

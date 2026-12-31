@@ -1,22 +1,21 @@
 # 48 SUBSTR、CONCAT 与 TRIM 字符串函数
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：47 CEIL 与 FLOOR 取整函数](./47_CEIL_与_FLOOR_取整函数.md) | [下一篇：49 NOW 当前时间函数 →](./49_NOW_当前时间函数.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：47 CEIL 与 FLOOR 取整函数](./47_CEIL_与_FLOOR_取整函数.md) | [下一篇：49 NOW 当前时间函数 →](./49_NOW_当前时间函数.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 4 章 · 标量表达式 |
-| 补丁编号与难度 | `48c.patch` （中频 · 中） |
-| SQL 写法 | `SUBSTR(...)/CONCAT(...)/TRIM(...)` |
-| 同构变体 | SUBSTRING / UPPER / LOWER |
-| 验收记录 | 2 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 4 · 标量表达式 |
+| 目标语法 | `SUBSTR(...)/CONCAT(...)/TRIM(...)` |
+| 关联特性 | SUBSTRING / UPPER / LOWER |
+| 本地实测 | 已通过 2 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：数值查询常需向上或向下取整。
-- **代码变更**：支持 CEIL/CEILING 与 FLOOR，调用标准库 std::ceil/std::floor。
-- **实现范围**：已独立于基线实现并验收（由原 48 拆分）。
+- **切入点**：数值查询常需向上或向下取整。
+- **改动概览**：支持 CEIL/CEILING 与 FLOOR，调用标准库 std::ceil/std::floor。
+- **边界说明**：已独立于基线实现并验证（由原 48 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -33,9 +32,9 @@
 13. `src/execution/execution_manager.cpp`。分派新增 DDL/工具命令或调整结果输出。
 14. `src/execution/executor_calculate.h`。新增独立执行算子头文件。
 15. `src/execution/executor_filter.h`。新增独立执行算子头文件。
-16. `src/index/ix_index_handle.h`。配合本专题调整对应逻辑。
+16. `src/index/ix_index_handle.h`。配合该功能调整对应逻辑。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1318,16 +1317,16 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 select substr('abcd', 2, 2) as p1, substr('abcd', -2) as p2, substring('abcd', 1, 3) as p3;
 select concat('a', 'b', 'c') as cat, trim('  hi  ') as tr;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 1 条 ---
@@ -1340,4 +1339,4 @@ select concat('a', 'b', 'c') as cat, trim('  hi  ') as tr;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：47 CEIL 与 FLOOR 取整函数](./47_CEIL_与_FLOOR_取整函数.md) | [下一篇：49 NOW 当前时间函数 →](./49_NOW_当前时间函数.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：47 CEIL 与 FLOOR 取整函数](./47_CEIL_与_FLOOR_取整函数.md) | [下一篇：49 NOW 当前时间函数 →](./49_NOW_当前时间函数.md)

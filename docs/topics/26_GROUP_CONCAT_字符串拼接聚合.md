@@ -1,22 +1,21 @@
 # 26 GROUP_CONCAT 字符串拼接聚合
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：25 MEDIAN 中位数聚合](./25_MEDIAN_中位数聚合.md) | [下一篇：27 定长简化版 VARCHAR →](./27_定长简化版_VARCHAR.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：25 MEDIAN 中位数聚合](./25_MEDIAN_中位数聚合.md) | [下一篇：27 定长简化版 VARCHAR →](./27_定长简化版_VARCHAR.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 2 章 · 聚合、排序和去重 |
-| 补丁编号与难度 | `47c.patch` （中频 · 难） |
-| SQL 写法 | `GROUP_CONCAT(col)` |
-| 同构变体 | GROUP BY |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 目标语法 | `GROUP_CONCAT(col)` |
+| 关联特性 | GROUP BY |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：报表与考题常需把多行文本按逗号拼接成单个字符串结果。
-- **代码变更**：在聚合算子中缓存字符串值并用逗号连接输出（支持空输入返回 NULL）。
-- **实现范围**：已独立于基线实现并验收（由原 47 拆分）。
+- **切入点**：报表与场景常需把多行文本按逗号拼接成单个字符串结果。
+- **改动概览**：在聚合算子中缓存字符串值并用逗号连接输出（支持空输入返回 NULL）。
+- **边界说明**：已独立于基线实现并验证（由原 47 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -24,7 +23,7 @@
 4. `src/analyze/analyze.cpp`。完成语义校验、列解析、类型检查与 AST 转换。
 5. `src/execution/executor_aggregate.h`。扩充聚合计算状态与输出格式化。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -371,9 +370,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(n int, s char(8));
@@ -385,7 +384,7 @@ select group_concat(s) from t where n < 0;
 select group_concat(n) from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -398,8 +397,8 @@ select group_concat(n) from t;
 failure
 ```
 
-> **预期失败**：以上 `select group_concat(n) from t;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select group_concat(n) from t;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：25 MEDIAN 中位数聚合](./25_MEDIAN_中位数聚合.md) | [下一篇：27 定长简化版 VARCHAR →](./27_定长简化版_VARCHAR.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：25 MEDIAN 中位数聚合](./25_MEDIAN_中位数聚合.md) | [下一篇：27 定长简化版 VARCHAR →](./27_定长简化版_VARCHAR.md)

@@ -1,20 +1,19 @@
 # 19 SELECT DISTINCT 去重
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：18 LIMIT OFFSET 与 LIMIT 逗号写法](./18_LIMIT_OFFSET_与_LIMIT_逗号写法.md) | [下一篇：20 COUNT、SUM、AVG 内部去重 →](./20_COUNT_SUM_AVG_内部去重.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：18 LIMIT OFFSET 与 LIMIT 逗号写法](./18_LIMIT_OFFSET_与_LIMIT_逗号写法.md) | [下一篇：20 COUNT、SUM、AVG 内部去重 →](./20_COUNT_SUM_AVG_内部去重.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 2 章 · 聚合、排序和去重 |
-| 补丁编号与难度 | `11.patch` （高频 · 中） |
-| SQL 写法 | `SELECT DISTINCT ... FROM ...` |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 目标语法 | `SELECT DISTINCT ... FROM ...` |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：去重键只包含用户选出的列。
-- **代码变更**：用投影记录作整行去重键，分页在去重后执行，浮点正负零归到同一键。
+- **切入点**：去重键只包含用户选出的列。
+- **改动概览**：用投影记录作整行去重键，分页在去重后执行，浮点正负零归到同一键。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -24,7 +23,7 @@
 6. `src/portal.h`。把新计划节点实例化为对应执行器算子。
 7. `src/execution/executor_projection.h`。在投影算子中传递列布局与空值标记。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -477,9 +476,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -491,7 +490,7 @@ select distinct s from t where id >= 3 order by s;
 select distinct count(*) from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -509,4 +508,4 @@ select distinct count(*) from t;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：18 LIMIT OFFSET 与 LIMIT 逗号写法](./18_LIMIT_OFFSET_与_LIMIT_逗号写法.md) | [下一篇：20 COUNT、SUM、AVG 内部去重 →](./20_COUNT_SUM_AVG_内部去重.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：18 LIMIT OFFSET 与 LIMIT 逗号写法](./18_LIMIT_OFFSET_与_LIMIT_逗号写法.md) | [下一篇：20 COUNT、SUM、AVG 内部去重 →](./20_COUNT_SUM_AVG_内部去重.md)

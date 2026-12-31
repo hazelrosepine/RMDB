@@ -1,25 +1,24 @@
 # 05 IN 与 NOT IN 字面量列表
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：04 LIKE 与 NOT LIKE](./04_LIKE_与_NOT_LIKE.md) | [下一篇：06 OR、NOT 和括号 →](./06_OR_NOT_和括号.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：04 LIKE 与 NOT LIKE](./04_LIKE_与_NOT_LIKE.md) | [下一篇：06 OR、NOT 和括号 →](./06_OR_NOT_和括号.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 1 章 · 比较运算与 WHERE |
-| 补丁编号与难度 | `17.patch` （高频 · 中） |
-| SQL 写法 | `... IN (...)/... NOT IN (...)` |
-| 验收记录 | 8 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 1 · 比较运算与 WHERE |
+| 目标语法 | `... IN (...)/... NOT IN (...)` |
+| 本地实测 | 已通过 8 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：集合中的任意一个元素相等即可命中。
-- **代码变更**：将每个元素生成等值分支，NOT IN 对整个分组取反。
+- **切入点**：集合中的任意一个元素相等即可命中。
+- **改动概览**：将每个元素生成等值分支，NOT IN 对整个分组取反。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `IN`，让同一记号可用于 `IN` 和 `NOT IN`。
 2. `src/parser/yacc.y`。把列表元素展开为多个等值分支，并对 `NOT IN` 的整组分支取反，以复用已有布尔谓词。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -617,9 +616,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -632,7 +631,7 @@ select id from t where s in ('abc', 'zz') order by id;
 select id from t where id in (2, 4);
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -652,4 +651,4 @@ select id from t where id in (2, 4);
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：04 LIKE 与 NOT LIKE](./04_LIKE_与_NOT_LIKE.md) | [下一篇：06 OR、NOT 和括号 →](./06_OR_NOT_和括号.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：04 LIKE 与 NOT LIKE](./04_LIKE_与_NOT_LIKE.md) | [下一篇：06 OR、NOT 和括号 →](./06_OR_NOT_和括号.md)

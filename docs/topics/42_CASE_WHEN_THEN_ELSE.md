@@ -1,28 +1,27 @@
 # 42 CASE WHEN、THEN、ELSE
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：41 UPDATE 跨列赋值、交换与运算](./41_UPDATE_跨列赋值_交换与运算.md) | [下一篇：43 ABS 与 ROUND 数值函数 →](./43_ABS_与_ROUND_数值函数.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：41 UPDATE 跨列赋值、交换与运算](./41_UPDATE_跨列赋值_交换与运算.md) | [下一篇：43 ABS 与 ROUND 数值函数 →](./43_ABS_与_ROUND_数值函数.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 4 章 · 标量表达式 |
-| 补丁编号与难度 | `40.patch` （高频 · 中） |
-| SQL 写法 | `CASE WHEN ... THEN ... ELSE ... END` |
-| 验收记录 | 6 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 4 · 标量表达式 |
+| 目标语法 | `CASE WHEN ... THEN ... ELSE ... END` |
+| 本地实测 | 已通过 6 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：分支值由同一条输入记录计算。
-- **代码变更**：先判断条件，再计算被选中的分支并对齐结果类型。
-- **实现范围**：支持多个 WHEN 分支和显式 ELSE。各分支输出采用同一类型。
+- **切入点**：分支值由同一条输入记录计算。
+- **改动概览**：先判断条件，再计算被选中的分支并对齐结果类型。
+- **边界说明**：支持多个 WHEN 分支和显式 ELSE。各分支输出采用同一类型。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 CASE、WHEN、THEN、ELSE 和 END，供分支表达式解析。
 2. `src/parser/yacc.y`。收集按原顺序出现的 WHEN 分支及 ELSE，并将整个表达式包装为计算列。
 3. `src/parser/ast.h`。在 CASE 节点中保存条件、各分支结果与默认结果，供执行器编译。
 4. `src/execution/executor_calculate.h`。绑定分支条件和结果，检查输出类型一致，并只计算首个命中分支或默认分支。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1263,9 +1262,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -1276,7 +1275,7 @@ select id, case when id = 1 then 'low' when id = 3 then 'mid' else 'high' end as
 select id, case when x >= 3.0 then 1 else 0 end as flag from t order by id;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -1293,4 +1292,4 @@ select id, case when x >= 3.0 then 1 else 0 end as flag from t order by id;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：41 UPDATE 跨列赋值、交换与运算](./41_UPDATE_跨列赋值_交换与运算.md) | [下一篇：43 ABS 与 ROUND 数值函数 →](./43_ABS_与_ROUND_数值函数.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：41 UPDATE 跨列赋值、交换与运算](./41_UPDATE_跨列赋值_交换与运算.md) | [下一篇：43 ABS 与 ROUND 数值函数 →](./43_ABS_与_ROUND_数值函数.md)

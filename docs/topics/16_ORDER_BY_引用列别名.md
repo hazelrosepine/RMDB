@@ -1,25 +1,24 @@
 # 16 ORDER BY 引用列别名
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：15 普通列 AS 别名](./15_普通列_AS_别名.md) | [下一篇：17 ORDER BY 引用输出列序号 →](./17_ORDER_BY_引用输出列序号.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：15 普通列 AS 别名](./15_普通列_AS_别名.md) | [下一篇：17 ORDER BY 引用输出列序号 →](./17_ORDER_BY_引用输出列序号.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 2 章 · 聚合、排序和去重 |
-| 补丁编号与难度 | `09.patch` （高频 · 易） |
-| SQL 写法 | `SELECT col AS alias FROM ... ORDER BY alias` |
-| 同构变体 | ORDER BY 2 DESC |
-| 验收记录 | 6 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 目标语法 | `SELECT col AS alias FROM ... ORDER BY alias` |
+| 关联特性 | ORDER BY 2 DESC |
+| 本地实测 | 已通过 6 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：排序可能发生在投影之前。
-- **代码变更**：把排序别名映射回绑定后的源字段，并检查重复别名。
+- **切入点**：排序可能发生在投影之前。
+- **改动概览**：把排序别名映射回绑定后的源字段，并检查重复别名。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/optimizer/planner.cpp`。将未限定表名的排序项先匹配投影别名，检查重名，并以绑定后的源字段构造排序键。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/yacc.y`
 
@@ -351,9 +350,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -364,7 +363,7 @@ select id as k, s from t order by k desc;
 select s as label from t order by label asc;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -381,4 +380,4 @@ select s as label from t order by label asc;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：15 普通列 AS 别名](./15_普通列_AS_别名.md) | [下一篇：17 ORDER BY 引用输出列序号 →](./17_ORDER_BY_引用输出列序号.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：15 普通列 AS 别名](./15_普通列_AS_别名.md) | [下一篇：17 ORDER BY 引用输出列序号 →](./17_ORDER_BY_引用输出列序号.md)

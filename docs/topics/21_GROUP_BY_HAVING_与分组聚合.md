@@ -1,21 +1,20 @@
 # 21 GROUP BY、HAVING 与分组聚合
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：20 COUNT、SUM、AVG 内部去重](./20_COUNT_SUM_AVG_内部去重.md) | [下一篇：22 SELECT TOP 与 FETCH FIRST →](./22_SELECT_TOP_与_FETCH_FIRST.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：20 COUNT、SUM、AVG 内部去重](./20_COUNT_SUM_AVG_内部去重.md) | [下一篇：22 SELECT TOP 与 FETCH FIRST →](./22_SELECT_TOP_与_FETCH_FIRST.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 2 章 · 聚合、排序和去重 |
-| 补丁编号与难度 | `29.patch` （高频 · 难） |
-| SQL 写法 | `SELECT ... FROM ... GROUP BY ... HAVING ...` |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 目标语法 | `SELECT ... FROM ... GROUP BY ... HAVING ...` |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：分组列决定哪些记录需要共享聚合状态。
-- **代码变更**：以分组字段组成哈希键，为每组创建一份状态。HAVING 可引用输出别名。
-- **实现范围**：HAVING 使用已选分组列或聚合别名。分组后的 ORDER BY 使用输出列名。
+- **切入点**：分组列决定哪些记录需要共享聚合状态。
+- **改动概览**：以分组字段组成哈希键，为每组创建一份状态。HAVING 可引用输出别名。
+- **边界说明**：HAVING 使用已选分组列或聚合别名。分组后的 ORDER BY 使用输出列名。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `GROUP` 和 `HAVING`，供分组与分组过滤语法使用。
 2. `src/parser/yacc.y`。解析可混排的普通列和聚合目标以及 GROUP BY、HAVING 子句，保留选择项次序。
@@ -27,7 +26,7 @@
 8. `src/portal.h`。先构造分组聚合算子，再按它的输出列绑定 HAVING，并接上过滤算子。
 9. `src/execution/executor_aggregate.h`。按分组字段建立哈希键，为每组维护各聚合项状态并逐组返回结果。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -1136,9 +1135,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(g int, v int);
@@ -1150,7 +1149,7 @@ select g, sum(v) as total from t group by g having total > 10 order by g;
 select g, v from t group by g;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -1164,8 +1163,8 @@ select g, v from t group by g;
 failure
 ```
 
-> **预期失败**：以上 `select g, v from t group by g;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select g, v from t group by g;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：20 COUNT、SUM、AVG 内部去重](./20_COUNT_SUM_AVG_内部去重.md) | [下一篇：22 SELECT TOP 与 FETCH FIRST →](./22_SELECT_TOP_与_FETCH_FIRST.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：20 COUNT、SUM、AVG 内部去重](./20_COUNT_SUM_AVG_内部去重.md) | [下一篇：22 SELECT TOP 与 FETCH FIRST →](./22_SELECT_TOP_与_FETCH_FIRST.md)

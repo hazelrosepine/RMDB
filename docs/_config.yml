@@ -1,5 +1,6 @@
-title: "RMDB 实现与整理资料"
-description: "RMDB 关系型数据库实验实现记录、代码 Diff 与 SQL 验收手册"
+title: "RMDB 备赛开发手记"
+description: "数据库系统能力大赛（RMDB）个人功能实现笔记、代码改动对照与测试分享"
+lang: zh-CN
 theme: jekyll-theme-cayman
 markdown: kramdown
 kramdown:

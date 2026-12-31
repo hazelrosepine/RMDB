@@ -1,29 +1,28 @@
 # 75 UPDATE / DELETE 支持 ORDER BY 与 LIMIT
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：74 SHOW COLUMNS 与 SHOW STATS](./74_SHOW_COLUMNS_与_SHOW_STATS.md) | [下一篇：76 LOAD DATA INFILE →](./76_LOAD_DATA_INFILE.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：74 SHOW COLUMNS 与 SHOW STATS](./74_SHOW_COLUMNS_与_SHOW_STATS.md) | [下一篇：76 LOAD DATA INFILE →](./76_LOAD_DATA_INFILE.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `66.patch` （中频 · 中） |
-| SQL 写法 | `UPDATE/DELETE ... ORDER BY ... LIMIT n` |
-| 同构变体 | SELECT ORDER BY / LIMIT |
-| 验收记录 | 11 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `UPDATE/DELETE ... ORDER BY ... LIMIT n` |
+| 关联特性 | SELECT ORDER BY / LIMIT |
+| 本地实测 | 已通过 11 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：批量修改或清理最旧/前 N 条数据时需结合排序与限量。
-- **代码变更**：让 SortExecutor 随记录（含磁盘归并段）保留 Rid，并在 Update/Delete 规划中挂接 SortPlan 收集目标 Rid。
-- **实现范围**：已独立于基线实现并验收（支持有无 WHERE 组合）。
+- **切入点**：批量修改或清理最旧/前 N 条数据时需结合排序与限量。
+- **改动概览**：让 SortExecutor 随记录（含磁盘归并段）保留 Rid，并在 Update/Delete 规划中挂接 SortPlan 收集目标 Rid。
+- **边界说明**：已独立于基线实现并验证（支持有无 WHERE 组合）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
 2. `src/parser/ast.h`。扩充语法树节点、枚举或语义值字段。
 3. `src/optimizer/planner.cpp`。将 Query 转化为对应的扫描、过滤、连接、排序或 DDL 计划。
 4. `src/execution/execution_sort.h`。在排序算子中维护排序键、NULL 顺序与 Rid。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/yacc.y`
 
@@ -429,9 +428,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, v int);
@@ -447,7 +446,7 @@ delete from t where v >= 0 limit 1;
 select count(*) from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 7 条 ---
@@ -467,4 +466,4 @@ select count(*) from t;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：74 SHOW COLUMNS 与 SHOW STATS](./74_SHOW_COLUMNS_与_SHOW_STATS.md) | [下一篇：76 LOAD DATA INFILE →](./76_LOAD_DATA_INFILE.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：74 SHOW COLUMNS 与 SHOW STATS](./74_SHOW_COLUMNS_与_SHOW_STATS.md) | [下一篇：76 LOAD DATA INFILE →](./76_LOAD_DATA_INFILE.md)

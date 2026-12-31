@@ -1,22 +1,21 @@
 # 59 INTERSECT 集合交集
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：58 ANTI JOIN 反连接](./58_ANTI_JOIN_反连接.md) | [下一篇：60 EXCEPT 集合差集 →](./60_EXCEPT_集合差集.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：58 ANTI JOIN 反连接](./58_ANTI_JOIN_反连接.md) | [下一篇：60 EXCEPT 集合差集 →](./60_EXCEPT_集合差集.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 5 章 · 连接和集合 |
-| 补丁编号与难度 | `54a.patch` （中频 · 难） |
-| SQL 写法 | `SELECT ... INTERSECT SELECT ...` |
-| 同构变体 | UNION / EXCEPT |
-| 验收记录 | 13 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 5 · 连接和集合 |
+| 目标语法 | `SELECT ... INTERSECT SELECT ...` |
+| 关联特性 | UNION / EXCEPT |
+| 本地实测 | 已通过 13 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：交集运算返回同时出现在左右两个结果集中的去重行。
-- **代码变更**：基于独立 SetOpExecutor 构建右侧哈希集合并过滤左侧去重结果。
-- **实现范围**：已独立于基线实现并验收（与 54b 拆分）。
+- **切入点**：交集运算返回同时出现在左右两个结果集中的去重行。
+- **改动概览**：基于独立 SetOpExecutor 构建右侧哈希集合并过滤左侧去重结果。
+- **边界说明**：已独立于基线实现并验证（与 54b 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -27,7 +26,7 @@
 7. `src/execution/executor_setop.h`。新增独立执行算子头文件。
 8. `src/rmdb.cpp`。调整表锁范围或请求级执行流程。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -449,9 +448,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table a(n int);
@@ -469,7 +468,7 @@ select n from a where n = 0 intersect select n from b;
 select n from a intersect select n, n from b;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 11 条 ---
@@ -482,8 +481,8 @@ select n from a intersect select n, n from b;
 failure
 ```
 
-> **预期失败**：以上 `select n from a intersect select n, n from b;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select n from a intersect select n, n from b;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：58 ANTI JOIN 反连接](./58_ANTI_JOIN_反连接.md) | [下一篇：60 EXCEPT 集合差集 →](./60_EXCEPT_集合差集.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：58 ANTI JOIN 反连接](./58_ANTI_JOIN_反连接.md) | [下一篇：60 EXCEPT 集合差集 →](./60_EXCEPT_集合差集.md)

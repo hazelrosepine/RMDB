@@ -1,25 +1,24 @@
 # 62 TRUNCATE TABLE
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：61 建表和删表的 IF EXISTS 条件](./61_建表和删表的_IF_EXISTS_条件.md) | [下一篇：63 多行 INSERT VALUES →](./63_多行_INSERT_VALUES.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：61 建表和删表的 IF EXISTS 条件](./61_建表和删表的_IF_EXISTS_条件.md) | [下一篇：63 多行 INSERT VALUES →](./63_多行_INSERT_VALUES.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `15.patch` （高频 · 易） |
-| SQL 写法 | `TRUNCATE TABLE ...` |
-| 验收记录 | 8 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `TRUNCATE TABLE ...` |
+| 本地实测 | 已通过 8 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：清空记录可以通过已有的删除执行路径完成。
-- **代码变更**：将命令规约为无条件删除，复用索引维护、日志与事务回滚。
+- **切入点**：清空记录可以通过已有的删除执行路径完成。
+- **改动概览**：将命令规约为无条件删除，复用索引维护、日志与事务回滚。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。识别 `TRUNCATE`，供清空表语法使用。
 2. `src/parser/yacc.y`。把 TRUNCATE TABLE 规约为无条件删除，以复用删除的锁、索引维护和日志。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -107,9 +106,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -122,7 +121,7 @@ insert into t values(9, 10, 2.0, 'ok');
 select id, s from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 6 条 ---
@@ -135,4 +134,4 @@ select id, s from t;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：61 建表和删表的 IF EXISTS 条件](./61_建表和删表的_IF_EXISTS_条件.md) | [下一篇：63 多行 INSERT VALUES →](./63_多行_INSERT_VALUES.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：61 建表和删表的 IF EXISTS 条件](./61_建表和删表的_IF_EXISTS_条件.md) | [下一篇：63 多行 INSERT VALUES →](./63_多行_INSERT_VALUES.md)

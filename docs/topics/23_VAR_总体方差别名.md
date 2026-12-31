@@ -1,22 +1,21 @@
 # 23 VAR 总体方差别名
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：22 SELECT TOP 与 FETCH FIRST](./22_SELECT_TOP_与_FETCH_FIRST.md) | [下一篇：24 方差、标准差、极差与平方和 →](./24_方差_标准差_极差与平方和.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：22 SELECT TOP 与 FETCH FIRST](./22_SELECT_TOP_与_FETCH_FIRST.md) | [下一篇：24 方差、标准差、极差与平方和 →](./24_方差_标准差_极差与平方和.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 2 章 · 聚合、排序和去重 |
-| 补丁编号与难度 | `47b.patch` （中频 · 中） |
-| SQL 写法 | `VAR(col)` |
-| 同构变体 | VARIANCE / STDDEV |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 目标语法 | `VAR(col)` |
+| 关联特性 | VARIANCE / STDDEV |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：SQL 题面常以 VAR 作为总体方差 VARIANCE 的简写。
-- **代码变更**：在词法/语法与聚合算子中支持 VAR，按总体方差公式计算。
-- **实现范围**：已独立于基线实现并验收（由原 47 拆分）。
+- **切入点**：SQL 题面常以 VAR 作为总体方差 VARIANCE 的简写。
+- **改动概览**：在词法/语法与聚合算子中支持 VAR，按总体方差公式计算。
+- **边界说明**：已独立于基线实现并验证（由原 47 拆分）。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/lex.l`。在词法分析中识别新增关键字或操作符记号。
 2. `src/parser/yacc.y`。在语法规则中接纳新语句或子句并构造 AST 节点。
@@ -24,7 +23,7 @@
 4. `src/analyze/analyze.cpp`。完成语义校验、列解析、类型检查与 AST 转换。
 5. `src/execution/executor_aggregate.h`。扩充聚合计算状态与输出格式化。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -379,9 +378,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(n int, s char(8));
@@ -393,7 +392,7 @@ select var(n) from t where n < 0;
 select var(s) from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -406,8 +405,8 @@ select var(s) from t;
 failure
 ```
 
-> **预期失败**：以上 `select var(s) from t;` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `select var(s) from t;` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：22 SELECT TOP 与 FETCH FIRST](./22_SELECT_TOP_与_FETCH_FIRST.md) | [下一篇：24 方差、标准差、极差与平方和 →](./24_方差_标准差_极差与平方和.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：22 SELECT TOP 与 FETCH FIRST](./22_SELECT_TOP_与_FETCH_FIRST.md) | [下一篇：24 方差、标准差、极差与平方和 →](./24_方差_标准差_极差与平方和.md)

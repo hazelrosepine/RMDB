@@ -1,20 +1,19 @@
 # 20 COUNT、SUM、AVG 内部去重
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：19 SELECT DISTINCT 去重](./19_SELECT_DISTINCT_去重.md) | [下一篇：21 GROUP BY、HAVING 与分组聚合 →](./21_GROUP_BY_HAVING_与分组聚合.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：19 SELECT DISTINCT 去重](./19_SELECT_DISTINCT_去重.md) | [下一篇：21 GROUP BY、HAVING 与分组聚合 →](./21_GROUP_BY_HAVING_与分组聚合.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 2 章 · 聚合、排序和去重 |
-| 补丁编号与难度 | `12.patch` （高频 · 中） |
-| SQL 写法 | `COUNT(DISTINCT ...)/SUM(DISTINCT ...)/AVG(DISTINCT ...)` |
-| 验收记录 | 7 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 2 · 聚合、排序和去重 |
+| 目标语法 | `COUNT(DISTINCT ...)/SUM(DISTINCT ...)/AVG(DISTINCT ...)` |
+| 本地实测 | 已通过 7 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：每个聚合表达式可能需要独立的去重集合。
-- **代码变更**：对进入聚合器的参数列先去重，再复用已有的聚合状态。
+- **切入点**：每个聚合表达式可能需要独立的去重集合。
+- **改动概览**：对进入聚合器的参数列先去重，再复用已有的聚合状态。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/yacc.y`。识别聚合调用括号内的 `DISTINCT col`，标记需要去重的参数。
 2. `src/parser/ast.h`。在聚合表达式节点保存去重标记，使每个聚合调用能独立配置。
@@ -22,7 +21,7 @@
 4. `src/analyze/analyze.cpp`。把去重标记传给聚合规格，并在未显式取别名时把 DISTINCT 写入列名。
 5. `src/execution/executor_aggregate.h`。为每个需要去重的聚合维护集合，只让首次出现的参数值进入对应的聚合状态。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/lex.l`
 
@@ -504,9 +503,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table t(id int, b bigint, x float, s char(8));
@@ -518,7 +517,7 @@ select sum(distinct x) from t;
 select avg(distinct x) from t;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 5 条 ---
@@ -534,4 +533,4 @@ select avg(distinct x) from t;
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：19 SELECT DISTINCT 去重](./19_SELECT_DISTINCT_去重.md) | [下一篇：21 GROUP BY、HAVING 与分组聚合 →](./21_GROUP_BY_HAVING_与分组聚合.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：19 SELECT DISTINCT 去重](./19_SELECT_DISTINCT_去重.md) | [下一篇：21 GROUP BY、HAVING 与分组聚合 →](./21_GROUP_BY_HAVING_与分组聚合.md)

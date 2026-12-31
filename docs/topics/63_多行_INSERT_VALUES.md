@@ -1,20 +1,19 @@
 # 63 多行 INSERT VALUES
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：62 TRUNCATE TABLE](./62_TRUNCATE_TABLE.md) | [下一篇：64 指定列 INSERT →](./64_指定列_INSERT.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：62 TRUNCATE TABLE](./62_TRUNCATE_TABLE.md) | [下一篇：64 指定列 INSERT →](./64_指定列_INSERT.md)
 
-| 项目 | 内容 |
+| 项目 | 说明 |
 | --- | --- |
-| 所属章节 | 第 6 章 · 表管理、数据写入和诊断 |
-| 补丁编号与难度 | `26.patch` （高频 · 易） |
-| SQL 写法 | `INSERT INTO ... VALUES (...), (...)` |
-| 验收记录 | 6 条 SQL 独立基线验收通过（含准备语句，测完已复原）。 |
+| 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
+| 目标语法 | `INSERT INTO ... VALUES (...), (...)` |
+| 本地实测 | 已通过 6 条本地 SQL 用例测试。 |
 
-## 背景与修改思路
+## 实现思路
 
-- **原因**：多行写入应保持一条语句的原子性。
-- **代码变更**：依次复用插入算子，失败时撤销本条语句已追加到写集的修改。
+- **切入点**：多行写入应保持一条语句的原子性。
+- **改动概览**：依次复用插入算子，失败时撤销本条语句已追加到写集的修改。
 
-## 代码文件修改顺序
+## 改动文件与步骤
 
 1. `src/parser/yacc.y`。把逗号分隔的多组 VALUES 解析为行列表，保存一条语句的全部输入。
 2. `src/parser/ast.h`。在插入节点与解析语义值中提供多行容器，并预留目标列列表。
@@ -26,7 +25,7 @@
 8. `src/execution/execution_manager.h`。声明批量插入接口，供执行入口调用。
 9. `src/execution/execution_manager.cpp`。逐行复用插入算子，并在某行失败时按本语句起始写集位置撤销已写入的行。
 
-## 完整代码 Diff
+## 代码改动对照
 
 ### `src/parser/yacc.y`
 
@@ -531,9 +530,9 @@
 </div>
 </div>
 
-## SQL 验证示例与输出
+## 本地测试 SQL 与输出
 
-### 从空数据库开始，逐行执行
+### 测试用例
 
 ```sql
 create table m(id int, s char(8));
@@ -544,7 +543,7 @@ insert into m values(4, 'd'),(1, 'dup');
 select count(*) from m;
 ```
 
-**结果核对（output.txt 增量）**
+**实测输出（output.txt）**
 
 ```text
 --- 第 3 条 ---
@@ -559,8 +558,8 @@ failure
 | 3 |
 ```
 
-> **预期失败**：以上 `insert into m values(4, 'd'),(1, 'dup');` 均按预期返回 `failure` 或 `abort`。
+> **预期报错**：以上 `insert into m values(4, 'd'),(1, 'dup');` 均按预期返回 `failure` 或 `abort`。
 
 ---
 
-[← 返回站点首页](../index.md) | [GitHub 目录](../README.md) | [← 上一篇：62 TRUNCATE TABLE](./62_TRUNCATE_TABLE.md) | [下一篇：64 指定列 INSERT →](./64_指定列_INSERT.md)
+> [← 返回手记首页](../index.md) | [目录](../README.md) | [← 上一篇：62 TRUNCATE TABLE](./62_TRUNCATE_TABLE.md) | [下一篇：64 指定列 INSERT →](./64_指定列_INSERT.md)
