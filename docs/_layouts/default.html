@@ -21,11 +21,32 @@
         {% endif %}
       </header>
 
-      <div class="doc-shell">
-        <aside class="doc-sidebar" aria-label="目录导航">
-          {% include sidebar.html %}
+      <div class="sb-backdrop" id="sbBackdrop"></div>
+
+      <div class="doc-shell" id="docShell">
+        <aside class="doc-sidebar" id="docSidebar" aria-label="目录导航">
+          <div class="sb-header">
+            <span class="sb-header-title">目录导航</span>
+            <div class="sb-header-actions">
+              <button type="button" class="sb-icon-btn" id="sbToggleAll" title="展开或折叠全部模块">折叠</button>
+              <button type="button" class="sb-icon-btn" id="sbCollapseBtn" title="收起侧栏" aria-label="收起侧栏">◀</button>
+            </div>
+          </div>
+          <div class="sb-search-wrap">
+            <input type="search" id="sbSearch" class="sb-search" placeholder="筛选小节…" autocomplete="off" aria-label="筛选小节">
+          </div>
+          <div class="sb-scroll" id="sbScroll">
+            {% include sidebar.html %}
+          </div>
         </aside>
+
+        <div class="doc-resizer" id="docResizer" role="separator" aria-orientation="vertical" title="拖拽调整侧栏宽度"></div>
+
         <main id="content" class="main-content doc-main" role="main">
+          <div class="doc-toolbar">
+            <button type="button" class="sb-expand-fab" id="sbExpandBtn" aria-label="展开目录">☰ 目录</button>
+          </div>
+
           {{ content }}
 
           <footer class="site-footer">
@@ -39,20 +60,196 @@
 
       <script>
         (function () {
-          var sidebar = document.querySelector('.doc-sidebar');
-          if (!sidebar) return;
+          var shell = document.getElementById('docShell');
+          var sidebar = document.getElementById('docSidebar');
+          var sbScroll = document.getElementById('sbScroll');
+          var resizer = document.getElementById('docResizer');
+          var collapseBtn = document.getElementById('sbCollapseBtn');
+          var expandBtn = document.getElementById('sbExpandBtn');
+          var backdrop = document.getElementById('sbBackdrop');
+          var toggleAllBtn = document.getElementById('sbToggleAll');
+          var searchInput = document.getElementById('sbSearch');
+          if (!shell || !sidebar) return;
+
+          var KEY_W = 'rmdb_sb_width';
+          var KEY_C = 'rmdb_sb_collapsed';
+
+          function isMobile() {
+            return window.matchMedia('(max-width: 44em)').matches;
+          }
+
+          function clampWidth(w) {
+            return Math.max(200, Math.min(440, Math.round(w)));
+          }
+
+          function applyWidth(w) {
+            var cw = clampWidth(w);
+            shell.style.setProperty('--sb-width', cw + 'px');
+            return cw;
+          }
+
+          function syncToggleAllLabel() {
+            if (!toggleAllBtn) return;
+            var groups = sidebar.querySelectorAll('details.sb-group');
+            var anyOpen = false;
+            for (var i = 0; i < groups.length; i++) {
+              if (!groups[i].hidden && groups[i].open) {
+                anyOpen = true;
+                break;
+              }
+            }
+            toggleAllBtn.textContent = anyOpen ? '折叠' : '展开';
+          }
+
+          try {
+            var savedW = parseInt(localStorage.getItem(KEY_W) || '', 10);
+            if (!isNaN(savedW) && savedW >= 200 && savedW <= 440) {
+              applyWidth(savedW);
+            }
+          } catch (e) {}
+
+          var initialCollapsed = false;
+          try {
+            var savedC = localStorage.getItem(KEY_C);
+            if (savedC === '1') initialCollapsed = true;
+            else if (savedC === '0') initialCollapsed = false;
+            else initialCollapsed = isMobile();
+          } catch (e) {
+            initialCollapsed = isMobile();
+          }
+          if (initialCollapsed && !isMobile()) {
+            shell.classList.add('sidebar-collapsed');
+          }
+
+          function setDesktopCollapsed(collapsed) {
+            if (collapsed) {
+              shell.classList.add('sidebar-collapsed');
+            } else {
+              shell.classList.remove('sidebar-collapsed');
+            }
+            try { localStorage.setItem(KEY_C, collapsed ? '1' : '0'); } catch (e) {}
+          }
+
+          function setMobileOpen(open) {
+            if (open) {
+              shell.classList.add('drawer-open');
+            } else {
+              shell.classList.remove('drawer-open');
+            }
+          }
+
+          if (collapseBtn) {
+            collapseBtn.addEventListener('click', function () {
+              if (isMobile()) setMobileOpen(false);
+              else setDesktopCollapsed(true);
+            });
+          }
+          if (expandBtn) {
+            expandBtn.addEventListener('click', function () {
+              if (isMobile()) setMobileOpen(!shell.classList.contains('drawer-open'));
+              else setDesktopCollapsed(false);
+            });
+          }
+          if (backdrop) {
+            backdrop.addEventListener('click', function () {
+              setMobileOpen(false);
+            });
+          }
+
+          if (resizer) {
+            resizer.addEventListener('pointerdown', function (ev) {
+              if (isMobile() || shell.classList.contains('sidebar-collapsed')) return;
+              ev.preventDefault();
+              resizer.setPointerCapture(ev.pointerId);
+              shell.classList.add('is-resizing');
+              var startX = ev.clientX;
+              var startW = sidebar.getBoundingClientRect().width;
+
+              function onMove(mv) {
+                applyWidth(startW + (mv.clientX - startX));
+              }
+              function onUp(upEv) {
+                shell.classList.remove('is-resizing');
+                resizer.releasePointerCapture(upEv.pointerId);
+                resizer.removeEventListener('pointermove', onMove);
+                resizer.removeEventListener('pointerup', onUp);
+                resizer.removeEventListener('pointercancel', onUp);
+                try {
+                  localStorage.setItem(KEY_W, String(clampWidth(sidebar.getBoundingClientRect().width)));
+                } catch (e) {}
+              }
+              resizer.addEventListener('pointermove', onMove);
+              resizer.addEventListener('pointerup', onUp);
+              resizer.addEventListener('pointercancel', onUp);
+            });
+          }
+
+          if (toggleAllBtn) {
+            toggleAllBtn.addEventListener('click', function () {
+              var groups = sidebar.querySelectorAll('details.sb-group');
+              var anyOpen = false;
+              for (var i = 0; i < groups.length; i++) {
+                if (!groups[i].hidden && groups[i].open) {
+                  anyOpen = true;
+                  break;
+                }
+              }
+              for (var j = 0; j < groups.length; j++) {
+                if (!groups[j].hidden) groups[j].open = !anyOpen;
+              }
+              syncToggleAllLabel();
+            });
+          }
+
+          if (searchInput) {
+            searchInput.addEventListener('input', function () {
+              var q = (searchInput.value || '').trim().toLowerCase();
+              var groups = sidebar.querySelectorAll('details.sb-group');
+              for (var i = 0; i < groups.length; i++) {
+                var grp = groups[i];
+                var items = grp.querySelectorAll('.sb-list li');
+                var visible = 0;
+                for (var k = 0; k < items.length; k++) {
+                  var txt = (items[k].textContent || '').toLowerCase();
+                  var match = !q || txt.indexOf(q) !== -1;
+                  items[k].hidden = !match;
+                  if (match) visible++;
+                }
+                grp.hidden = (visible === 0);
+                if (q && visible > 0) grp.open = true;
+              }
+              syncToggleAllLabel();
+            });
+          }
+
           var cur = decodeURIComponent(window.location.pathname);
           var links = sidebar.querySelectorAll('.sb-list a');
-          for (var i = 0; i < links.length; i++) {
-            var a = links[i];
+          for (var idx = 0; idx < links.length; idx++) {
+            var a = links[idx];
             if (decodeURIComponent(a.pathname) === cur) {
               a.classList.add('active');
               var grp = a.closest('details');
               if (grp) grp.open = true;
-              a.scrollIntoView({ block: 'center' });
+              if (sbScroll) {
+                setTimeout(function (el) {
+                  el.scrollIntoView({ block: 'center' });
+                }, 0, a);
+              }
               break;
             }
           }
+          syncToggleAllLabel();
+
+          var grpNodes = sidebar.querySelectorAll('details.sb-group');
+          for (var g = 0; g < grpNodes.length; g++) {
+            grpNodes[g].addEventListener('toggle', syncToggleAllLabel);
+          }
+
+          document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && shell.classList.contains('drawer-open')) {
+              setMobileOpen(false);
+            }
+          });
         })();
       </script>
     {% else %}
