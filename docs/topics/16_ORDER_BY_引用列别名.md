@@ -5,7 +5,6 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 2 · 聚合、排序和去重 |
-| 补丁序号 | `16`（`16.patch`） |
 | 目标语法 | `SELECT col AS alias FROM ... ORDER BY alias` |
 | 关联特性 | ORDER BY 2 DESC |
 | 本地实测 | 已通过 6 条本地 SQL 用例测试。 |

@@ -5,7 +5,6 @@
 | 项目 | 说明 |
 | --- | --- |
 | 所属模块 | 模块 6 · 表管理、数据写入和诊断 |
-| 补丁序号 | `75`（`75.patch`） |
 | 目标语法 | `UPDATE/DELETE ... ORDER BY ... LIMIT n` |
 | 关联特性 | SELECT ORDER BY / LIMIT |
 | 本地实测 | 已通过 11 条本地 SQL 用例测试。 |
